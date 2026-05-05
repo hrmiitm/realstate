@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Phone, ArrowRight, MessageCircle, Sparkles, Building2, Castle, LandPlot, Home } from 'lucide-react';
+import { Phone, ArrowRight, MessageCircle, Sparkles, Building2, Castle, LandPlot, Home, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const floatingIcons = [
@@ -119,7 +119,7 @@ export default function CTABanner() {
               Get Connected Now
               <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
-            <a href="https://wa.me/919999999999?text=Hi%20Abhijeet%2C%20I%27m%20interested%20in%20your%20properties" target="_blank" rel="noopener noreferrer">
+            <a href="https://wa.me/918182838799?text=Hi%20Abhijeet%2C%20I%27m%20interested%20in%20your%20properties" target="_blank" rel="noopener noreferrer">
               <Button
                 variant="outline"
                 size="lg"
@@ -127,6 +127,16 @@ export default function CTABanner() {
               >
                 <MessageCircle className="w-5 h-5 mr-2" />
                 WhatsApp Me
+              </Button>
+            </a>
+            <a href="mailto:everythingsinurmind@gmail.com?subject=Property%20Inquiry&body=Hi%20Abhijeet%2C%0A%0AI%27m%20interested%20in%20your%20properties.%20Could%20you%20please%20share%20more%20details%3F%0A%0AThank%20you">
+              <Button
+                variant="outline"
+                size="lg"
+                className="border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-amber-700 dark:text-amber-300 text-base px-8 h-12 rounded-full group magnetic-hover"
+              >
+                <Mail className="w-5 h-5 mr-2" />
+                Email Me
               </Button>
             </a>
           </motion.div>

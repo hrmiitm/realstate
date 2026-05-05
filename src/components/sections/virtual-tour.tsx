@@ -472,6 +472,7 @@ export default function VirtualTour({ imageUrl, propertyName }: VirtualTourProps
             transformStyle: 'preserve-3d',
             transform: `rotateY(${rotationRef.current}deg) scale(${zoom})`,
             transition: isDragging ? 'none' : 'transform 0.1s ease-out',
+            willChange: 'transform',
           }}
         >
           {/* Panorama "Cylinder" - 6 faces to simulate 360° */}

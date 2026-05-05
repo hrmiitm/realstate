@@ -21,7 +21,7 @@ const trustBadges = [
 const rotatingWords = ['Dream Property', 'Perfect Home', 'Ideal Plot', 'Luxury Villa', 'Smart Investment'];
 
 // Particle system config
-const particles = Array.from({ length: 18 }, (_, i) => ({
+const particles = Array.from({ length: 8 }, (_, i) => ({
   id: i,
   x: Math.random() * 100,
   size: 2 + Math.random() * 4,
@@ -121,6 +121,20 @@ function Particle({ x, size, duration, delay, opacity }: { x: number; size: numb
   );
 }
 
+// Particle container that only renders particles when in viewport
+function ParticleContainer({ particles }: { particles: Array<{ id: number; x: number; size: number; duration: number; delay: number; opacity: number }> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { margin: '-100px' });
+
+  return (
+    <div ref={ref} className="absolute inset-0 overflow-hidden pointer-events-none">
+      {isInView && particles.map((p) => (
+        <Particle key={p.id} {...p} />
+      ))}
+    </div>
+  );
+}
+
 // Scroll progress ring component
 function ScrollProgressRing() {
   const { scrollYProgress } = useScroll();
@@ -214,12 +228,8 @@ export default function HeroSection() {
       <motion.div className="absolute bottom-20 left-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-blob animation-delay-2000" style={{ y: blob2Y }} />
       <motion.div className="absolute top-1/2 left-1/3 w-64 h-64 bg-amber-300/8 rounded-full blur-3xl animate-blob animation-delay-4000" style={{ y: blob1Y }} />
 
-      {/* Particle System */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {particles.map((p) => (
-          <Particle key={p.id} {...p} />
-        ))}
-      </div>
+      {/* Particle System - only renders when section is in viewport */}
+      <ParticleContainer particles={particles} />
 
       {/* Dot pattern overlay */}
       <div className="absolute inset-0 dot-pattern opacity-[0.4]" />

@@ -88,8 +88,8 @@ export default async function StructuredData() {
     jobTitle: 'Real Estate Consultant',
     description: 'Trusted real estate consultant with ₹10Cr+ transactions. Specializing in plots, flats, villas, apartments, and commercial spaces across Delhi NCR.',
     url: SITE_URL,
-    telephone: '+91 99999 99999',
-    email: 'abhijeet@realestate.com',
+    telephone: '+91 81828 38799',
+    email: 'everythingsinurmind@gmail.com',
     image: `${SITE_URL}/logo.svg`,
     priceRange: '₹24L - ₹5.5Cr',
     address: {

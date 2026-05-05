@@ -683,3 +683,18 @@ html {
 .live-dot-pulse {
   animation: live-pulse 2s ease-in-out infinite;
 }
+
+/* ===== Performance Optimizations for Scroll ===== */
+section {
+  will-change: auto;
+}
+
+.card-shine::after {
+  will-change: transform;
+}
+
+/* Content visibility for offscreen sections - skips rendering until near viewport */
+.contain-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 600px;
+}

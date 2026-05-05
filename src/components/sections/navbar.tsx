@@ -137,7 +137,7 @@ export default function Navbar() {
             )}
             {/* Admin Button */}
             <AdminButton onClick={() => setAdminOpen(true)} />
-            <a href="tel:+919999999999" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a href="tel:+918182838799" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
               <Phone className="w-3.5 h-3.5" />
               <span>Call Now</span>
             </a>
@@ -208,7 +208,7 @@ export default function Navbar() {
                   <Mail className="w-4 h-4 mr-2" />
                   Get Connected
                 </Button>
-                <a href="tel:+919999999999">
+                <a href="tel:+918182838799">
                   <Button variant="outline" size="sm" className="border-amber-200 dark:border-amber-800 rounded-full">
                     <Phone className="w-4 h-4" />
                   </Button>

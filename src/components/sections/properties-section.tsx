@@ -32,6 +32,8 @@ import {
   Tag,
   ExternalLink,
   RotateCw,
+  Mail,
+  Heart,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,6 +61,7 @@ import {
   type CarouselApi,
 } from '@/components/ui/carousel';
 import VirtualTour from '@/components/sections/virtual-tour';
+import InterestDialog from '@/components/sections/interest-dialog';
 
 interface Property {
   id: string;
@@ -226,6 +229,10 @@ export default function PropertiesSection() {
 
   // Virtual Tour state
   const [showVirtualTour, setShowVirtualTour] = useState(false);
+
+  // Interest dialog state
+  const [interestProperty, setInterestProperty] = useState<Property | null>(null);
+  const [showInterestDialog, setShowInterestDialog] = useState(false);
 
   const fetchProperties = useCallback(async () => {
     setLoading(true);
@@ -508,6 +515,20 @@ export default function PropertiesSection() {
                     >
                       <GitCompare className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">{isCompared ? 'Added' : 'Compare'}</span>
+                    </button>
+
+                    {/* Quick Interest Button */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setInterestProperty(property);
+                        setShowInterestDialog(true);
+                      }}
+                      className="absolute top-3 right-[72px] sm:right-[88px] z-10 flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-emerald-600/80 backdrop-blur-sm text-white hover:bg-emerald-600 transition-all duration-200"
+                      title="I'm Interested"
+                    >
+                      <Heart className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Interested</span>
                     </button>
 
                     {/* Status Badge */}
@@ -836,8 +857,8 @@ export default function PropertiesSection() {
                 <div className="space-y-3">
                   <Button
                     onClick={() => {
-                      setSelectedProperty(null);
-                      scrollToContact();
+                      setInterestProperty(selectedProperty);
+                      setShowInterestDialog(true);
                     }}
                     className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 h-12"
                   >
@@ -858,7 +879,7 @@ export default function PropertiesSection() {
                       Copy Details
                     </Button>
                     <a
-                      href={`https://wa.me/919999999999?text=${encodeURIComponent(`Hi Abhijeet! I'm interested in: ${selectedProperty.title} - ${formatPrice(selectedProperty.price)} at ${selectedProperty.location}`)}`}
+                      href={`https://wa.me/918182838799?text=${encodeURIComponent(`Hi Abhijeet! I'm interested in: ${selectedProperty.title} - ${formatPrice(selectedProperty.price)} at ${selectedProperty.location}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1"
@@ -866,6 +887,15 @@ export default function PropertiesSection() {
                       <Button variant="outline" className="w-full h-10 text-xs border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20">
                         <MessageCircle className="w-3.5 h-3.5 mr-1.5" />
                         WhatsApp
+                      </Button>
+                    </a>
+                    <a
+                      href={`mailto:everythingsinurmind@gmail.com?subject=${encodeURIComponent(`Interest in ${selectedProperty.title} - ${formatPrice(selectedProperty.price)}`)}&body=${encodeURIComponent(`Hi Abhijeet,\n\nI'm interested in: ${selectedProperty.title} - ${formatPrice(selectedProperty.price)} at ${selectedProperty.location}\n\nPlease share more details.\n\nThank you`)}`}
+                      className="flex-1"
+                    >
+                      <Button variant="outline" className="w-full h-10 text-xs border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20">
+                        <Mail className="w-3.5 h-3.5 mr-1.5" />
+                        Email
                       </Button>
                     </a>
                   </div>
@@ -926,6 +956,13 @@ export default function PropertiesSection() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Interest Confirmation Dialog */}
+      <InterestDialog
+        open={showInterestDialog}
+        onOpenChange={setShowInterestDialog}
+        property={interestProperty}
+      />
 
       {/* Comparison Dialog */}
       <Dialog open={showCompareDialog} onOpenChange={setShowCompareDialog}>
@@ -1021,7 +1058,7 @@ export default function PropertiesSection() {
                       {comparedProperties.map((p) => (
                         <td key={`cta-${p.id}`} className="p-3 pt-1">
                           <a
-                            href={`https://wa.me/919999999999?text=${encodeURIComponent(`Hi Abhijeet! I'm interested in: ${p.title} - ${formatPrice(p.price)} at ${p.location}`)}`}
+                            href={`https://wa.me/918182838799?text=${encodeURIComponent(`Hi Abhijeet! I'm interested in: ${p.title} - ${formatPrice(p.price)} at ${p.location}`)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="block"

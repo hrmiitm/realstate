@@ -98,7 +98,7 @@ export default function ContactSection() {
 
             <div className="space-y-3">
               <motion.a
-                href="tel:+919999999999"
+                href="tel:+918182838799"
                 whileHover={{ x: 4 }}
                 className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 transition-all group shadow-sm hover:shadow-md"
               >
@@ -107,12 +107,12 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Phone</p>
-                  <p className="font-medium">+91 99999 99999</p>
+                  <p className="font-medium">+91 81828 38799</p>
                 </div>
               </motion.a>
 
               <motion.a
-                href="mailto:abhijeet@example.com"
+                href="mailto:everythingsinurmind@gmail.com"
                 whileHover={{ x: 4 }}
                 className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 transition-all group shadow-sm hover:shadow-md"
               >
@@ -121,7 +121,7 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Email</p>
-                  <p className="font-medium">abhijeet@realestate.com</p>
+                  <p className="font-medium">everythingsinurmind@gmail.com</p>
                 </div>
               </motion.a>
 
@@ -182,7 +182,7 @@ export default function ContactSection() {
 
             {/* Quick WhatsApp CTA */}
             <motion.a
-              href="https://wa.me/919999999999?text=Hi%20Abhijeet%2C%20I%27m%20interested%20in%20your%20properties"
+              href="https://wa.me/918182838799?text=Hi%20Abhijeet%2C%20I%27m%20interested%20in%20your%20properties"
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ scale: 1.02 }}
@@ -191,6 +191,17 @@ export default function ContactSection() {
             >
               <MessageCircle className="w-5 h-5" />
               Quick Chat on WhatsApp
+            </motion.a>
+
+            {/* Quick Email CTA */}
+            <motion.a
+              href="mailto:everythingsinurmind@gmail.com?subject=Property%20Inquiry&body=Hi%20Abhijeet%2C%0A%0AI%27m%20interested%20in%20your%20properties.%20Could%20you%20please%20share%20more%20details%3F%0A%0AThank%20you"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="flex items-center justify-center gap-2 p-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium shadow-lg shadow-amber-500/20 transition-colors"
+            >
+              <Mail className="w-5 h-5" />
+              Send Email Inquiry
             </motion.a>
           </motion.div>
 
@@ -242,7 +253,7 @@ export default function ContactSection() {
                   <Input
                     required
                     type="tel"
-                    placeholder="+91 99999 99999"
+                    placeholder="+91 81828 38799"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     className="h-11 focus:ring-2 focus:ring-amber-500/20 transition-shadow"

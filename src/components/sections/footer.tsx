@@ -59,7 +59,7 @@ export default function Footer() {
               </p>
             </div>
             <div className="flex gap-3">
-              <a href="https://wa.me/919999999999" target="_blank" rel="noopener noreferrer">
+              <a href="https://wa.me/918182838799" target="_blank" rel="noopener noreferrer">
                 <motion.button
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
@@ -111,13 +111,13 @@ export default function Footer() {
 
             {/* Social icons */}
             <div className="flex items-center gap-2.5">
-              <a href="tel:+919999999999" className="w-10 h-10 rounded-xl bg-background border border-border/50 flex items-center justify-center hover:border-amber-400 dark:hover:border-amber-600 hover:shadow-md transition-all group">
+              <a href="tel:+918182838799" className="w-10 h-10 rounded-xl bg-background border border-border/50 flex items-center justify-center hover:border-amber-400 dark:hover:border-amber-600 hover:shadow-md transition-all group">
                 <Phone className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform" />
               </a>
-              <a href="mailto:abhijeet@realestate.com" className="w-10 h-10 rounded-xl bg-background border border-border/50 flex items-center justify-center hover:border-amber-400 dark:hover:border-amber-600 hover:shadow-md transition-all group">
+              <a href="mailto:everythingsinurmind@gmail.com" className="w-10 h-10 rounded-xl bg-background border border-border/50 flex items-center justify-center hover:border-amber-400 dark:hover:border-amber-600 hover:shadow-md transition-all group">
                 <Mail className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform" />
               </a>
-              <a href="https://wa.me/919999999999" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl bg-background border border-border/50 flex items-center justify-center hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-md transition-all group">
+              <a href="https://wa.me/918182838799" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl bg-background border border-border/50 flex items-center justify-center hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-md transition-all group">
                 <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform" />
               </a>
             </div>
@@ -173,24 +173,24 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3.5">
               <li>
-                <a href="tel:+919999999999" className="flex items-start gap-2.5 group">
+                <a href="tel:+918182838799" className="flex items-start gap-2.5 group">
                   <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0 group-hover:bg-amber-200 dark:group-hover:bg-amber-900/50 transition-colors">
                     <Phone className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Phone</p>
-                    <p className="text-sm font-medium group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">+91 99999 99999</p>
+                    <p className="text-sm font-medium group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">+91 81828 38799</p>
                   </div>
                 </a>
               </li>
               <li>
-                <a href="mailto:abhijeet@realestate.com" className="flex items-start gap-2.5 group">
+                <a href="mailto:everythingsinurmind@gmail.com" className="flex items-start gap-2.5 group">
                   <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0 group-hover:bg-amber-200 dark:group-hover:bg-amber-900/50 transition-colors">
                     <Mail className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Email</p>
-                    <p className="text-sm font-medium group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">abhijeet@realestate.com</p>
+                    <p className="text-sm font-medium group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">everythingsinurmind@gmail.com</p>
                   </div>
                 </a>
               </li>
