@@ -1,13 +1,16 @@
 'use client';
 
 import Navbar from '@/components/sections/navbar';
+import ScrollProgress from '@/components/sections/scroll-progress';
 import HeroSection from '@/components/sections/hero-section';
+import MarqueeSection from '@/components/sections/marquee-section';
 import StatsSection from '@/components/sections/stats-section';
 import AboutSection from '@/components/sections/about-section';
 import PropertiesSection from '@/components/sections/properties-section';
 import RecentDealsSection from '@/components/sections/recent-deals-section';
 import TestimonialsSection from '@/components/sections/testimonials-section';
 import CTABanner from '@/components/sections/cta-banner';
+import FAQSection from '@/components/sections/faq-section';
 import ContactSection from '@/components/sections/contact-section';
 import ChatWidget from '@/components/sections/chat-widget';
 import WhatsAppButton from '@/components/sections/whatsapp-button';
@@ -16,15 +19,18 @@ import Footer from '@/components/sections/footer';
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
+      <ScrollProgress />
       <Navbar />
       <main className="flex-1">
         <HeroSection />
+        <MarqueeSection />
         <StatsSection />
         <AboutSection />
         <PropertiesSection />
         <RecentDealsSection />
         <TestimonialsSection />
         <CTABanner />
+        <FAQSection />
         <ContactSection />
       </main>
       <Footer />

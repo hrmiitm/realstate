@@ -18,10 +18,15 @@ import {
   Eye,
   ArrowRight,
   Loader2,
+  Share2,
+  MessageCircle,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
 import {
   Select,
   SelectContent,
@@ -84,6 +89,7 @@ function formatArea(area: number): string {
 }
 
 export default function PropertiesSection() {
+  const { toast } = useToast();
   const [properties, setProperties] = useState<Property[]>([]);
   const [cities, setCities] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -462,16 +468,43 @@ export default function PropertiesSection() {
                 )}
 
                 {/* CTA */}
-                <Button
-                  onClick={() => {
-                    setSelectedProperty(null);
-                    scrollToContact();
-                  }}
-                  className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 h-12"
-                >
-                  Interested? Get Connected
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
+                <div className="space-y-3">
+                  <Button
+                    onClick={() => {
+                      setSelectedProperty(null);
+                      scrollToContact();
+                    }}
+                    className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 h-12"
+                  >
+                    Interested? Get Connected
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1 h-10 text-xs"
+                      onClick={() => {
+                        const text = `Check out this property: ${selectedProperty.title} - ${formatPrice(selectedProperty.price)} at ${selectedProperty.location}. Contact Abhijeet Maurya for details!`;
+                        navigator.clipboard.writeText(text);
+                        toast({ title: 'Copied!', description: 'Property details copied to clipboard' });
+                      }}
+                    >
+                      <Copy className="w-3.5 h-3.5 mr-1.5" />
+                      Copy Details
+                    </Button>
+                    <a
+                      href={`https://wa.me/919999999999?text=${encodeURIComponent(`Hi Abhijeet! I'm interested in: ${selectedProperty.title} - ${formatPrice(selectedProperty.price)} at ${selectedProperty.location}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1"
+                    >
+                      <Button variant="outline" className="w-full h-10 text-xs border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20">
+                        <MessageCircle className="w-3.5 h-3.5 mr-1.5" />
+                        WhatsApp
+                      </Button>
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           )}
