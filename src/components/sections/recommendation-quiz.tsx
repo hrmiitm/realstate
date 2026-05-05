@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import propertiesContent from '@content/properties.json';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -54,6 +55,26 @@ interface Property {
   facing: string | null;
   reraId: string | null;
 }
+
+// Convert JSON properties to Property interface with IDs
+const allProperties: Property[] = propertiesContent.properties.map((p, i) => ({
+  id: `prop-${i}`,
+  title: p.title,
+  type: p.type,
+  location: p.location,
+  city: p.city,
+  price: p.price,
+  area: p.area,
+  bedrooms: p.bedrooms,
+  bathrooms: p.bathrooms,
+  description: p.description,
+  image: p.image,
+  featured: p.featured,
+  status: p.status,
+  amenities: p.amenities,
+  facing: p.facing,
+  reraId: p.reraId,
+}));
 
 interface QuizAnswers {
   budget: string;
@@ -746,27 +767,37 @@ export default function RecommendationQuiz() {
     return () => clearTimeout(timer);
   }, []);
 
-  const fetchProperties = useCallback(async () => {
+  const fetchProperties = useCallback(() => {
     setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (answers.propertyType) params.set('type', answers.propertyType);
-      if (answers.location && answers.location !== 'Any') params.set('city', answers.location);
-
-      const budgetOption = BUDGET_OPTIONS.find((b) => b.value === answers.budget);
-      if (budgetOption) {
-        if (budgetOption.min > 0) params.set('minPrice', budgetOption.min.toString());
-        if (budgetOption.max !== Infinity) params.set('maxPrice', budgetOption.max.toString());
+    // Use a small timeout to show loading state briefly
+    setTimeout(() => {
+      try {
+        const filtered = allProperties.filter((p) => {
+          // Filter by property type
+          if (answers.propertyType && p.type.toLowerCase() !== answers.propertyType.toLowerCase()) {
+            return false;
+          }
+          // Filter by location
+          if (answers.location && answers.location !== 'Any' && p.city.toLowerCase() !== answers.location.toLowerCase()) {
+            return false;
+          }
+          // Filter by budget
+          const budgetOption = BUDGET_OPTIONS.find((b) => b.value === answers.budget);
+          if (budgetOption) {
+            if (budgetOption.min > 0 && p.price < budgetOption.min) return false;
+            if (budgetOption.max !== Infinity && p.price > budgetOption.max) return false;
+          }
+          return true;
+        });
+        // If no matches after filtering, use all properties for scoring
+        setProperties(filtered.length > 0 ? filtered : allProperties);
+      } catch (error) {
+        console.error('Error filtering properties:', error);
+        setProperties(allProperties);
+      } finally {
+        setLoading(false);
       }
-
-      const res = await fetch(`/api/properties?${params.toString()}`);
-      const data = await res.json();
-      setProperties(data.properties || []);
-    } catch (error) {
-      console.error('Error fetching properties:', error);
-    } finally {
-      setLoading(false);
-    }
+    }, 600);
   }, [answers]);
 
   const scoredProperties = useMemo(() => {

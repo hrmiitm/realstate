@@ -1,0 +1,70 @@
+{
+  "_comment": "Footer section content - links, property types, stats, contact info, and copyright.",
+
+  "quickLinks": [
+    { "label": "Home", "href": "#home" },
+    { "label": "About", "href": "#about" },
+    { "label": "Properties", "href": "#properties" },
+    { "label": "3D Globe", "href": "#globe" },
+    { "label": "Testimonials", "href": "#testimonials" },
+    { "label": "EMI Calculator", "href": "#emi-calculator" },
+    { "label": "FAQ", "href": "#faq" },
+    { "label": "Contact", "href": "#contact" }
+  ],
+
+  "propertyTypes": [
+    { "label": "Residential Plots", "iconName": "LandPlot", "href": "#properties" },
+    { "label": "Premium Flats", "iconName": "Building2", "href": "#properties" },
+    { "label": "Luxury Villas", "iconName": "Castle", "href": "#properties" },
+    { "label": "Apartments", "iconName": "Home", "href": "#properties" },
+    { "label": "Commercial Spaces", "iconName": "Store", "href": "#properties" }
+  ],
+
+  "stats": [
+    { "value": "₹10Cr+", "label": "Transactions" },
+    { "value": "50+", "label": "Properties Sold" },
+    { "value": "5+", "label": "Cities" },
+    { "value": "100%", "label": "RERA Verified" }
+  ],
+
+  "contactInfo": [
+    {
+      "type": "phone",
+      "label": "Phone",
+      "value": "+91 81828 38799",
+      "iconName": "Phone",
+      "href": "tel:+918182838799"
+    },
+    {
+      "type": "email",
+      "label": "Email",
+      "value": "everythingsinurmind@gmail.com",
+      "iconName": "Mail",
+      "href": "mailto:everythingsinurmind@gmail.com"
+    },
+    {
+      "type": "location",
+      "label": "Location",
+      "value": "Gurgaon, Haryana, India",
+      "iconName": "MapPin",
+      "href": null
+    },
+    {
+      "type": "availability",
+      "label": "Available",
+      "value": "Mon–Sat, 9 AM – 7 PM",
+      "iconName": "Clock",
+      "href": null
+    }
+  ],
+
+  "ctaBanner": {
+    "headline": "Ready to Find Your Dream Property?",
+    "subtitle": "Let's make it happen. Get in touch today for a free consultation.",
+    "whatsappText": "WhatsApp Me",
+    "connectText": "Get Connected"
+  },
+
+  "copyright": "Abhijeet Maurya. All rights reserved.",
+  "madeIn": "Made with ❤ in Gurgaon"
+}

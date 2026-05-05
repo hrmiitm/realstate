@@ -3,13 +3,22 @@
 import { motion } from 'framer-motion';
 import { Phone, ArrowRight, MessageCircle, Sparkles, Building2, Castle, LandPlot, Home, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import ctaContent from '@content/cta-banner.json';
+import siteConfig from '@content/site.json';
+import { getWhatsAppUrl, getEmailUrl } from '@/lib/content-helpers';
+import { getIcon } from '@/lib/icon-map';
 
-const floatingIcons = [
-  { Icon: Building2, x: '10%', y: '20%', delay: 0, duration: 6 },
-  { Icon: Castle, x: '85%', y: '15%', delay: 1, duration: 7 },
-  { Icon: LandPlot, x: '75%', y: '75%', delay: 2, duration: 5 },
-  { Icon: Home, x: '15%', y: '70%', delay: 0.5, duration: 8 },
+const floatingIconDefs = [
+  { iconName: 'Building2', x: '10%', y: '20%', delay: 0, duration: 6 },
+  { iconName: 'Castle', x: '85%', y: '15%', delay: 1, duration: 7 },
+  { iconName: 'LandPlot', x: '75%', y: '75%', delay: 2, duration: 5 },
+  { iconName: 'Home', x: '15%', y: '70%', delay: 0.5, duration: 8 },
 ];
+
+const floatingIcons = floatingIconDefs.map((d) => ({
+  ...d,
+  Icon: getIcon(d.iconName),
+}));
 
 export default function CTABanner() {
   const scrollToContact = () => {
@@ -79,7 +88,7 @@ export default function CTABanner() {
             >
               <Sparkles className="w-4 h-4" />
             </motion.span>
-            Ready to find your dream property?
+            {ctaContent.badgeText}
           </motion.div>
 
           <motion.h2
@@ -100,7 +109,7 @@ export default function CTABanner() {
             transition={{ delay: 0.2, duration: 0.5 }}
             className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            Whether you&apos;re buying your first home, investing in land, or looking for a luxury villa — I&apos;m here to help you make the right choice.
+            {ctaContent.subtitle}
           </motion.p>
 
           <motion.div
@@ -110,35 +119,52 @@ export default function CTABanner() {
             transition={{ delay: 0.3, duration: 0.5 }}
             className="flex flex-wrap justify-center gap-4"
           >
-            <Button
-              onClick={scrollToContact}
-              size="lg"
-              className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xl shadow-amber-500/25 text-base px-8 h-12 rounded-full group magnetic-hover pulse-glow"
-            >
-              <Phone className="w-5 h-5 mr-2 group-hover:animate-bounce" />
-              Get Connected Now
-              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-            </Button>
-            <a href="https://wa.me/918182838799?text=Hi%20Abhijeet%2C%20I%27m%20interested%20in%20your%20properties" target="_blank" rel="noopener noreferrer">
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-2 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 text-base px-8 h-12 rounded-full group magnetic-hover"
-              >
-                <MessageCircle className="w-5 h-5 mr-2" />
-                WhatsApp Me
-              </Button>
-            </a>
-            <a href="mailto:everythingsinurmind@gmail.com?subject=Property%20Inquiry&body=Hi%20Abhijeet%2C%0A%0AI%27m%20interested%20in%20your%20properties.%20Could%20you%20please%20share%20more%20details%3F%0A%0AThank%20you">
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-amber-700 dark:text-amber-300 text-base px-8 h-12 rounded-full group magnetic-hover"
-              >
-                <Mail className="w-5 h-5 mr-2" />
-                Email Me
-              </Button>
-            </a>
+            {ctaContent.buttons.map((btn) => {
+              const BtnIcon = getIcon(btn.iconName);
+              if (btn.action === 'scrollToContact') {
+                return (
+                  <Button
+                    key={btn.text}
+                    onClick={scrollToContact}
+                    size="lg"
+                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xl shadow-amber-500/25 text-base px-8 h-12 rounded-full group magnetic-hover pulse-glow"
+                  >
+                    <BtnIcon className="w-5 h-5 mr-2 group-hover:animate-bounce" />
+                    {btn.text}
+                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                );
+              }
+              if (btn.action === 'openWhatsApp') {
+                return (
+                  <a key={btn.text} href={getWhatsAppUrl("Hi Abhijeet, I'm interested in your properties", siteConfig.whatsapp)} target="_blank" rel="noopener noreferrer">
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="border-2 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 text-base px-8 h-12 rounded-full group magnetic-hover"
+                    >
+                      <BtnIcon className="w-5 h-5 mr-2" />
+                      {btn.text}
+                    </Button>
+                  </a>
+                );
+              }
+              if (btn.action === 'openEmail') {
+                return (
+                  <a key={btn.text} href={getEmailUrl('Property Inquiry', "Hi Abhijeet,\n\nI'm interested in your properties. Could you please share more details?\n\nThank you", siteConfig.email)}>
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-amber-700 dark:text-amber-300 text-base px-8 h-12 rounded-full group magnetic-hover"
+                    >
+                      <BtnIcon className="w-5 h-5 mr-2" />
+                      {btn.text}
+                    </Button>
+                  </a>
+                );
+              }
+              return null;
+            })}
           </motion.div>
 
           {/* Trust indicators */}
@@ -149,18 +175,12 @@ export default function CTABanner() {
             transition={{ delay: 0.5, duration: 0.5 }}
             className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground"
           >
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Free Consultation
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              No Hidden Charges
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              RERA Verified
-            </span>
+            {ctaContent.trustIndicators.map((indicator) => (
+              <span key={indicator} className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                {indicator}
+              </span>
+            ))}
           </motion.div>
         </motion.div>
       </div>

@@ -1,0 +1,43 @@
+{
+  "badge": {
+    "text": "Ex-Money Tree Employee • Trusted Real Estate Expert",
+    "highlight": true
+  },
+  "headline": {
+    "prefix": "Find Your",
+    "suffix": "With Confidence"
+  },
+  "rotatingWords": ["Dream Property", "Perfect Home", "Ideal Plot", "Luxury Villa", "Smart Investment"],
+  "subtitle": "I'm <strong>Abhijeet Maurya</strong> — your trusted partner in finding the perfect plot, flat, villa, or apartment. With over <highlight>₹10 Crore</highlight> in successful transactions, I make your property dreams a reality.",
+  "cta": {
+    "primary": {
+      "text": "Explore Properties",
+      "section": "#properties"
+    },
+    "secondary": {
+      "text": "Get Connected",
+      "section": "#contact"
+    }
+  },
+  "stats": [
+    { "icon": "TrendingUp", "label": "Properties Sold", "value": "50+", "numericValue": 50, "suffix": "+" },
+    { "icon": "Building2", "label": "Total Value", "value": "₹10Cr+", "numericValue": 10, "suffix": "Cr+", "prefix": "₹" },
+    { "icon": "MapPin", "label": "Cities Covered", "value": "5+", "numericValue": 5, "suffix": "+" }
+  ],
+  "trustBadges": [
+    { "icon": "Shield", "text": "RERA Verified" },
+    { "icon": "Users", "text": "50+ Happy Clients" }
+  ],
+  "featuredProperty": {
+    "image": "/properties/villa-1.png",
+    "badge": "FEATURED PROPERTY",
+    "title": "Sunrise Villa",
+    "subtitle": "4BHK • Sector 45, Gurgaon",
+    "price": "₹2.5 Cr"
+  },
+  "floatingCards": [
+    { "icon": "Shield", "title": "RERA Verified", "subtitle": "All Properties" },
+    { "icon": "TrendingUp", "title": "₹10Cr+ Executed", "subtitle": "Successful Deals" },
+    { "icon": "MapPin", "title": "NCR Region", "subtitle": "Prime Locations" }
+  ]
+}

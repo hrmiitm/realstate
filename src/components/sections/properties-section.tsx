@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -17,13 +17,6 @@ import {
   Maximize,
   Eye,
   ArrowRight,
-  Loader2,
-  Share2,
-  MessageCircle,
-  Copy,
-  Check,
-  ChevronLeft,
-  ChevronRight,
   GitCompare,
   Trash2,
   Crown,
@@ -34,6 +27,8 @@ import {
   RotateCw,
   Mail,
   Heart,
+  Copy,
+  MessageCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -62,6 +57,9 @@ import {
 } from '@/components/ui/carousel';
 import VirtualTour from '@/components/sections/virtual-tour';
 import InterestDialog from '@/components/sections/interest-dialog';
+import propertiesContent from '@content/properties.json';
+import siteConfig from '@content/site.json';
+import { formatPrice, formatArea, getWhatsAppUrl, getEmailUrl, getGoogleMapsUrl } from '@/lib/content-helpers';
 
 interface Property {
   id: string;
@@ -81,6 +79,29 @@ interface Property {
   facing: string | null;
   reraId: string | null;
 }
+
+// Convert JSON properties to Property interface with IDs
+const allProperties: Property[] = propertiesContent.properties.map((p, i) => ({
+  id: `prop-${i}`,
+  title: p.title,
+  type: p.type,
+  location: p.location,
+  city: p.city,
+  price: p.price,
+  area: p.area,
+  bedrooms: p.bedrooms,
+  bathrooms: p.bathrooms,
+  description: p.description,
+  image: p.image,
+  featured: p.featured,
+  status: p.status,
+  amenities: p.amenities,
+  facing: p.facing,
+  reraId: p.reraId,
+}));
+
+// Extract unique cities from properties
+const allCities = [...new Set(allProperties.map((p) => p.city))];
 
 interface GalleryImage {
   label: string;
@@ -111,18 +132,7 @@ const statusColors: Record<string, string> = {
   upcoming: 'bg-amber-500',
 };
 
-function formatPrice(price: number): string {
-  if (price >= 10000000) {
-    return `₹${(price / 10000000).toFixed(1)} Cr`;
-  } else if (price >= 100000) {
-    return `₹${(price / 100000).toFixed(1)} L`;
-  }
-  return `₹${price.toLocaleString('en-IN')}`;
-}
-
-function formatArea(area: number): string {
-  return `${area.toLocaleString('en-IN')} Sq Ft`;
-}
+// formatPrice and formatArea are imported from content-helpers
 
 // Comparison data row definition
 interface ComparisonRow {
@@ -210,9 +220,6 @@ function getComparisonRows(): ComparisonRow[] {
 
 export default function PropertiesSection() {
   const { toast } = useToast();
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [cities, setCities] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [type, setType] = useState('all');
   const [city, setCity] = useState('all');
@@ -234,28 +241,20 @@ export default function PropertiesSection() {
   const [interestProperty, setInterestProperty] = useState<Property | null>(null);
   const [showInterestDialog, setShowInterestDialog] = useState(false);
 
-  const fetchProperties = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (search) params.set('search', search);
-      if (type !== 'all') params.set('type', type);
-      if (city !== 'all') params.set('city', city);
-
-      const res = await fetch(`/api/properties?${params.toString()}`);
-      const data = await res.json();
-      setProperties(data.properties || []);
-      if (data.cities) setCities(data.cities);
-    } catch (error) {
-      console.error('Error fetching properties:', error);
-    } finally {
-      setLoading(false);
-    }
+  // Client-side filtering
+  const properties = useMemo(() => {
+    return allProperties.filter((p) => {
+      const matchesSearch = !search || 
+        p.title.toLowerCase().includes(search.toLowerCase()) ||
+        p.location.toLowerCase().includes(search.toLowerCase()) ||
+        p.city.toLowerCase().includes(search.toLowerCase());
+      const matchesType = type === 'all' || p.type === type;
+      const matchesCity = city === 'all' || p.city === city;
+      return matchesSearch && matchesType && matchesCity;
+    });
   }, [search, type, city]);
 
-  useEffect(() => {
-    fetchProperties();
-  }, [fetchProperties]);
+  const cities = allCities;
 
   // Gallery index sync
   useEffect(() => {
@@ -268,10 +267,6 @@ export default function PropertiesSection() {
       galleryApi.off('select', onSelect);
     };
   }, [galleryApi]);
-
-  const scrollToContact = () => {
-    document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
-  };
 
   // Comparison handlers
   const toggleCompare = (id: string) => {
@@ -326,14 +321,14 @@ export default function PropertiesSection() {
           className="text-center mb-12"
         >
           <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-sm font-medium mb-4">
-            Featured Properties
+            {propertiesContent.sectionTitle}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            Explore My{' '}
-            <span className="gradient-text">Property Listings</span>
+            {propertiesContent.heading.prefix}{' '}
+            <span className="gradient-text">{propertiesContent.heading.highlight}</span>
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Handpicked properties across premium locations. Find your perfect investment or dream home.
+            {propertiesContent.subtitle}
           </p>
         </motion.div>
 
@@ -446,25 +441,7 @@ export default function PropertiesSection() {
         </motion.div>
 
         {/* Properties Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="rounded-2xl overflow-hidden bg-card border border-border/50 animate-pulse">
-                <div className="h-52 bg-muted" />
-                <div className="p-5 space-y-3">
-                  <div className="h-5 bg-muted rounded w-3/4" />
-                  <div className="h-4 bg-muted rounded w-1/2" />
-                  <div className="flex gap-4">
-                    <div className="h-4 bg-muted rounded w-16" />
-                    <div className="h-4 bg-muted rounded w-16" />
-                    <div className="h-4 bg-muted rounded w-16" />
-                  </div>
-                  <div className="h-10 bg-muted rounded" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : properties.length === 0 ? (
+        {properties.length === 0 ? (
           <div className="text-center py-20">
             <Building2 className="w-12 h-12 mx-auto text-muted-foreground/50 mb-4" />
             <p className="text-lg font-medium text-muted-foreground">No properties found</p>
@@ -480,9 +457,9 @@ export default function PropertiesSection() {
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-50px' }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.3) }}
                   whileHover={{ y: -8 }}
-                  className={`group rounded-2xl overflow-hidden bg-card border shadow-sm hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300 cursor-pointer card-shine ${
+                  className={`group rounded-2xl overflow-hidden bg-card border shadow-sm hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300 cursor-pointer card-shine gpu-accelerated ${
                     isCompared
                       ? 'border-amber-400 dark:border-amber-500 ring-2 ring-amber-400/30'
                       : 'border-border/50 hover:border-amber-300 dark:hover:border-amber-700'
@@ -777,7 +754,7 @@ export default function PropertiesSection() {
                       📍 Location Map
                     </span>
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedProperty.location + ', ' + selectedProperty.city)}`}
+                      href={getGoogleMapsUrl(selectedProperty.location + ', ' + selectedProperty.city)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 font-medium transition-colors"
@@ -879,7 +856,7 @@ export default function PropertiesSection() {
                       Copy Details
                     </Button>
                     <a
-                      href={`https://wa.me/918182838799?text=${encodeURIComponent(`Hi Abhijeet! I'm interested in: ${selectedProperty.title} - ${formatPrice(selectedProperty.price)} at ${selectedProperty.location}`)}`}
+                      href={getWhatsAppUrl(`Hi Abhijeet! I'm interested in: ${selectedProperty.title} - ${formatPrice(selectedProperty.price)} at ${selectedProperty.location}`, siteConfig.whatsapp)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1"
@@ -890,7 +867,7 @@ export default function PropertiesSection() {
                       </Button>
                     </a>
                     <a
-                      href={`mailto:everythingsinurmind@gmail.com?subject=${encodeURIComponent(`Interest in ${selectedProperty.title} - ${formatPrice(selectedProperty.price)}`)}&body=${encodeURIComponent(`Hi Abhijeet,\n\nI'm interested in: ${selectedProperty.title} - ${formatPrice(selectedProperty.price)} at ${selectedProperty.location}\n\nPlease share more details.\n\nThank you`)}`}
+                      href={getEmailUrl(`Interest in ${selectedProperty.title} - ${formatPrice(selectedProperty.price)}`, `Hi Abhijeet,\n\nI'm interested in: ${selectedProperty.title} - ${formatPrice(selectedProperty.price)} at ${selectedProperty.location}\n\nPlease share more details.\n\nThank you`, siteConfig.email)}
                       className="flex-1"
                     >
                       <Button variant="outline" className="w-full h-10 text-xs border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20">

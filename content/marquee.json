@@ -1,0 +1,12 @@
+{
+  "items": [
+    { "icon": "LandPlot", "text": "Residential Plots", "tag": "Starting ₹24L" },
+    { "icon": "Home", "text": "Premium Flats", "tag": "2BHK & 3BHK" },
+    { "icon": "Castle", "text": "Luxury Villas", "tag": "4BHK & 5BHK" },
+    { "icon": "Building2", "text": "Modern Apartments", "tag": "Gated Community" },
+    { "icon": "Store", "text": "Commercial Spaces", "tag": "High ROI" },
+    { "icon": "LandPlot", "text": "RERA Approved", "tag": "Verified" },
+    { "icon": "Home", "text": "Smart Homes", "tag": "IoT Enabled" },
+    { "icon": "Castle", "text": "Penthouses", "tag": "Premium" }
+  ]
+}

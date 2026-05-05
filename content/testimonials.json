@@ -1,0 +1,64 @@
+{
+  "sectionTitle": "Client Testimonials",
+  "heading": {
+    "prefix": "What My",
+    "highlight": "Clients Say"
+  },
+  "subtitle": "Real stories from real clients who trusted me with their property journey.",
+  "testimonials": [
+    {
+      "name": "Rajesh Sharma",
+      "role": "Business Owner",
+      "location": "Gurgaon",
+      "text": "Abhijeet helped us find the perfect villa in Sector 45. His market knowledge is exceptional, and he guided us through the entire process seamlessly. Highly recommended!",
+      "rating": 5,
+      "property": "4BHK Villa",
+      "color": "from-amber-400 to-amber-600"
+    },
+    {
+      "name": "Priya Verma",
+      "role": "IT Professional",
+      "location": "Delhi",
+      "text": "As a first-time buyer, I was nervous about the process. Abhijeet made everything so easy and transparent. Got a beautiful 3BHK flat within my budget. Thank you!",
+      "rating": 5,
+      "property": "3BHK Flat",
+      "color": "from-emerald-400 to-emerald-600"
+    },
+    {
+      "name": "Mohammed Khan",
+      "role": "Investor",
+      "location": "Faridabad",
+      "text": "I've invested in multiple plots through Abhijeet. His understanding of market trends and future growth potential is unmatched. Great returns on all my investments!",
+      "rating": 5,
+      "property": "Residential Plots",
+      "color": "from-amber-500 to-emerald-500"
+    },
+    {
+      "name": "Anita Gupta",
+      "role": "Doctor",
+      "location": "Gurgaon",
+      "text": "Professional, honest, and dedicated. Abhijeet found us our dream apartment on Dwarka Expressway. His post-sale support was also very helpful.",
+      "rating": 5,
+      "property": "Premium Apartment",
+      "color": "from-amber-400 to-orange-500"
+    },
+    {
+      "name": "Vikram Singh",
+      "role": "Retired Army Officer",
+      "location": "Noida",
+      "text": "Found an excellent residential plot in a developing area. Abhijeet's advice on location and pricing was spot on. Very trustworthy consultant.",
+      "rating": 4,
+      "property": "Residential Plot",
+      "color": "from-emerald-400 to-teal-500"
+    },
+    {
+      "name": "Sneha Patel",
+      "role": "Entrepreneur",
+      "location": "Gurgaon",
+      "text": "Bought a commercial shop through Abhijeet for my business. His understanding of commercial real estate is excellent. The location he suggested has great footfall.",
+      "rating": 5,
+      "property": "Commercial Space",
+      "color": "from-amber-400 to-amber-600"
+    }
+  ]
+}

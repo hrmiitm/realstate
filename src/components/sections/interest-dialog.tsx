@@ -10,6 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import siteConfig from '@content/site.json';
+import { formatPrice, formatArea, getWhatsAppUrl, getEmailUrl } from '@/lib/content-helpers';
 
 interface Property {
   id: string;
@@ -21,19 +23,6 @@ interface Property {
   area: number;
   bedrooms: number | null;
   bathrooms: number | null;
-}
-
-function formatPrice(price: number): string {
-  if (price >= 10000000) {
-    return `₹${(price / 10000000).toFixed(1)} Cr`;
-  } else if (price >= 100000) {
-    return `₹${(price / 100000).toFixed(1)} L`;
-  }
-  return `₹${price.toLocaleString('en-IN')}`;
-}
-
-function formatArea(area: number): string {
-  return `${area.toLocaleString('en-IN')} Sq Ft`;
 }
 
 // WhatsApp template messages - varied and contextual
@@ -86,9 +75,9 @@ export default function InterestDialog({ open, onOpenChange, property }: Interes
 
   if (!property) return null;
 
-  const whatsappUrl = `https://wa.me/918182838799?text=${encodeURIComponent(whatsappTemplates[selectedTemplate](property))}`;
-  const emailUrl = `mailto:everythingsinurmind@gmail.com?subject=${encodeURIComponent(getEmailSubject(property))}&body=${encodeURIComponent(getEmailBody(property))}`;
-  const phoneUrl = 'tel:+918182838799';
+  const whatsappUrl = getWhatsAppUrl(whatsappTemplates[selectedTemplate](property), siteConfig.whatsapp);
+  const emailUrl = getEmailUrl(getEmailSubject(property), getEmailBody(property), siteConfig.email);
+  const phoneUrl = `tel:${siteConfig.phone}`;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -194,7 +183,7 @@ export default function InterestDialog({ open, onOpenChange, property }: Interes
           <a href={phoneUrl} className="block">
             <Button variant="outline" className="w-full h-11 rounded-xl text-sm font-medium group">
               <Phone className="w-4 h-4 mr-2.5" />
-              Call Directly: +91 81828 38799
+              Call Directly: {siteConfig.phoneDisplay}
             </Button>
           </a>
         </div>

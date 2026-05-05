@@ -1,0 +1,63 @@
+{
+  "sectionTitle": "About Me",
+  "heading": {
+    "prefix": "Your Trusted",
+    "highlight": "Real Estate Partner"
+  },
+  "subtitle": "With years of experience and a proven track record, I help you navigate the real estate market with confidence and ease.",
+  "highlights": [
+    {
+      "icon": "TrendingUp",
+      "title": "₹10Cr+ Executed",
+      "description": "Successfully executed more than ₹10 Crore worth of property transactions"
+    },
+    {
+      "icon": "Shield",
+      "title": "RERA Verified",
+      "description": "All properties are RERA verified ensuring complete transparency and trust"
+    },
+    {
+      "icon": "Handshake",
+      "title": "Ex-Money Tree",
+      "description": "Former employee at Money Tree, a leading real estate consultancy"
+    },
+    {
+      "icon": "Users",
+      "title": "50+ Happy Clients",
+      "description": "Trusted by over 50 families and investors for their dream properties"
+    }
+  ],
+  "profile": {
+    "badge": "Professional Consultant",
+    "badgeIcon": "Award",
+    "name": "Abhijeet Maurya",
+    "paragraphs": [
+      "I am a passionate real estate professional with deep market knowledge and an unwavering commitment to client satisfaction. Having started my career at Money Tree, one of the industry's most respected firms, I bring institutional expertise with a personal touch.",
+      "Over the years, I have successfully executed more than ₹10 Crore worth of property transactions across plots, flats, villas, and apartments. My approach is simple — understand your needs, present the best options, and ensure a smooth, transparent deal.",
+      "Whether you're a first-time buyer, seasoned investor, or looking for your dream home, I'm here to guide you every step of the way."
+    ]
+  },
+  "services": [
+    { "name": "Residential Plots", "icon": "LandPlot", "description": "Prime residential plots in well-planned sectors with clear titles" },
+    { "name": "Premium Flats", "icon": "Building2", "description": "Modern flats with world-class amenities in top locations" },
+    { "name": "Luxury Villas", "icon": "Home", "description": "Exclusive villas with premium finishes and private spaces" },
+    { "name": "Modern Apartments", "icon": "Building2", "description": "Contemporary apartments with smart home features" },
+    { "name": "Commercial Spaces", "icon": "Briefcase", "description": "Strategic commercial properties for business growth" },
+    { "name": "Investment Advisory", "icon": "TrendingUp", "description": "Expert guidance for maximum ROI on property investments" }
+  ],
+  "timeline": [
+    { "year": "2019", "title": "Started Career at Money Tree", "description": "Began professional journey in real estate at one of the industry's leading consultancies" },
+    { "year": "2020", "title": "First ₹1Cr Transaction", "description": "Achieved the first major milestone with a ₹1 Crore property deal" },
+    { "year": "2021", "title": "Expanded to NCR Region", "description": "Extended services across the entire National Capital Region" },
+    { "year": "2022", "title": "25+ Happy Clients Milestone", "description": "Built a strong client base with 25+ satisfied families and investors" },
+    { "year": "2023", "title": "Crossed ₹5Cr Total Value", "description": "Surpassed ₹5 Crore in cumulative property transaction value" },
+    { "year": "2024", "title": "Independent Consultant", "description": "Transitioned to independent consulting for personalized client service" },
+    { "year": "2025", "title": "₹10Cr+ Achieved, 50+ Clients", "description": "Reached the ₹10 Crore milestone with over 50 satisfied clients" }
+  ],
+  "whyChooseMe": [
+    "Transparent pricing — no hidden charges",
+    "All properties RERA verified",
+    "End-to-end assistance from search to possession",
+    "Post-sale support and investment guidance"
+  ]
+}

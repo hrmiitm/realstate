@@ -1,0 +1,46 @@
+{
+  "heading": "Numbers That Speak for Themselves",
+  "subtitle": "A proven track record of excellence in real estate",
+  "stats": [
+    {
+      "icon": "TrendingUp",
+      "value": 10,
+      "suffix": "Cr+",
+      "prefix": "₹",
+      "label": "Total Transactions",
+      "description": "Successfully executed property deals"
+    },
+    {
+      "icon": "Building2",
+      "value": 50,
+      "suffix": "+",
+      "prefix": "",
+      "label": "Properties Sold",
+      "description": "Across all categories and cities"
+    },
+    {
+      "icon": "Users",
+      "value": 50,
+      "suffix": "+",
+      "prefix": "",
+      "label": "Happy Clients",
+      "description": "Families and investors trust us"
+    },
+    {
+      "icon": "Award",
+      "value": 5,
+      "suffix": "+",
+      "prefix": "",
+      "label": "Years Experience",
+      "description": "In real estate consultancy"
+    },
+    {
+      "icon": "MapPin",
+      "value": 5,
+      "suffix": "+",
+      "prefix": "",
+      "label": "Cities Covered",
+      "description": "Gurgaon, Noida, Faridabad & more"
+    }
+  ]
+}

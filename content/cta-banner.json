@@ -1,0 +1,34 @@
+{
+  "_comment": "CTA (Call-to-Action) Banner section - the prominent call-to-action area.",
+
+  "badgeText": "Ready to find your dream property?",
+  "headline": "Let's Turn Your Property Dream Into Reality",
+  "subtitle": "Whether you're buying your first home, investing in land, or looking for a luxury villa — I'm here to help you make the right choice.",
+
+  "buttons": [
+    {
+      "text": "Get Connected Now",
+      "variant": "primary",
+      "action": "scrollToContact",
+      "iconName": "Phone"
+    },
+    {
+      "text": "WhatsApp Me",
+      "variant": "outline-emerald",
+      "action": "openWhatsApp",
+      "iconName": "MessageCircle"
+    },
+    {
+      "text": "Email Me",
+      "variant": "outline-amber",
+      "action": "openEmail",
+      "iconName": "Mail"
+    }
+  ],
+
+  "trustIndicators": [
+    "Free Consultation",
+    "No Hidden Charges",
+    "RERA Verified"
+  ]
+}

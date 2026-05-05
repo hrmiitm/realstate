@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { TrendingUp, Building2, Users, Award, MapPin } from 'lucide-react';
+import statsContent from '@content/stats.json';
+import { getIcon } from '@/lib/icon-map';
 
 interface StatItem {
   icon: React.ElementType;
@@ -13,48 +14,14 @@ interface StatItem {
   description: string;
 }
 
-const stats: StatItem[] = [
-  {
-    icon: TrendingUp,
-    value: 10,
-    suffix: 'Cr+',
-    prefix: '₹',
-    label: 'Total Transactions',
-    description: 'Successfully executed property deals',
-  },
-  {
-    icon: Building2,
-    value: 50,
-    suffix: '+',
-    prefix: '',
-    label: 'Properties Sold',
-    description: 'Across all categories and cities',
-  },
-  {
-    icon: Users,
-    value: 50,
-    suffix: '+',
-    prefix: '',
-    label: 'Happy Clients',
-    description: 'Families and investors trust us',
-  },
-  {
-    icon: Award,
-    value: 5,
-    suffix: '+',
-    prefix: '',
-    label: 'Years Experience',
-    description: 'In real estate consultancy',
-  },
-  {
-    icon: MapPin,
-    value: 5,
-    suffix: '+',
-    prefix: '',
-    label: 'Cities Covered',
-    description: 'Gurgaon, Noida, Faridabad & more',
-  },
-];
+const stats: StatItem[] = statsContent.stats.map((s) => ({
+  icon: getIcon(s.icon),
+  value: s.value,
+  suffix: s.suffix,
+  prefix: s.prefix,
+  label: s.label,
+  description: s.description,
+}));
 
 function AnimatedCounter({ value, prefix, suffix, duration = 2000 }: { value: number; prefix: string; suffix: string; duration?: number }) {
   const [count, setCount] = useState(0);
@@ -136,10 +103,10 @@ export default function StatsSection() {
           className="text-center mb-12"
         >
           <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            Numbers That Speak for Themselves
+            {statsContent.heading}
           </h2>
           <p className="mt-3 text-amber-100 text-lg max-w-xl mx-auto">
-            A proven track record of excellence in real estate
+            {statsContent.subtitle}
           </p>
         </motion.div>
 
@@ -150,26 +117,29 @@ export default function StatsSection() {
           viewport={{ once: true, margin: '-50px' }}
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6"
         >
-          {stats.map((stat, index) => (
-            <motion.div
-              key={stat.label}
-              variants={itemVariants}
-              whileHover={{ y: -6, scale: 1.02, transition: { duration: 0.25 } }}
-              className="group text-center p-5 sm:p-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 hover:border-white/40 transition-all duration-300 relative overflow-hidden"
-            >
-              {/* Hover shine effect */}
-              <div className="absolute inset-0 bg-gradient-to-br from-white/0 via-white/5 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          {stats.map((stat, index) => {
+            const Icon = stat.icon;
+            return (
+              <motion.div
+                key={stat.label}
+                variants={itemVariants}
+                whileHover={{ y: -6, scale: 1.02, transition: { duration: 0.25 } }}
+                className="group text-center p-5 sm:p-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 hover:border-white/40 transition-all duration-300 relative overflow-hidden"
+              >
+                {/* Hover shine effect */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/0 via-white/5 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-              <div className="w-12 h-12 mx-auto rounded-xl bg-white/20 flex items-center justify-center mb-3 group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300">
-                <stat.icon className="w-6 h-6 text-white" />
-              </div>
-              <p className="text-3xl sm:text-4xl font-bold text-white mb-1">
-                <AnimatedCounter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} />
-              </p>
-              <p className="text-sm font-semibold text-white/90">{stat.label}</p>
-              <p className="text-xs text-white/60 mt-1">{stat.description}</p>
-            </motion.div>
-          ))}
+                <div className="w-12 h-12 mx-auto rounded-xl bg-white/20 flex items-center justify-center mb-3 group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300">
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                <p className="text-3xl sm:text-4xl font-bold text-white mb-1">
+                  <AnimatedCounter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} />
+                </p>
+                <p className="text-sm font-semibold text-white/90">{stat.label}</p>
+                <p className="text-xs text-white/60 mt-1">{stat.description}</p>
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
     </section>

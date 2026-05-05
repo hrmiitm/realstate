@@ -8,49 +8,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import faqContent from '@content/faq.json';
 
-const faqs = [
-  {
-    question: 'What types of properties do you deal in?',
-    answer: 'I specialize in a wide range of properties including residential plots, premium flats, luxury villas, modern apartments, and commercial spaces. Whether you\'re looking for an investment opportunity or your dream home, I can help you find the perfect property.',
-    category: 'General',
-  },
-  {
-    question: 'Are all properties RERA verified?',
-    answer: 'Yes, all the properties I deal with are RERA verified. I believe in complete transparency and ensure that every property meets the regulatory standards. You can verify the RERA ID for any property directly on the listing.',
-    category: 'Legal',
-  },
-  {
-    question: 'What areas/cities do you cover?',
-    answer: 'I primarily operate in Gurgaon, Delhi NCR, Noida, Faridabad, and surrounding areas. These are some of the fastest-growing real estate markets in India with excellent investment potential.',
-    category: 'Location',
-  },
-  {
-    question: 'What is the typical process for buying a property through you?',
-    answer: 'The process is simple: 1) Share your requirements and budget, 2) I\'ll shortlist the best properties for you, 3) We\'ll visit the properties together, 4) Once you decide, I handle all paperwork and negotiations, 5) Smooth handover with post-sale support. I\'m with you at every step!',
-    category: 'Process',
-  },
-  {
-    question: 'Do you charge any brokerage or hidden fees?',
-    answer: 'I believe in complete transparency. All costs are discussed upfront before any agreement. There are no hidden charges. The pricing you see is what you get, and I always ensure my clients get the best deal possible.',
-    category: 'Pricing',
-  },
-  {
-    question: 'Can you help with home loan assistance?',
-    answer: 'Absolutely! I have partnerships with leading banks and NBFCs to help you secure the best home loan rates. I\'ll guide you through the entire loan process and help you with documentation.',
-    category: 'Financial',
-  },
-  {
-    question: 'What makes you different from other real estate agents?',
-    answer: 'With my experience at Money Tree and over ₹10 Crore in successful transactions, I bring institutional-grade expertise with personalized service. I focus on understanding your needs rather than pushing sales. My clients appreciate my honest advice, market knowledge, and commitment to finding the right property — not just any property.',
-    category: 'General',
-  },
-  {
-    question: 'Do you provide post-sale support?',
-    answer: 'Yes! My relationship doesn\'t end at the sale. I provide post-sale support including property management guidance, rental assistance, resale advice, and market updates. Many of my clients come back for their next investment!',
-    category: 'Support',
-  },
-];
+const faqs = faqContent.faqs;
 
 const categoryColors: Record<string, string> = {
   General: 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
@@ -100,14 +60,14 @@ export default function FAQSection() {
         >
           <span className="inline-block px-4 py-1.5 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-sm font-medium mb-4">
             <HelpCircle className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" />
-            FAQ
+            {faqContent.sectionTitle}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            Frequently Asked{' '}
-            <span className="gradient-text">Questions</span>
+            {faqContent.heading.prefix}{' '}
+            <span className="gradient-text">{faqContent.heading.highlight}</span>
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-xl mx-auto">
-            Everything you need to know about working with me. Can&apos;t find what you&apos;re looking for? Just ask!
+            {faqContent.subtitle}
           </p>
         </motion.div>
 
@@ -119,7 +79,7 @@ export default function FAQSection() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="flex flex-wrap justify-center gap-2 mb-8"
         >
-          {['General', 'Legal', 'Process', 'Pricing', 'Financial'].map((cat) => (
+          {faqContent.categories.map((cat) => (
             <span
               key={cat}
               className={`px-3 py-1 rounded-full text-xs font-medium ${categoryColors[cat] || 'bg-muted text-muted-foreground'}`}

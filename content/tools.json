@@ -1,0 +1,40 @@
+{
+  "_comment": "Real Estate Tools section - stamp duty rates, area unit conversions, and section config.",
+
+  "sectionTitle": "Real Estate Calculators",
+  "sectionSubtitle": "Plan your investment with accurate stamp duty, ROI, affordability and area conversion tools",
+
+  "stampDutyRates": {
+    "_comment": "Stamp duty rates by state and owner category (percentages). Registration fee is 1% for all states.",
+    "Uttar Pradesh": { "Male": 7, "Female": 5, "Joint": 6 },
+    "Haryana": { "Male": 5, "Female": 5, "Joint": 5 },
+    "Delhi": { "Male": 6, "Female": 6, "Joint": 6 },
+    "Maharashtra": { "Male": 5, "Female": 5, "Joint": 5 }
+  },
+
+  "registrationFee": 1,
+
+  "areaUnits": {
+    "_comment": "Area unit conversions - each unit's value in square feet.",
+    "sqft": { "label": "Sq Ft", "toSqFt": 1 },
+    "sqyd": { "label": "Sq Yards", "toSqFt": 9 },
+    "sqm": { "label": "Sq Meters", "toSqFt": 10.7639 },
+    "bigha": { "label": "Bigha (UP)", "toSqFt": 27000 },
+    "katha": { "label": "Katha", "toSqFt": 1361.25 },
+    "acre": { "label": "Acre", "toSqFt": 43560 },
+    "hectare": { "label": "Hectare", "toSqFt": 107639 },
+    "marla": { "label": "Marla", "toSqFt": 272.25 },
+    "biswa": { "label": "Biswa (UP)", "toSqFt": 1350 }
+  },
+
+  "commonNcrConversions": [
+    "1 Bigha (UP) = 27,000 sqft",
+    "1 Katha = 1,361.25 sqft",
+    "1 Biswa (UP) = 1,350 sqft",
+    "1 Marla = 272.25 sqft",
+    "1 Acre = 43,560 sqft",
+    "1 Hectare = 1,07,639 sqft",
+    "1 Sq Yard (Gaj) = 9 sqft",
+    "1 Sq Meter = 10.76 sqft"
+  ]
+}

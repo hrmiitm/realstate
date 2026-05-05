@@ -12,22 +12,14 @@ import {
 } from 'recharts';
 import { TrendingUp, MapPin, IndianRupee } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import priceTrendsContent from '@content/price-trends.json';
 
-const trendData = [
-  { quarter: 'Q1 2024', gurgaon: 5200, noida: 4100, faridabad: 3400, delhi: 7800 },
-  { quarter: 'Q2 2024', gurgaon: 5400, noida: 4300, faridabad: 3500, delhi: 8000 },
-  { quarter: 'Q3 2024', gurgaon: 5600, noida: 4500, faridabad: 3600, delhi: 8200 },
-  { quarter: 'Q4 2024', gurgaon: 5800, noida: 4700, faridabad: 3800, delhi: 8500 },
-  { quarter: 'Q1 2025', gurgaon: 6000, noida: 4900, faridabad: 3900, delhi: 8700 },
-  { quarter: 'Q2 2025', gurgaon: 6200, noida: 5100, faridabad: 4000, delhi: 9000 },
-];
+const trendData = priceTrendsContent.trendData;
 
-const cityConfig = [
-  { key: 'gurgaon', label: 'Gurgaon', color: '#f59e0b', gradientId: 'gurgaonGradient' },
-  { key: 'noida', label: 'Noida', color: '#10b981', gradientId: 'noidaGradient' },
-  { key: 'faridabad', label: 'Faridabad', color: '#f97316', gradientId: 'faridabadGradient' },
-  { key: 'delhi', label: 'Delhi', color: '#f43f5e', gradientId: 'delhiGradient' },
-] as const;
+const cityConfig = priceTrendsContent.cityConfig.map((c) => ({
+  ...c,
+  gradientId: `${c.key}Gradient`,
+}));
 
 function CustomTooltip({ active, payload, label }: {
   active?: boolean;
@@ -53,14 +45,10 @@ function CustomTooltip({ active, payload, label }: {
                 <span className="text-xs text-muted-foreground">{city.label}</span>
               </div>
               <span className="text-xs font-semibold text-foreground">
-                {IndianRupee ? (
-                  <span className="flex items-center gap-0.5">
-                    <IndianRupee className="w-3 h-3" />
-                    {item.value.toLocaleString('en-IN')}/sqft
-                  </span>
-                ) : (
-                  `₹${item.value.toLocaleString('en-IN')}/sqft`
-                )}
+                <span className="flex items-center gap-0.5">
+                  <IndianRupee className="w-3 h-3" />
+                  {item.value.toLocaleString('en-IN')}/sqft
+                </span>
               </span>
             </div>
           );
@@ -140,11 +128,11 @@ export default function PriceTrendsSection() {
             <span className="gradient-text">Market Insights</span>
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            Market Price{' '}
-            <span className="gradient-text">Trends</span>
+            {priceTrendsContent.sectionTitle.split(' ').slice(0, -1).join(' ')}{' '}
+            <span className="gradient-text">{priceTrendsContent.sectionTitle.split(' ').slice(-1)}</span>
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Track real estate price movements across major NCR cities
+            {priceTrendsContent.sectionSubtitle}
           </p>
         </motion.div>
 

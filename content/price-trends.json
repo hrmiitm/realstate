@@ -1,0 +1,22 @@
+{
+  "_comment": "Price trend chart data - showing real estate price per sqft trends across NCR cities.",
+
+  "sectionTitle": "Market Price Trends",
+  "sectionSubtitle": "Track real estate price movements across major NCR cities",
+
+  "trendData": [
+    { "quarter": "Q1 2024", "gurgaon": 5200, "noida": 4100, "faridabad": 3400, "delhi": 7800 },
+    { "quarter": "Q2 2024", "gurgaon": 5400, "noida": 4300, "faridabad": 3500, "delhi": 8000 },
+    { "quarter": "Q3 2024", "gurgaon": 5600, "noida": 4500, "faridabad": 3600, "delhi": 8200 },
+    { "quarter": "Q4 2024", "gurgaon": 5800, "noida": 4700, "faridabad": 3800, "delhi": 8500 },
+    { "quarter": "Q1 2025", "gurgaon": 6000, "noida": 4900, "faridabad": 3900, "delhi": 8700 },
+    { "quarter": "Q2 2025", "gurgaon": 6200, "noida": 5100, "faridabad": 4000, "delhi": 9000 }
+  ],
+
+  "cityConfig": [
+    { "key": "gurgaon", "label": "Gurgaon", "color": "#f59e0b" },
+    { "key": "noida", "label": "Noida", "color": "#10b981" },
+    { "key": "faridabad", "label": "Faridabad", "color": "#f97316" },
+    { "key": "delhi", "label": "Delhi", "color": "#f43f5e" }
+  ]
+}

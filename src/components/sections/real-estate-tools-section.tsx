@@ -15,6 +15,7 @@ import {
   Ruler,
   PieChart as PieChartIcon,
 } from 'lucide-react';
+import toolsContent from '@content/tools.json';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -59,14 +60,9 @@ function formatFullIndian(value: number): string {
 
 // ─── STAMP DUTY CALCULATOR ──────────────────────────────────────────────
 
-const STAMP_DUTY_RATES: Record<string, Record<string, number>> = {
-  'Uttar Pradesh': { Male: 7, Female: 5, Joint: 6 },
-  'Haryana': { Male: 5, Female: 5, Joint: 5 },
-  'Delhi': { Male: 6, Female: 6, Joint: 6 },
-  'Maharashtra': { Male: 5, Female: 5, Joint: 5 },
-};
+const STAMP_DUTY_RATES: Record<string, Record<string, number>> = toolsContent.stampDutyRates as unknown as Record<string, Record<string, number>>;
 
-const REGISTRATION_FEE = 1; // 1% for all states
+const REGISTRATION_FEE = toolsContent.registrationFee;
 
 function StampDutyCalculator() {
   const [propertyValue, setPropertyValue] = useState<string>('5000000');
@@ -586,17 +582,9 @@ function AffordabilityCalculator() {
 
 // ─── AREA CONVERTER ─────────────────────────────────────────────────────
 
-const AREA_UNITS: Record<string, { label: string; toSqFt: number }> = {
-  sqft: { label: 'Sq Ft', toSqFt: 1 },
-  sqyd: { label: 'Sq Yards', toSqFt: 9 },
-  sqm: { label: 'Sq Meters', toSqFt: 10.7639 },
-  bigha: { label: 'Bigha (UP)', toSqFt: 27000 },
-  katha: { label: 'Katha', toSqFt: 1361.25 },
-  acre: { label: 'Acre', toSqFt: 43560 },
-  hectare: { label: 'Hectare', toSqFt: 107639 },
-  marla: { label: 'Marla', toSqFt: 272.25 },
-  biswa: { label: 'Biswa (UP)', toSqFt: 1350 },
-};
+const AREA_UNITS: Record<string, { label: string; toSqFt: number }> = Object.fromEntries(
+  Object.entries(toolsContent.areaUnits).map(([key, val]) => [key, { label: (val as { label: string; toSqFt: number }).label, toSqFt: (val as { label: string; toSqFt: number }).toSqFt }])
+);
 
 function AreaConverter() {
   const [fromValue, setFromValue] = useState<string>('1');
@@ -702,14 +690,9 @@ function AreaConverter() {
         <div className="mt-4 bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3 border border-amber-200/50 dark:border-amber-800/30">
           <p className="text-[10px] text-amber-700 dark:text-amber-300 font-medium mb-1.5">Common NCR Area Conversions</p>
           <div className="grid grid-cols-2 gap-1.5 text-[10px] text-amber-600 dark:text-amber-400">
-            <div>1 Bigha (UP) = 27,000 sqft</div>
-            <div>1 Katha = 1,361.25 sqft</div>
-            <div>1 Biswa (UP) = 1,350 sqft</div>
-            <div>1 Marla = 272.25 sqft</div>
-            <div>1 Acre = 43,560 sqft</div>
-            <div>1 Hectare = 1,07,639 sqft</div>
-            <div>1 Sq Yard (Gaj) = 9 sqft</div>
-            <div>1 Sq Meter = 10.76 sqft</div>
+            {toolsContent.commonNcrConversions.map((conv, i) => (
+              <div key={i}>{conv}</div>
+            ))}
           </div>
         </div>
       </div>
@@ -741,11 +724,11 @@ export default function RealEstateToolsSection() {
             <span className="gradient-text">Smart Tools</span>
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            Real Estate{' '}
-            <span className="gradient-text">Calculators</span>
+            {toolsContent.sectionTitle.split(' ').slice(0, -1).join(' ')}{' '}
+            <span className="gradient-text">{toolsContent.sectionTitle.split(' ').slice(-1)}</span>
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Plan your investment with accurate stamp duty, ROI, affordability and area conversion tools
+            {toolsContent.sectionSubtitle}
           </p>
         </motion.div>
 

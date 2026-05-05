@@ -1,18 +1,13 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Home, Building2, LandPlot, Castle, Store, ArrowRight } from 'lucide-react';
+import marqueeContent from '@content/marquee.json';
+import { getIcon } from '@/lib/icon-map';
 
-const items = [
-  { icon: LandPlot, text: 'Residential Plots', tag: 'Starting ₹24L' },
-  { icon: Home, text: 'Premium Flats', tag: '2BHK & 3BHK' },
-  { icon: Castle, text: 'Luxury Villas', tag: '4BHK & 5BHK' },
-  { icon: Building2, text: 'Modern Apartments', tag: 'Gated Community' },
-  { icon: Store, text: 'Commercial Spaces', tag: 'High ROI' },
-  { icon: LandPlot, text: 'RERA Approved', tag: 'Verified' },
-  { icon: Home, text: 'Smart Homes', tag: 'IoT Enabled' },
-  { icon: Castle, text: 'Penthouses', tag: 'Premium' },
-];
+const items = marqueeContent.items.map((item) => ({
+  ...item,
+  icon: getIcon(item.icon),
+}));
 
 export default function MarqueeSection() {
   return (
@@ -31,18 +26,21 @@ export default function MarqueeSection() {
           }}
           className="flex shrink-0 items-center gap-8 pr-8"
         >
-          {items.map((item, index) => (
-            <div
-              key={`a-${index}`}
-              className="flex items-center gap-3 whitespace-nowrap px-4 py-2 rounded-full bg-card border border-border/30"
-            >
-              <item.icon className="w-4 h-4 text-amber-500 shrink-0" />
-              <span className="text-sm font-medium">{item.text}</span>
-              <span className="text-xs text-muted-foreground px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300">
-                {item.tag}
-              </span>
-            </div>
-          ))}
+          {items.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={`a-${index}`}
+                className="flex items-center gap-3 whitespace-nowrap px-4 py-2 rounded-full bg-card border border-border/30"
+              >
+                <Icon className="w-4 h-4 text-amber-500 shrink-0" />
+                <span className="text-sm font-medium">{item.text}</span>
+                <span className="text-xs text-muted-foreground px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300">
+                  {item.tag}
+                </span>
+              </div>
+            );
+          })}
         </motion.div>
 
         {/* Second copy for seamless loop */}
@@ -58,18 +56,21 @@ export default function MarqueeSection() {
           }}
           className="flex shrink-0 items-center gap-8 pr-8"
         >
-          {items.map((item, index) => (
-            <div
-              key={`b-${index}`}
-              className="flex items-center gap-3 whitespace-nowrap px-4 py-2 rounded-full bg-card border border-border/30"
-            >
-              <item.icon className="w-4 h-4 text-amber-500 shrink-0" />
-              <span className="text-sm font-medium">{item.text}</span>
-              <span className="text-xs text-muted-foreground px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300">
-                {item.tag}
-              </span>
-            </div>
-          ))}
+          {items.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={`b-${index}`}
+                className="flex items-center gap-3 whitespace-nowrap px-4 py-2 rounded-full bg-card border border-border/30"
+              >
+                <Icon className="w-4 h-4 text-amber-500 shrink-0" />
+                <span className="text-sm font-medium">{item.text}</span>
+                <span className="text-xs text-muted-foreground px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300">
+                  {item.tag}
+                </span>
+              </div>
+            );
+          })}
         </motion.div>
       </div>
     </section>

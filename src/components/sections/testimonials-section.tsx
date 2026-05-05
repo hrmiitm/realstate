@@ -3,63 +3,9 @@
 import { motion } from 'framer-motion';
 import { Star, Quote, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import testimonialsContent from '@content/testimonials.json';
 
-const testimonials = [
-  {
-    name: 'Rajesh Sharma',
-    role: 'Business Owner',
-    location: 'Gurgaon',
-    text: 'Abhijeet helped us find the perfect villa in Sector 45. His market knowledge is exceptional, and he guided us through the entire process seamlessly. Highly recommended!',
-    rating: 5,
-    property: '4BHK Villa',
-    color: 'from-amber-400 to-amber-600',
-  },
-  {
-    name: 'Priya Verma',
-    role: 'IT Professional',
-    location: 'Delhi',
-    text: 'As a first-time buyer, I was nervous about the process. Abhijeet made everything so easy and transparent. Got a beautiful 3BHK flat within my budget. Thank you!',
-    rating: 5,
-    property: '3BHK Flat',
-    color: 'from-emerald-400 to-emerald-600',
-  },
-  {
-    name: 'Mohammed Khan',
-    role: 'Investor',
-    location: 'Faridabad',
-    text: "I've invested in multiple plots through Abhijeet. His understanding of market trends and future growth potential is unmatched. Great returns on all my investments!",
-    rating: 5,
-    property: 'Residential Plots',
-    color: 'from-amber-500 to-emerald-500',
-  },
-  {
-    name: 'Anita Gupta',
-    role: 'Doctor',
-    location: 'Gurgaon',
-    text: 'Professional, honest, and dedicated. Abhijeet found us our dream apartment on Dwarka Expressway. His post-sale support was also very helpful.',
-    rating: 5,
-    property: 'Premium Apartment',
-    color: 'from-amber-400 to-orange-500',
-  },
-  {
-    name: 'Vikram Singh',
-    role: 'Retired Army Officer',
-    location: 'Noida',
-    text: 'Found an excellent residential plot in a developing area. Abhijeet\'s advice on location and pricing was spot on. Very trustworthy consultant.',
-    rating: 4,
-    property: 'Residential Plot',
-    color: 'from-emerald-400 to-teal-500',
-  },
-  {
-    name: 'Sneha Patel',
-    role: 'Entrepreneur',
-    location: 'Gurgaon',
-    text: 'Bought a commercial shop through Abhijeet for my business. His understanding of commercial real estate is excellent. The location he suggested has great footfall.',
-    rating: 5,
-    property: 'Commercial Space',
-    color: 'from-amber-400 to-amber-600',
-  },
-];
+const testimonials = testimonialsContent.testimonials;
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -104,14 +50,14 @@ export default function TestimonialsSection() {
           className="text-center mb-16"
         >
           <span className="inline-block px-4 py-1.5 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-sm font-medium mb-4">
-            Client Testimonials
+            {testimonialsContent.sectionTitle}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            What My{' '}
-            <span className="gradient-text">Clients Say</span>
+            {testimonialsContent.heading.prefix}{' '}
+            <span className="gradient-text">{testimonialsContent.heading.highlight}</span>
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Real stories from real clients who trusted me with their property journey.
+            {testimonialsContent.subtitle}
           </p>
         </motion.div>
 

@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import contactContent from '@content/contact.json';
+import siteConfig from '@content/site.json';
+import { getWhatsAppUrl, getEmailUrl } from '@/lib/content-helpers';
 
 export default function ContactSection() {
   const { toast } = useToast();
@@ -20,38 +23,37 @@ export default function ContactSection() {
     propertyInterest: '',
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
+    // Build message for WhatsApp/email
+    const message = `New Inquiry from ${form.name}
+Email: ${form.email}
+Phone: ${form.phone}
+${form.propertyInterest ? `Interested In: ${form.propertyInterest}` : ''}
+Message: ${form.message}`;
 
-      if (!res.ok) throw new Error('Failed to submit');
-
+    // Open WhatsApp with the form data
+    const whatsappUrl = getWhatsAppUrl(message, siteConfig.whatsapp);
+    
+    setTimeout(() => {
+      setLoading(false);
       setSubmitted(true);
+      
+      // Open WhatsApp in new tab
+      window.open(whatsappUrl, '_blank');
+      
       toast({
-        title: 'Message Sent!',
-        description: 'Thank you for reaching out. Abhijeet will get back to you soon.',
+        title: 'Redirecting to WhatsApp!',
+        description: 'Your message has been prepared. Send it on WhatsApp to reach Abhijeet directly.',
       });
 
       setTimeout(() => {
         setForm({ name: '', email: '', phone: '', message: '', propertyInterest: '' });
         setSubmitted(false);
       }, 3000);
-    } catch {
-      toast({
-        title: 'Error',
-        description: 'Something went wrong. Please try again.',
-        variant: 'destructive',
-      });
-    } finally {
-      setLoading(false);
-    }
+    }, 500);
   };
 
   return (
@@ -71,14 +73,14 @@ export default function ContactSection() {
           className="text-center mb-16"
         >
           <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-sm font-medium mb-4">
-            Get Connected
+            {contactContent.sectionTitle}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            Let&apos;s Start Your{' '}
-            <span className="gradient-text">Property Journey</span>
+            {contactContent.heading.prefix}{' '}
+            <span className="gradient-text">{contactContent.heading.highlight}</span>
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Ready to find your dream property? Reach out and I&apos;ll guide you through every step.
+            {contactContent.subtitle}
           </p>
         </motion.div>
 
@@ -92,13 +94,13 @@ export default function ContactSection() {
             className="lg:col-span-2 space-y-6"
           >
             <div>
-              <h3 className="text-2xl font-bold mb-2">Abhijeet Maurya</h3>
-              <p className="text-muted-foreground">Real Estate Consultant</p>
+              <h3 className="text-2xl font-bold mb-2">{contactContent.info.name}</h3>
+              <p className="text-muted-foreground">{contactContent.info.title}</p>
             </div>
 
             <div className="space-y-3">
               <motion.a
-                href="tel:+918182838799"
+                href={`tel:${contactContent.info.phone}`}
                 whileHover={{ x: 4 }}
                 className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 transition-all group shadow-sm hover:shadow-md"
               >
@@ -107,12 +109,12 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Phone</p>
-                  <p className="font-medium">+91 81828 38799</p>
+                  <p className="font-medium">{contactContent.info.phoneDisplay}</p>
                 </div>
               </motion.a>
 
               <motion.a
-                href="mailto:everythingsinurmind@gmail.com"
+                href={`mailto:${contactContent.info.email}`}
                 whileHover={{ x: 4 }}
                 className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 transition-all group shadow-sm hover:shadow-md"
               >
@@ -121,7 +123,7 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Email</p>
-                  <p className="font-medium">everythingsinurmind@gmail.com</p>
+                  <p className="font-medium">{contactContent.info.email}</p>
                 </div>
               </motion.a>
 
@@ -134,7 +136,7 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Location</p>
-                  <p className="font-medium">Gurgaon, Haryana</p>
+                  <p className="font-medium">{contactContent.info.location}</p>
                 </div>
               </motion.div>
 
@@ -147,7 +149,7 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Availability</p>
-                  <p className="font-medium">Mon - Sat, 9 AM - 7 PM</p>
+                  <p className="font-medium">{contactContent.info.availability}</p>
                 </div>
               </motion.div>
             </div>
@@ -175,14 +177,14 @@ export default function ContactSection() {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                &ldquo;Abhijeet responded within minutes and found exactly what I was looking for. Professional and trustworthy!&rdquo;
+                &ldquo;{contactContent.socialProof.quote}&rdquo;
               </p>
-              <p className="text-xs font-medium mt-2 text-amber-700 dark:text-amber-300">— Recent Client</p>
+              <p className="text-xs font-medium mt-2 text-amber-700 dark:text-amber-300">— {contactContent.socialProof.author}</p>
             </motion.div>
 
             {/* Quick WhatsApp CTA */}
             <motion.a
-              href="https://wa.me/918182838799?text=Hi%20Abhijeet%2C%20I%27m%20interested%20in%20your%20properties"
+              href={getWhatsAppUrl("Hi Abhijeet, I'm interested in your properties", siteConfig.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ scale: 1.02 }}
@@ -195,7 +197,7 @@ export default function ContactSection() {
 
             {/* Quick Email CTA */}
             <motion.a
-              href="mailto:everythingsinurmind@gmail.com?subject=Property%20Inquiry&body=Hi%20Abhijeet%2C%0A%0AI%27m%20interested%20in%20your%20properties.%20Could%20you%20please%20share%20more%20details%3F%0A%0AThank%20you"
+              href={getEmailUrl('Property Inquiry', "Hi Abhijeet,\n\nI'm interested in your properties. Could you please share more details?\n\nThank you", siteConfig.email)}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               className="flex items-center justify-center gap-2 p-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium shadow-lg shadow-amber-500/20 transition-colors"
@@ -290,17 +292,17 @@ export default function ContactSection() {
                 {submitted ? (
                   <>
                     <CheckCircle2 className="w-5 h-5 mr-2" />
-                    Message Sent!
+                    Redirecting to WhatsApp!
                   </>
                 ) : loading ? (
                   <>
                     <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Sending...
+                    Preparing...
                   </>
                 ) : (
                   <>
                     <Send className="w-5 h-5 mr-2" />
-                    Send Message
+                    Send via WhatsApp
                   </>
                 )}
               </Button>

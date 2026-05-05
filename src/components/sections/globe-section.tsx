@@ -768,7 +768,7 @@ function WorldLandmarks() {
 // ─── ENHANCED Ambient Particles (800, dual-color, varied sizes) ─────────────
 function GlobeParticles() {
   const particlesRef = useRef<THREE.Points>(null);
-  const particleCount = IS_MOBILE ? 300 : 800;
+  const particleCount = IS_MOBILE ? 150 : 400;
 
   const { positions, colors } = useMemo(() => {
     const pos = new Float32Array(particleCount * 3);
@@ -1244,7 +1244,7 @@ function Cityscape({ vizMode }: { vizMode: string }) {
     }
   });
 
-  const particleCount = IS_MOBILE ? 150 : 300;
+  const particleCount = IS_MOBILE ? 80 : 150;
 
   return (
     <group ref={groupRef}>
@@ -2324,7 +2324,7 @@ function GlobeCanvas({
       camera={{ position: [0, 0.8, 4.8], fov: 45 }}
       gl={{ antialias: !lowQuality, alpha: true, powerPreference: 'high-performance' }}
       style={{ background: 'transparent' }}
-      dpr={lowQuality ? [1, 1] : [1, 2]}
+      dpr={lowQuality ? [1, 1] : [1, 1.5]}
     >
       <CameraController isZoomed={isZoomed} onTransitionComplete={transitionComplete} />
       <Suspense fallback={null}>

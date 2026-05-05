@@ -698,3 +698,16 @@ section {
   content-visibility: auto;
   contain-intrinsic-size: 0 600px;
 }
+
+/* GPU acceleration for animated elements - promotes to own compositor layer */
+.gpu-accelerated {
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Lazy section rendering - browser skips layout/paint until near viewport */
+.section-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}

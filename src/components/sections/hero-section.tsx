@@ -2,31 +2,39 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
-import { ArrowDown, Building2, MapPin, TrendingUp, Shield, Users } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
+import heroContent from '@content/hero.json';
+import siteConfig from '@content/site.json';
+import { getIcon } from '@/lib/icon-map';
+import { getWhatsAppUrl } from '@/lib/content-helpers';
 
-const stats = [
-  { icon: TrendingUp, label: 'Properties Sold', value: '50+', numericValue: 50, suffix: '+' },
-  { icon: Building2, label: 'Total Value', value: '₹10Cr+', numericValue: 10, suffix: 'Cr+', prefix: '₹' },
-  { icon: MapPin, label: 'Cities Covered', value: '5+', numericValue: 5, suffix: '+' },
-];
+// Resolve icons from JSON
+const stats = heroContent.stats.map((s) => ({
+  ...s,
+  icon: getIcon(s.icon),
+}));
 
-const trustBadges = [
-  { icon: Shield, text: 'RERA Verified' },
-  { icon: Users, text: '50+ Happy Clients' },
-];
+const trustBadges = heroContent.trustBadges.map((b) => ({
+  ...b,
+  icon: getIcon(b.icon),
+}));
 
-// Words that cycle in the hero headline
-const rotatingWords = ['Dream Property', 'Perfect Home', 'Ideal Plot', 'Luxury Villa', 'Smart Investment'];
+const rotatingWords = heroContent.rotatingWords;
 
-// Particle system config
-const particles = Array.from({ length: 8 }, (_, i) => ({
+const floatingCards = heroContent.floatingCards.map((c) => ({
+  ...c,
+  icon: getIcon(c.icon),
+}));
+
+// Particle system config - reduced from 8 to 4 for performance
+const particles = Array.from({ length: 4 }, (_, i) => ({
   id: i,
   x: Math.random() * 100,
   size: 2 + Math.random() * 4,
-  duration: 12 + Math.random() * 18,
-  delay: Math.random() * 10,
+  duration: 14 + Math.random() * 16,
+  delay: Math.random() * 8,
   opacity: 0.2 + Math.random() * 0.3,
 }));
 
@@ -197,11 +205,11 @@ export default function HeroSection() {
   const opacity = useTransform(scrollY, [0, 400], [1, 0]);
 
   const scrollToProperties = () => {
-    document.querySelector('#properties')?.scrollIntoView({ behavior: 'smooth' });
+    document.querySelector(heroContent.cta.primary.section)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const scrollToContact = () => {
-    document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+    document.querySelector(heroContent.cta.secondary.section)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -223,10 +231,10 @@ export default function HeroSection() {
       {/* Animated Mesh Gradient Background */}
       <div className="absolute inset-0 hero-mesh-gradient opacity-50" />
 
-      {/* Decorative Blob Elements with Parallax */}
-      <motion.div className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl animate-blob" style={{ y: blob1Y }} />
-      <motion.div className="absolute bottom-20 left-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-blob animation-delay-2000" style={{ y: blob2Y }} />
-      <motion.div className="absolute top-1/2 left-1/3 w-64 h-64 bg-amber-300/8 rounded-full blur-3xl animate-blob animation-delay-4000" style={{ y: blob1Y }} />
+      {/* Decorative Blob Elements with Parallax - GPU accelerated */}
+      <motion.div className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl animate-blob gpu-accelerated" style={{ y: blob1Y }} />
+      <motion.div className="absolute bottom-20 left-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-blob animation-delay-2000 gpu-accelerated" style={{ y: blob2Y }} />
+      <motion.div className="absolute top-1/2 left-1/3 w-64 h-64 bg-amber-300/8 rounded-full blur-3xl animate-blob animation-delay-4000 gpu-accelerated" style={{ y: blob1Y }} />
 
       {/* Particle System - only renders when section is in viewport */}
       <ParticleContainer particles={particles} />
@@ -240,7 +248,7 @@ export default function HeroSection() {
         backgroundSize: '60px 60px',
       }} />
 
-      <motion.div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 w-full" style={{ y: contentY, opacity }}>
+      <motion.div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 w-full gpu-accelerated" style={{ y: contentY, opacity }}>
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left Content */}
           <div className="max-w-2xl">
@@ -253,7 +261,7 @@ export default function HeroSection() {
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
-                Ex-Money Tree Employee • Trusted Real Estate Expert
+                {heroContent.badge.text}
               </span>
             </motion.div>
 
@@ -264,11 +272,11 @@ export default function HeroSection() {
               transition={{ duration: 0.7, delay: 0.1 }}
               className="text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-bold leading-[1.1] tracking-tight"
             >
-              Find Your{' '}
+              {heroContent.headline.prefix}{' '}
               <br className="sm:hidden" />
               <TypingText />
               <br />
-              With Confidence
+              {heroContent.headline.suffix}
             </motion.h1>
 
             {/* Subtitle */}
@@ -278,7 +286,7 @@ export default function HeroSection() {
               transition={{ duration: 0.7, delay: 0.2 }}
               className="mt-4 sm:mt-6 text-sm sm:text-base lg:text-lg text-muted-foreground max-w-xl leading-relaxed"
             >
-              I&apos;m <span className="font-semibold text-foreground">Abhijeet Maurya</span> — your trusted partner in finding the perfect plot, flat, villa, or apartment. With over <span className="font-semibold text-amber-600 dark:text-amber-400">₹10 Crore</span> in successful transactions, I make your property dreams a reality.
+              I&apos;m <span className="font-semibold text-foreground">{siteConfig.name}</span> — your trusted partner in finding the perfect plot, flat, villa, or apartment. With over <span className="font-semibold text-amber-600 dark:text-amber-400">₹10 Crore</span> in successful transactions, I make your property dreams a reality.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -293,7 +301,7 @@ export default function HeroSection() {
                 size="lg"
                 className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xl shadow-amber-500/25 text-base px-7 h-12 rounded-full magnetic-hover pulse-glow"
               >
-                Explore Properties
+                {heroContent.cta.primary.text}
               </Button>
               <Button
                 onClick={scrollToContact}
@@ -301,7 +309,7 @@ export default function HeroSection() {
                 size="lg"
                 className="border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-base px-7 h-12 rounded-full magnetic-hover"
               >
-                Get Connected
+                {heroContent.cta.secondary.text}
               </Button>
             </motion.div>
 
@@ -312,12 +320,15 @@ export default function HeroSection() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="mt-4 sm:mt-6 flex items-center gap-3 sm:gap-4"
             >
-              {trustBadges.map((badge) => (
-                <div key={badge.text} className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <badge.icon className="w-4 h-4 text-emerald-500" />
-                  <span>{badge.text}</span>
-                </div>
-              ))}
+              {trustBadges.map((badge) => {
+                const Icon = badge.icon;
+                return (
+                  <div key={badge.text} className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Icon className="w-4 h-4 text-emerald-500" />
+                    <span>{badge.text}</span>
+                  </div>
+                );
+              })}
             </motion.div>
 
             {/* Stats with Animated Counters */}
@@ -327,31 +338,34 @@ export default function HeroSection() {
               transition={{ duration: 0.7, delay: 0.5 }}
               className="mt-6 sm:mt-10 grid grid-cols-3 gap-3 sm:gap-6 max-w-md"
             >
-              {stats.map((stat) => (
-                <motion.div
-                  key={stat.label}
-                  whileHover={{ scale: 1.03, transition: { duration: 0.2 } }}
-                  className="p-2 sm:p-3 rounded-xl bg-background/50 backdrop-blur-sm border border-border/30 hover:border-amber-300 dark:hover:border-amber-700 transition-colors"
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <motion.div
-                      whileInView={{ scale: [1, 1.2, 1] }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.5, delay: 0.8 }}
-                    >
-                      <stat.icon className="w-4 h-4 text-amber-500" />
-                    </motion.div>
-                    <span className="text-lg sm:text-2xl font-bold">
-                      <AnimatedCounter
-                        value={stat.numericValue}
-                        prefix={stat.prefix || ''}
-                        suffix={stat.suffix}
-                      />
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                </motion.div>
-              ))}
+              {stats.map((stat) => {
+                const Icon = stat.icon;
+                return (
+                  <motion.div
+                    key={stat.label}
+                    whileHover={{ scale: 1.03, transition: { duration: 0.2 } }}
+                    className="p-2 sm:p-3 rounded-xl bg-background/50 backdrop-blur-sm border border-border/30 hover:border-amber-300 dark:hover:border-amber-700 transition-colors"
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <motion.div
+                        whileInView={{ scale: [1, 1.2, 1] }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: 0.8 }}
+                      >
+                        <Icon className="w-4 h-4 text-amber-500" />
+                      </motion.div>
+                      <span className="text-lg sm:text-2xl font-bold">
+                        <AnimatedCounter
+                          value={stat.numericValue}
+                          prefix={stat.prefix || ''}
+                          suffix={stat.suffix}
+                        />
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{stat.label}</p>
+                  </motion.div>
+                );
+              })}
             </motion.div>
           </div>
 
@@ -368,10 +382,10 @@ export default function HeroSection() {
               <motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
-                className="relative rounded-2xl overflow-hidden shadow-2xl shadow-amber-500/10 border border-amber-200/30 shimmer-hover"
+                className="relative rounded-2xl overflow-hidden shadow-2xl shadow-amber-500/10 border border-amber-200/30 shimmer-hover gpu-accelerated"
               >
                 <img
-                  src="/properties/villa-1.png"
+                  src={heroContent.featuredProperty.image}
                   alt="Featured Property"
                   className="w-full h-80 object-cover"
                 />
@@ -379,11 +393,11 @@ export default function HeroSection() {
                 <div className="absolute bottom-0 left-0 right-0 p-5">
                   <div className="flex items-end justify-between">
                     <div>
-                      <p className="text-amber-300 text-xs font-medium mb-1">FEATURED PROPERTY</p>
-                      <p className="text-white font-bold text-lg">Sunrise Villa</p>
-                      <p className="text-white/70 text-sm">4BHK • Sector 45, Gurgaon</p>
+                      <p className="text-amber-300 text-xs font-medium mb-1">{heroContent.featuredProperty.badge}</p>
+                      <p className="text-white font-bold text-lg">{heroContent.featuredProperty.title}</p>
+                      <p className="text-white/70 text-sm">{heroContent.featuredProperty.subtitle}</p>
                     </div>
-                    <p className="text-white font-bold text-xl">₹2.5 Cr</p>
+                    <p className="text-white font-bold text-xl">{heroContent.featuredProperty.price}</p>
                   </div>
                 </div>
 
@@ -394,50 +408,32 @@ export default function HeroSection() {
                 </div>
               </motion.div>
 
-              {/* Floating mini card 1 - Glass morphism */}
-              <motion.div
-                animate={{ y: [0, -6, 0] }}
-                transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut', delay: 1 }}
-                className="absolute -top-4 -right-4 p-3 rounded-xl glass-morphism-card shadow-xl shimmer-hover flex items-center gap-3"
-              >
-                <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-                  <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold">RERA Verified</p>
-                  <p className="text-xs text-muted-foreground">All Properties</p>
-                </div>
-              </motion.div>
-
-              {/* Floating mini card 2 - Glass morphism */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut', delay: 2 }}
-                className="absolute -bottom-4 -left-4 p-3 rounded-xl glass-morphism-card shadow-xl shimmer-hover flex items-center gap-3"
-              >
-                <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold">₹10Cr+ Executed</p>
-                  <p className="text-xs text-muted-foreground">Successful Deals</p>
-                </div>
-              </motion.div>
-
-              {/* Floating mini card 3 - Glass morphism */}
-              <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{ repeat: Infinity, duration: 7, ease: 'easeInOut', delay: 0.5 }}
-                className="absolute top-1/2 -left-8 p-3 rounded-xl glass-morphism-card border border-emerald-200 dark:border-emerald-800/50 shadow-xl shimmer-hover flex items-center gap-3"
-              >
-                <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                  <MapPin className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold">NCR Region</p>
-                  <p className="text-xs text-muted-foreground">Prime Locations</p>
-                </div>
-              </motion.div>
+              {/* Floating mini cards */}
+              {floatingCards.map((card, i) => {
+                const Icon = card.icon;
+                const positions = [
+                  { className: 'absolute -top-4 -right-4', animDuration: 5, animDelay: 1, bgColor: 'bg-emerald-100 dark:bg-emerald-900/30', iconColor: 'text-emerald-600 dark:text-emerald-400' },
+                  { className: 'absolute -bottom-4 -left-4', animDuration: 4, animDelay: 2, bgColor: 'bg-amber-100 dark:bg-amber-900/30', iconColor: 'text-amber-600 dark:text-amber-400' },
+                  { className: 'absolute top-1/2 -left-8', animDuration: 7, animDelay: 0.5, bgColor: 'bg-amber-100 dark:bg-amber-900/30', iconColor: 'text-amber-600 dark:text-amber-400', extraClass: 'border border-emerald-200 dark:border-emerald-800/50' },
+                ];
+                const pos = positions[i] || positions[0];
+                return (
+                  <motion.div
+                    key={card.title}
+                    animate={{ y: [0, -6 - i * 2, 0] }}
+                    transition={{ repeat: Infinity, duration: pos.animDuration, ease: 'easeInOut', delay: pos.animDelay }}
+                    className={`${pos.className} p-3 rounded-xl glass-morphism-card ${pos.extraClass || ''} shadow-xl shimmer-hover flex items-center gap-3 gpu-accelerated`}
+                  >
+                    <div className={`w-10 h-10 rounded-lg ${pos.bgColor} flex items-center justify-center`}>
+                      <Icon className={`w-5 h-5 ${pos.iconColor}`} />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold">{card.title}</p>
+                      <p className="text-xs text-muted-foreground">{card.subtitle}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
           </motion.div>
         </div>

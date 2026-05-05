@@ -1,13 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  output: "export",
   reactStrictMode: false,
   images: {
+    unoptimized: true,
     qualities: [75, 90],
   },
   allowedDevOrigins: [

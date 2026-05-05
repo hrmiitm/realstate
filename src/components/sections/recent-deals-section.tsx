@@ -1,72 +1,19 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { CheckCircle2, TrendingUp, Home, MapPin, BadgeCheck, Building2, Castle, LandPlot, Store, ArrowRight } from 'lucide-react';
+import { CheckCircle2, TrendingUp, Home, MapPin, BadgeCheck, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import dealsContent from '@content/recent-deals.json';
+import { getIcon } from '@/lib/icon-map';
 
-const deals = [
-  {
-    type: 'Villa',
-    location: 'Sector 45, Gurgaon',
-    value: '₹2.5 Cr',
-    status: 'Completed',
-    buyer: 'A Family from Delhi',
-    highlight: 'Premium 4BHK with private pool',
-    date: 'Jan 2025',
-  },
-  {
-    type: 'Plot',
-    location: 'Sector 92, Gurgaon',
-    value: '₹45 L',
-    status: 'Completed',
-    buyer: 'Investor Group',
-    highlight: '200 Sq Yd RERA-approved plot',
-    date: 'Dec 2024',
-  },
-  {
-    type: 'Apartment',
-    location: 'Dwarka Expressway, Gurgaon',
-    value: '₹1.2 Cr',
-    status: 'Completed',
-    buyer: 'IT Professional Couple',
-    highlight: '3BHK with city views',
-    date: 'Nov 2024',
-  },
-  {
-    type: 'Commercial',
-    location: 'Sector 29, Gurgaon',
-    value: '₹80 L',
-    status: 'Completed',
-    buyer: 'Restaurant Chain',
-    highlight: 'High footfall commercial shop',
-    date: 'Oct 2024',
-  },
-  {
-    type: 'Flat',
-    location: 'Sohna Road, Gurgaon',
-    value: '₹75 L',
-    status: 'Completed',
-    buyer: 'Young Professional',
-    highlight: '2BHK smart home flat',
-    date: 'Sep 2024',
-  },
-  {
-    type: 'Villa',
-    location: 'Golf Course Road, Gurgaon',
-    value: '₹5.5 Cr',
-    status: 'Completed',
-    buyer: 'NRI Family',
-    highlight: '5BHK ultra-luxury with elevator',
-    date: 'Aug 2024',
-  },
-];
+const deals = dealsContent.deals;
 
 const typeIcons: Record<string, React.ElementType> = {
-  Villa: Castle,
-  Plot: LandPlot,
-  Apartment: Building2,
-  Commercial: Store,
-  Flat: Home,
+  Villa: getIcon('Castle'),
+  Plot: getIcon('LandPlot'),
+  Apartment: getIcon('Building2'),
+  Commercial: getIcon('Store'),
+  Flat: getIcon('Home'),
 };
 
 const typeColors: Record<string, string> = {
