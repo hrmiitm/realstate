@@ -41,9 +41,13 @@ export default function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/30" />
       </div>
 
-      {/* Decorative Elements */}
-      <div className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl animate-float" />
-      <div className="absolute bottom-20 left-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl" />
+      {/* Decorative Blob Elements */}
+      <div className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl animate-blob" />
+      <div className="absolute bottom-20 left-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-blob animation-delay-2000" />
+      <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-amber-300/8 rounded-full blur-3xl animate-blob animation-delay-4000" />
+
+      {/* Dot pattern overlay */}
+      <div className="absolute inset-0 dot-pattern opacity-[0.4]" />
 
       {/* Animated grid pattern */}
       <div className="absolute inset-0 opacity-[0.03]" style={{
@@ -101,7 +105,7 @@ export default function HeroSection() {
               <Button
                 onClick={scrollToProperties}
                 size="lg"
-                className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xl shadow-amber-500/25 text-base px-7 h-12 rounded-full"
+                className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xl shadow-amber-500/25 text-base px-7 h-12 rounded-full magnetic-hover pulse-glow"
               >
                 Explore Properties
               </Button>
@@ -109,7 +113,7 @@ export default function HeroSection() {
                 onClick={scrollToContact}
                 variant="outline"
                 size="lg"
-                className="border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-base px-7 h-12 rounded-full"
+                className="border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-base px-7 h-12 rounded-full magnetic-hover"
               >
                 Get Connected
               </Button>

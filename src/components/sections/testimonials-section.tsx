@@ -76,8 +76,9 @@ export default function TestimonialsSection() {
     <section id="testimonials" className="py-20 sm:py-28 relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/30 via-amber-50/20 to-transparent dark:from-emerald-950/10 dark:via-amber-950/10" />
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-200/20 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
+      <div className="absolute top-0 left-0 right-0 section-divider" />
+      <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-200/20 rounded-full blur-3xl animate-blob" />
+      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl animate-blob animation-delay-2000" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}

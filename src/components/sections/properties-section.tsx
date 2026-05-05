@@ -22,6 +22,14 @@ import {
   MessageCircle,
   Copy,
   Check,
+  ChevronLeft,
+  ChevronRight,
+  GitCompare,
+  Trash2,
+  Crown,
+  Shield,
+  Compass,
+  Tag,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +48,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+  type CarouselApi,
+} from '@/components/ui/carousel';
 
 interface Property {
   id: string;
@@ -59,6 +75,20 @@ interface Property {
   facing: string | null;
   reraId: string | null;
 }
+
+interface GalleryImage {
+  label: string;
+  objectPosition: string;
+  overlayClass: string;
+  scaleClass: string;
+}
+
+const galleryVariants: GalleryImage[] = [
+  { label: 'Front View', objectPosition: 'center', overlayClass: '', scaleClass: '' },
+  { label: 'Exterior', objectPosition: 'top', overlayClass: 'bg-gradient-to-b from-amber-900/20 to-transparent', scaleClass: '' },
+  { label: 'Interior', objectPosition: 'bottom', overlayClass: 'bg-gradient-to-t from-amber-900/20 to-transparent', scaleClass: '' },
+  { label: 'Overview', objectPosition: 'center center', overlayClass: 'bg-gradient-to-br from-amber-900/10 to-emerald-900/10', scaleClass: 'scale-110' },
+];
 
 const propertyTypes = [
   { value: 'all', label: 'All Types', icon: Home },
@@ -88,6 +118,90 @@ function formatArea(area: number): string {
   return `${area.toLocaleString('en-IN')} Sq Ft`;
 }
 
+// Comparison data row definition
+interface ComparisonRow {
+  label: string;
+  icon: React.ReactNode;
+  getValue: (p: Property) => string;
+  getNumericValue: (p: Property) => number | null;
+  bestDirection: 'lowest' | 'highest';
+}
+
+function getComparisonRows(): ComparisonRow[] {
+  return [
+    {
+      label: 'Price',
+      icon: <Tag className="w-4 h-4" />,
+      getValue: (p) => formatPrice(p.price),
+      getNumericValue: (p) => p.price,
+      bestDirection: 'lowest',
+    },
+    {
+      label: 'Area',
+      icon: <Maximize className="w-4 h-4" />,
+      getValue: (p) => formatArea(p.area),
+      getNumericValue: (p) => p.area,
+      bestDirection: 'highest',
+    },
+    {
+      label: 'Bedrooms',
+      icon: <Bed className="w-4 h-4" />,
+      getValue: (p) => p.bedrooms ? `${p.bedrooms}` : 'N/A',
+      getNumericValue: (p) => p.bedrooms,
+      bestDirection: 'highest',
+    },
+    {
+      label: 'Bathrooms',
+      icon: <Bath className="w-4 h-4" />,
+      getValue: (p) => p.bathrooms ? `${p.bathrooms}` : 'N/A',
+      getNumericValue: (p) => p.bathrooms,
+      bestDirection: 'highest',
+    },
+    {
+      label: 'Type',
+      icon: <Home className="w-4 h-4" />,
+      getValue: (p) => p.type.charAt(0).toUpperCase() + p.type.slice(1),
+      getNumericValue: () => null,
+      bestDirection: 'highest',
+    },
+    {
+      label: 'Location',
+      icon: <MapPin className="w-4 h-4" />,
+      getValue: (p) => p.location,
+      getNumericValue: () => null,
+      bestDirection: 'highest',
+    },
+    {
+      label: 'City',
+      icon: <Building2 className="w-4 h-4" />,
+      getValue: (p) => p.city,
+      getNumericValue: () => null,
+      bestDirection: 'highest',
+    },
+    {
+      label: 'Status',
+      icon: <Eye className="w-4 h-4" />,
+      getValue: (p) => p.status.charAt(0).toUpperCase() + p.status.slice(1),
+      getNumericValue: () => null,
+      bestDirection: 'highest',
+    },
+    {
+      label: 'Facing',
+      icon: <Compass className="w-4 h-4" />,
+      getValue: (p) => p.facing || 'N/A',
+      getNumericValue: () => null,
+      bestDirection: 'highest',
+    },
+    {
+      label: 'Amenities',
+      icon: <Crown className="w-4 h-4" />,
+      getValue: (p) => p.amenities || 'N/A',
+      getNumericValue: () => null,
+      bestDirection: 'highest',
+    },
+  ];
+}
+
 export default function PropertiesSection() {
   const { toast } = useToast();
   const [properties, setProperties] = useState<Property[]>([]);
@@ -98,6 +212,14 @@ export default function PropertiesSection() {
   const [city, setCity] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
+
+  // Gallery state
+  const [galleryApi, setGalleryApi] = useState<CarouselApi>();
+  const [galleryIndex, setGalleryIndex] = useState(0);
+
+  // Comparison state
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [showCompareDialog, setShowCompareDialog] = useState(false);
 
   const fetchProperties = useCallback(async () => {
     setLoading(true);
@@ -122,13 +244,64 @@ export default function PropertiesSection() {
     fetchProperties();
   }, [fetchProperties]);
 
+  // Gallery index sync
+  useEffect(() => {
+    if (!galleryApi) return;
+    const onSelect = () => {
+      setGalleryIndex(galleryApi.selectedScrollSnap());
+    };
+    galleryApi.on('select', onSelect);
+    return () => {
+      galleryApi.off('select', onSelect);
+    };
+  }, [galleryApi]);
+
   const scrollToContact = () => {
     document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Comparison handlers
+  const toggleCompare = (id: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((pid) => pid !== id);
+      }
+      if (prev.length >= 3) {
+        toast({
+          title: 'Maximum 3 properties',
+          description: 'You can compare up to 3 properties at a time.',
+          variant: 'destructive',
+        });
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
+
+  const clearCompare = () => {
+    setCompareIds([]);
+  };
+
+  const comparedProperties = properties.filter((p) => compareIds.includes(p.id));
+
+  // Determine best values for comparison highlighting
+  const getBestIndex = (row: ComparisonRow, props: Property[]): number | null => {
+    const numericValues = props.map((p) => row.getNumericValue(p));
+    if (numericValues.some((v) => v === null)) return null;
+
+    const validValues = numericValues as number[];
+    if (row.bestDirection === 'lowest') {
+      const min = Math.min(...validValues);
+      return validValues.indexOf(min);
+    }
+    const max = Math.max(...validValues);
+    return validValues.indexOf(max);
   };
 
   return (
     <section id="properties" className="py-20 sm:py-28 relative">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-amber-50/30 to-transparent dark:via-amber-950/10" />
+      <div className="absolute top-0 left-0 right-0 section-divider" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
@@ -282,102 +455,128 @@ export default function PropertiesSection() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {properties.map((property, index) => (
-              <motion.div
-                key={property.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -6 }}
-                className="group rounded-2xl overflow-hidden bg-card border border-border/50 hover:border-amber-200 dark:hover:border-amber-800 shadow-sm hover:shadow-xl hover:shadow-amber-500/5 transition-all duration-300 cursor-pointer"
-                onClick={() => setSelectedProperty(property)}
-              >
-                {/* Image */}
-                <div className="relative h-52 overflow-hidden">
-                  <img
-                    src={property.image}
-                    alt={property.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            {properties.map((property, index) => {
+              const isCompared = compareIds.includes(property.id);
+              return (
+                <motion.div
+                  key={property.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-50px' }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  whileHover={{ y: -6 }}
+                  className={`group rounded-2xl overflow-hidden bg-card border shadow-sm hover:shadow-xl hover:shadow-amber-500/5 transition-all duration-300 cursor-pointer ${
+                    isCompared
+                      ? 'border-amber-400 dark:border-amber-500 ring-2 ring-amber-400/30'
+                      : 'border-border/50 hover:border-amber-200 dark:hover:border-amber-800'
+                  }`}
+                  onClick={() => setSelectedProperty(property)}
+                >
+                  {/* Image */}
+                  <div className="relative h-52 overflow-hidden">
+                    <img
+                      src={property.image}
+                      alt={property.title}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
-                  {/* Status Badge */}
-                  <div className="absolute top-3 left-3">
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-white ${statusColors[property.status] || 'bg-gray-500'}`}>
-                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                      {property.status.charAt(0).toUpperCase() + property.status.slice(1)}
-                    </span>
-                  </div>
-
-                  {/* Type Badge */}
-                  <div className="absolute top-3 right-3 flex flex-col gap-1.5 items-end">
-                    {property.featured && (
-                      <Badge className="bg-amber-500 text-white border-0 text-xs">
-                        ★ Featured
-                      </Badge>
-                    )}
-                    <Badge className="bg-black/50 backdrop-blur-sm text-white border-0 text-xs capitalize">
-                      {property.type}
-                    </Badge>
-                  </div>
-
-                  {/* Price Overlay */}
-                  <div className="absolute bottom-3 left-3">
-                    <p className="text-white font-bold text-xl">{formatPrice(property.price)}</p>
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="p-5">
-                  <h3 className="font-semibold text-lg mb-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors line-clamp-1">
-                    {property.title}
-                  </h3>
-                  <div className="flex items-center gap-1 text-muted-foreground mb-3">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    <span className="text-sm truncate">{property.location}</span>
-                  </div>
-
-                  {/* Property Details */}
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <Maximize className="w-3.5 h-3.5" />
-                      <span>{formatArea(property.area)}</span>
-                    </div>
-                    {property.bedrooms && (
-                      <div className="flex items-center gap-1">
-                        <Bed className="w-3.5 h-3.5" />
-                        <span>{property.bedrooms} Bed</span>
-                      </div>
-                    )}
-                    {property.bathrooms && (
-                      <div className="flex items-center gap-1">
-                        <Bath className="w-3.5 h-3.5" />
-                        <span>{property.bathrooms} Bath</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* View Button */}
-                  <div className="mt-4 pt-4 border-t border-border/50">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="w-full group/btn hover:bg-amber-50 dark:hover:bg-amber-900/20 text-amber-600 dark:text-amber-400"
+                    {/* Compare Toggle */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleCompare(property.id);
+                      }}
+                      className={`absolute top-3 right-3 z-10 flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${
+                        isCompared
+                          ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/30'
+                          : 'bg-black/40 backdrop-blur-sm text-white hover:bg-amber-500/80'
+                      }`}
+                      title={isCompared ? 'Remove from comparison' : 'Add to comparison'}
                     >
-                      <Eye className="w-4 h-4 mr-2" />
-                      View Details
-                      <ArrowRight className="w-3.5 h-3.5 ml-1 group-hover/btn:translate-x-1 transition-transform" />
-                    </Button>
+                      <GitCompare className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{isCompared ? 'Added' : 'Compare'}</span>
+                    </button>
+
+                    {/* Status Badge */}
+                    <div className="absolute top-3 left-3">
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-white ${statusColors[property.status] || 'bg-gray-500'}`}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                        {property.status.charAt(0).toUpperCase() + property.status.slice(1)}
+                      </span>
+                    </div>
+
+                    {/* Type Badge */}
+                    <div className="absolute bottom-12 left-3">
+                      {property.featured && (
+                        <Badge className="bg-amber-500 text-white border-0 text-xs mb-1">
+                          ★ Featured
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Price Overlay */}
+                    <div className="absolute bottom-3 left-3">
+                      <p className="text-white font-bold text-xl">{formatPrice(property.price)}</p>
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
+
+                  {/* Content */}
+                  <div className="p-5">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="font-semibold text-lg mb-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors line-clamp-1">
+                        {property.title}
+                      </h3>
+                      <Badge className="bg-black/5 dark:bg-white/10 text-foreground border-0 text-xs capitalize shrink-0">
+                        {property.type}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-1 text-muted-foreground mb-3">
+                      <MapPin className="w-3.5 h-3.5 shrink-0" />
+                      <span className="text-sm truncate">{property.location}</span>
+                    </div>
+
+                    {/* Property Details */}
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Maximize className="w-3.5 h-3.5" />
+                        <span>{formatArea(property.area)}</span>
+                      </div>
+                      {property.bedrooms && (
+                        <div className="flex items-center gap-1">
+                          <Bed className="w-3.5 h-3.5" />
+                          <span>{property.bedrooms} Bed</span>
+                        </div>
+                      )}
+                      {property.bathrooms && (
+                        <div className="flex items-center gap-1">
+                          <Bath className="w-3.5 h-3.5" />
+                          <span>{property.bathrooms} Bath</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* View Button */}
+                    <div className="mt-4 pt-4 border-t border-border/50">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-full group/btn hover:bg-amber-50 dark:hover:bg-amber-900/20 text-amber-600 dark:text-amber-400"
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        View Details
+                        <ArrowRight className="w-3.5 h-3.5 ml-1 group-hover/btn:translate-x-1 transition-transform" />
+                      </Button>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Property Detail Dialog */}
+      {/* Property Detail Dialog with Image Gallery */}
       <Dialog open={!!selectedProperty} onOpenChange={() => setSelectedProperty(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           {selectedProperty && (
@@ -387,20 +586,82 @@ export default function PropertiesSection() {
               </DialogHeader>
 
               <div className="mt-4 space-y-6">
-                {/* Image */}
-                <div className="relative h-64 sm:h-72 rounded-xl overflow-hidden">
-                  <img
-                    src={selectedProperty.image}
-                    alt={selectedProperty.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  <div className="absolute bottom-4 left-4">
-                    <p className="text-white font-bold text-2xl">{formatPrice(selectedProperty.price)}</p>
+                {/* Image Gallery Carousel */}
+                <div className="space-y-3">
+                  {/* Main Carousel */}
+                  <div className="relative">
+                    <Carousel
+                      setApi={setGalleryApi}
+                      opts={{ loop: true, align: 'start' }}
+                      className="w-full"
+                    >
+                      <CarouselContent>
+                        {galleryVariants.map((variant, idx) => (
+                          <CarouselItem key={idx}>
+                            <div className="relative h-64 sm:h-80 rounded-xl overflow-hidden">
+                              <img
+                                src={selectedProperty.image}
+                                alt={`${selectedProperty.title} - ${variant.label}`}
+                                className={`w-full h-full object-cover transition-transform duration-500 ${variant.scaleClass}`}
+                                style={{ objectPosition: variant.objectPosition }}
+                              />
+                              <div className={`absolute inset-0 ${variant.overlayClass}`} />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                              {/* Image label */}
+                              <div className="absolute top-3 left-3">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-sm text-white text-xs font-medium">
+                                  {variant.label}
+                                </span>
+                              </div>
+                              {/* Price Overlay */}
+                              <div className="absolute bottom-3 left-3">
+                                <p className="text-white font-bold text-2xl">{formatPrice(selectedProperty.price)}</p>
+                              </div>
+                              {/* Status Badge */}
+                              <Badge className={`absolute top-3 right-3 ${statusColors[selectedProperty.status] || 'bg-gray-500'} text-white border-0`}>
+                                {selectedProperty.status.charAt(0).toUpperCase() + selectedProperty.status.slice(1)}
+                              </Badge>
+                            </div>
+                          </CarouselItem>
+                        ))}
+                      </CarouselContent>
+                      {/* Navigation Arrows */}
+                      <CarouselPrevious className="left-2 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 border-0 text-white size-9 hover:text-white" />
+                      <CarouselNext className="right-2 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 border-0 text-white size-9 hover:text-white" />
+                    </Carousel>
+
+                    {/* Image Counter */}
+                    <div className="absolute bottom-3 right-3 bg-black/40 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-full">
+                      {galleryIndex + 1} / {galleryVariants.length}
+                    </div>
                   </div>
-                  <Badge className={`absolute top-4 left-4 ${statusColors[selectedProperty.status] || 'bg-gray-500'} text-white border-0`}>
-                    {selectedProperty.status.charAt(0).toUpperCase() + selectedProperty.status.slice(1)}
-                  </Badge>
+
+                  {/* Thumbnail Strip */}
+                  <div className="flex gap-2 justify-center">
+                    {galleryVariants.map((variant, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => galleryApi?.scrollTo(idx)}
+                        className={`relative h-16 w-24 rounded-lg overflow-hidden transition-all duration-200 ${
+                          galleryIndex === idx
+                            ? 'ring-2 ring-amber-500 ring-offset-2 ring-offset-background dark:ring-offset-background'
+                            : 'opacity-60 hover:opacity-80'
+                        }`}
+                      >
+                        <img
+                          src={selectedProperty.image}
+                          alt={`${variant.label} thumbnail`}
+                          className={`w-full h-full object-cover ${variant.scaleClass}`}
+                          style={{ objectPosition: variant.objectPosition }}
+                        />
+                        <div className={`absolute inset-0 ${variant.overlayClass}`} />
+                        <div className="absolute inset-0 bg-black/20" />
+                        <span className="absolute bottom-0.5 left-0 right-0 text-[9px] text-white text-center font-medium drop-shadow-lg">
+                          {variant.label}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Details Grid */}
@@ -426,7 +687,7 @@ export default function PropertiesSection() {
                   )}
                   {selectedProperty.facing && (
                     <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-center">
-                      <Building2 className="w-5 h-5 mx-auto text-amber-600 dark:text-amber-400 mb-1" />
+                      <Compass className="w-5 h-5 mx-auto text-amber-600 dark:text-amber-400 mb-1" />
                       <p className="text-sm font-semibold">{selectedProperty.facing}</p>
                       <p className="text-xs text-muted-foreground">Facing</p>
                     </div>
@@ -510,24 +771,183 @@ export default function PropertiesSection() {
           )}
         </DialogContent>
       </Dialog>
-    </section>
-  );
-}
 
-function Shield({ className }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
+      {/* Floating Comparison Bar */}
+      <AnimatePresence>
+        {compareIds.length >= 2 && (
+          <motion.div
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-amber-200 dark:border-amber-800 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]"
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+              {/* Left: Count */}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                  <GitCompare className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">
+                    {compareIds.length} Properties Selected
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Select up to 3 to compare
+                  </p>
+                </div>
+              </div>
+
+              {/* Right: Actions */}
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearCompare}
+                  className="text-muted-foreground hover:text-destructive gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Clear</span>
+                </Button>
+                <Button
+                  onClick={() => setShowCompareDialog(true)}
+                  className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 gap-2"
+                >
+                  <GitCompare className="w-4 h-4" />
+                  Compare Now
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Comparison Dialog */}
+      <Dialog open={showCompareDialog} onOpenChange={setShowCompareDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl flex items-center gap-2">
+              <GitCompare className="w-5 h-5 text-amber-500" />
+              Property Comparison
+            </DialogTitle>
+          </DialogHeader>
+
+          {comparedProperties.length >= 2 && (
+            <div className="mt-4 space-y-1">
+              {/* Comparison Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border/50">
+                      <th className="text-left p-3 font-medium text-muted-foreground w-28 shrink-0">
+                        Feature
+                      </th>
+                      {comparedProperties.map((p) => (
+                        <th key={p.id} className="p-3 min-w-[200px]">
+                          {/* Property Image & Title Header */}
+                          <div className="space-y-2">
+                            <div className="relative h-28 rounded-lg overflow-hidden">
+                              <img
+                                src={p.image}
+                                alt={p.title}
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                              <div className="absolute bottom-2 left-2 right-2">
+                                <p className="text-white font-semibold text-sm line-clamp-1">{p.title}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {getComparisonRows().map((row) => {
+                      const bestIdx = getBestIndex(row, comparedProperties);
+                      return (
+                        <tr key={row.label} className="border-b border-border/30 hover:bg-muted/30 transition-colors">
+                          <td className="p-3">
+                            <div className="flex items-center gap-2 text-muted-foreground">
+                              {row.icon}
+                              <span className="font-medium text-xs">{row.label}</span>
+                            </div>
+                          </td>
+                          {comparedProperties.map((p, idx) => {
+                            const isBest = bestIdx === idx;
+                            return (
+                              <td key={p.id} className="p-3 text-center">
+                                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium ${
+                                  isBest
+                                    ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-200 dark:ring-emerald-800'
+                                    : 'text-foreground'
+                                }`}>
+                                  {isBest && <Crown className="w-3 h-3" />}
+                                  {row.getValue(p)}
+                                </span>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot>
+                    <tr className="border-t border-border/50">
+                      <td className="p-3" />
+                      {comparedProperties.map((p) => (
+                        <td key={p.id} className="p-3">
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              setShowCompareDialog(false);
+                              setSelectedProperty(p);
+                            }}
+                            className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-md shadow-amber-500/20"
+                          >
+                            <Eye className="w-3.5 h-3.5 mr-1.5" />
+                            View Details
+                          </Button>
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="p-3" />
+                      {comparedProperties.map((p) => (
+                        <td key={`cta-${p.id}`} className="p-3 pt-1">
+                          <a
+                            href={`https://wa.me/919999999999?text=${encodeURIComponent(`Hi Abhijeet! I'm interested in: ${p.title} - ${formatPrice(p.price)} at ${p.location}`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block"
+                          >
+                            <Button variant="outline" size="sm" className="w-full border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20">
+                              <MessageCircle className="w-3.5 h-3.5 mr-1.5" />
+                              Interested
+                            </Button>
+                          </a>
+                        </td>
+                      ))}
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              {/* Legend */}
+              <div className="flex items-center justify-center gap-4 pt-4 pb-2">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Crown className="w-3 h-3 text-emerald-500" />
+                  <span>Best value in category</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="w-3 h-3 rounded-sm bg-emerald-50 dark:bg-emerald-900/30 ring-1 ring-emerald-200 dark:ring-emerald-800" />
+                  <span>Highlighted = recommended</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 }

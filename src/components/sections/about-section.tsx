@@ -59,6 +59,9 @@ export default function AboutSection() {
     <section id="about" className="py-20 sm:py-28 relative">
       {/* Background decoration */}
       <div className="absolute inset-0 bg-gradient-to-b from-amber-50/50 via-transparent to-transparent dark:from-amber-950/20 dark:via-transparent" />
+      <div className="absolute top-0 left-0 right-0 section-divider" />
+      <div className="absolute top-40 right-10 w-64 h-64 bg-amber-200/15 rounded-full blur-3xl animate-blob" />
+      <div className="absolute bottom-20 left-10 w-80 h-80 bg-emerald-200/10 rounded-full blur-3xl animate-blob animation-delay-2000" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}

@@ -57,6 +57,9 @@ export default function ContactSection() {
   return (
     <section id="contact" className="py-20 sm:py-28 relative">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-emerald-50/30 to-transparent dark:via-emerald-950/10" />
+      <div className="absolute top-0 left-0 right-0 section-divider" />
+      <div className="absolute top-20 left-1/4 w-64 h-64 bg-emerald-200/15 rounded-full blur-3xl animate-blob" />
+      <div className="absolute bottom-10 right-1/4 w-80 h-80 bg-amber-200/10 rounded-full blur-3xl animate-blob animation-delay-4000" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}

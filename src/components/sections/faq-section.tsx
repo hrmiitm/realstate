@@ -65,6 +65,7 @@ export default function FAQSection() {
   return (
     <section id="faq" className="py-20 sm:py-28 relative">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-amber-50/30 to-transparent dark:via-amber-950/10" />
+      <div className="absolute top-0 left-0 right-0 section-divider" />
 
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
