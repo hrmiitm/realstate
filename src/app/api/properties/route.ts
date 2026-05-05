@@ -104,3 +104,86 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export async function PUT(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { id, ...data } = body;
+
+    if (!id) {
+      return NextResponse.json(
+        { error: 'Property id is required' },
+        { status: 400 }
+      );
+    }
+
+    const existing = await db.property.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json(
+        { error: 'Property not found' },
+        { status: 404 }
+      );
+    }
+
+    const property = await db.property.update({
+      where: { id },
+      data: {
+        ...(data.title !== undefined && { title: data.title }),
+        ...(data.type !== undefined && { type: data.type }),
+        ...(data.location !== undefined && { location: data.location }),
+        ...(data.city !== undefined && { city: data.city }),
+        ...(data.price !== undefined && { price: data.price }),
+        ...(data.area !== undefined && { area: data.area }),
+        ...(data.bedrooms !== undefined && { bedrooms: data.bedrooms || null }),
+        ...(data.bathrooms !== undefined && { bathrooms: data.bathrooms || null }),
+        ...(data.description !== undefined && { description: data.description }),
+        ...(data.image !== undefined && { image: data.image }),
+        ...(data.featured !== undefined && { featured: data.featured }),
+        ...(data.status !== undefined && { status: data.status }),
+        ...(data.amenities !== undefined && { amenities: data.amenities || null }),
+        ...(data.facing !== undefined && { facing: data.facing || null }),
+        ...(data.reraId !== undefined && { reraId: data.reraId || null }),
+      },
+    });
+
+    return NextResponse.json(property);
+  } catch (error) {
+    console.error('Error updating property:', error);
+    return NextResponse.json(
+      { error: 'Failed to update property' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { id } = body;
+
+    if (!id) {
+      return NextResponse.json(
+        { error: 'Property id is required' },
+        { status: 400 }
+      );
+    }
+
+    const existing = await db.property.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json(
+        { error: 'Property not found' },
+        { status: 404 }
+      );
+    }
+
+    await db.property.delete({ where: { id } });
+
+    return NextResponse.json({ message: 'Property deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting property:', error);
+    return NextResponse.json(
+      { error: 'Failed to delete property' },
+      { status: 500 }
+    );
+  }
+}

@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   images: {
     qualities: [75, 90],
   },
+  allowedDevOrigins: [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://0.0.0.0:3000",
+    "http://21.0.14.19:3000",
+  ],
 };
 
 export default nextConfig;

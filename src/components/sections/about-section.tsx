@@ -162,26 +162,33 @@ export default function AboutSection() {
             </div>
 
             {/* Trust Indicators */}
-            <div className="mt-8 p-6 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 text-white">
-              <h4 className="font-semibold text-lg mb-2">Why Choose Me?</h4>
-              <ul className="space-y-2 text-amber-50">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-                  <span className="text-sm">Transparent pricing — no hidden charges</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-                  <span className="text-sm">All properties RERA verified</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-                  <span className="text-sm">End-to-end assistance from search to possession</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-                  <span className="text-sm">Post-sale support and investment guidance</span>
-                </li>
-              </ul>
+            <div className="mt-8 p-6 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 text-white relative overflow-hidden shadow-xl shadow-amber-500/20">
+              {/* Decorative pattern */}
+              <div className="absolute inset-0 opacity-10" style={{
+                backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)',
+                backgroundSize: '20px 20px',
+              }} />
+              <div className="relative">
+                <h4 className="font-semibold text-lg mb-3">Why Choose Me?</h4>
+                <ul className="space-y-3 text-amber-50">
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4.5 h-4.5 mt-0.5 shrink-0 text-amber-200" />
+                    <span className="text-sm">Transparent pricing — no hidden charges</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4.5 h-4.5 mt-0.5 shrink-0 text-amber-200" />
+                    <span className="text-sm">All properties RERA verified</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4.5 h-4.5 mt-0.5 shrink-0 text-amber-200" />
+                    <span className="text-sm">End-to-end assistance from search to possession</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4.5 h-4.5 mt-0.5 shrink-0 text-amber-200" />
+                    <span className="text-sm">Post-sale support and investment guidance</span>
+                  </li>
+                </ul>
+              </div>
             </div>
           </motion.div>
         </div>

@@ -30,6 +30,7 @@ import {
   Shield,
   Compass,
   Tag,
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -464,11 +465,11 @@ export default function PropertiesSection() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-50px' }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  whileHover={{ y: -6 }}
-                  className={`group rounded-2xl overflow-hidden bg-card border shadow-sm hover:shadow-xl hover:shadow-amber-500/5 transition-all duration-300 cursor-pointer ${
+                  whileHover={{ y: -8 }}
+                  className={`group rounded-2xl overflow-hidden bg-card border shadow-sm hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300 cursor-pointer card-shine ${
                     isCompared
                       ? 'border-amber-400 dark:border-amber-500 ring-2 ring-amber-400/30'
-                      : 'border-border/50 hover:border-amber-200 dark:hover:border-amber-800'
+                      : 'border-border/50 hover:border-amber-300 dark:hover:border-amber-700'
                   }`}
                   onClick={() => setSelectedProperty(property)}
                 >
@@ -479,7 +480,9 @@ export default function PropertiesSection() {
                       alt={property.title}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    {/* Gradient overlays */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                     {/* Compare Toggle */}
                     <button
@@ -509,7 +512,7 @@ export default function PropertiesSection() {
                     {/* Type Badge */}
                     <div className="absolute bottom-12 left-3">
                       {property.featured && (
-                        <Badge className="bg-amber-500 text-white border-0 text-xs mb-1">
+                        <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white border-0 text-xs mb-1 shadow-lg shadow-amber-500/30 float-badge">
                           ★ Featured
                         </Badge>
                       )}
@@ -561,11 +564,11 @@ export default function PropertiesSection() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="w-full group/btn hover:bg-amber-50 dark:hover:bg-amber-900/20 text-amber-600 dark:text-amber-400"
+                        className="w-full group/btn hover:bg-amber-50 dark:hover:bg-amber-900/20 text-amber-600 dark:text-amber-400 magnetic-hover"
                       >
                         <Eye className="w-4 h-4 mr-2" />
                         View Details
-                        <ArrowRight className="w-3.5 h-3.5 ml-1 group-hover/btn:translate-x-1 transition-transform" />
+                        <ArrowRight className="w-3.5 h-3.5 ml-1 group-hover/btn:translate-x-1.5 transition-transform duration-300" />
                       </Button>
                     </div>
                   </div>
@@ -698,6 +701,61 @@ export default function PropertiesSection() {
                 <div className="flex items-center gap-2 p-3 rounded-xl bg-card border border-border/50">
                   <MapPin className="w-4 h-4 text-amber-500 shrink-0" />
                   <span className="text-sm">{selectedProperty.location}, {selectedProperty.city}</span>
+                </div>
+
+                {/* Location Map */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium flex items-center gap-1.5">
+                      📍 Location Map
+                    </span>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedProperty.location + ', ' + selectedProperty.city)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 font-medium transition-colors"
+                    >
+                      View Full Map
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                  <div className="rounded-xl overflow-hidden border border-border/50">
+                    <iframe
+                      src={`https://maps.google.com/maps?q=${encodeURIComponent(selectedProperty.location + ', ' + selectedProperty.city)}&output=embed`}
+                      className="w-full h-[200px] sm:h-[250px]"
+                      style={{ border: 0 }}
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      title={`Map of ${selectedProperty.location}, ${selectedProperty.city}`}
+                    />
+                  </div>
+                </div>
+
+                {/* Neighborhood Info */}
+                <div>
+                  <h4 className="font-semibold mb-3 flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-amber-500" />
+                    Nearby Places
+                  </h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { label: 'Schools', distance: '0.5-2 km', emoji: '🏫' },
+                      { label: 'Hospitals', distance: '1-3 km', emoji: '🏥' },
+                      { label: 'Shopping Mall', distance: '2-5 km', emoji: '🛍️' },
+                      { label: 'Metro Station', distance: '1-4 km', emoji: '🚇' },
+                      { label: 'Parks', distance: '0.5-1 km', emoji: '🌳' },
+                      { label: 'Restaurants', distance: '0.5-2 km', emoji: '🍽️' },
+                    ].map((place) => (
+                      <div key={place.label} className="flex items-center gap-2.5 p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-900/10 border border-amber-100/50 dark:border-amber-800/20">
+                        <span className="text-base">{place.emoji}</span>
+                        <div>
+                          <p className="text-xs font-medium">{place.label}</p>
+                          <p className="text-[10px] text-muted-foreground">{place.distance}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Description */}

@@ -1,5 +1,6 @@
 'use client';
 
+import PageLoader from '@/components/sections/page-loader';
 import Navbar from '@/components/sections/navbar';
 import ScrollProgress from '@/components/sections/scroll-progress';
 import HeroSection from '@/components/sections/hero-section';
@@ -21,6 +22,7 @@ import Footer from '@/components/sections/footer';
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
+      <PageLoader />
       <ScrollProgress />
       <Navbar />
       <main className="flex-1">

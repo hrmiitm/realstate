@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, Phone, Mail, MapPin, Clock, CheckCircle2, Loader2 } from 'lucide-react';
+import { Send, Phone, Mail, MapPin, Clock, CheckCircle2, Loader2, MessageCircle, Shield, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -96,47 +96,102 @@ export default function ContactSection() {
               <p className="text-muted-foreground">Real Estate Consultant</p>
             </div>
 
-            <div className="space-y-4">
-              <a href="tel:+919999999999" className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-200 dark:hover:border-amber-800 transition-colors group">
-                <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div className="space-y-3">
+              <motion.a
+                href="tel:+919999999999"
+                whileHover={{ x: 4 }}
+                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 transition-all group shadow-sm hover:shadow-md"
+              >
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-800/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
                   <Phone className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Phone</p>
+                  <p className="text-xs text-muted-foreground">Phone</p>
                   <p className="font-medium">+91 99999 99999</p>
                 </div>
-              </a>
+              </motion.a>
 
-              <a href="mailto:abhijeet@example.com" className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-200 dark:hover:border-amber-800 transition-colors group">
-                <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <motion.a
+                href="mailto:abhijeet@example.com"
+                whileHover={{ x: 4 }}
+                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 transition-all group shadow-sm hover:shadow-md"
+              >
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-800/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
                   <Mail className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Email</p>
+                  <p className="text-xs text-muted-foreground">Email</p>
                   <p className="font-medium">abhijeet@realestate.com</p>
                 </div>
-              </a>
+              </motion.a>
 
-              <div className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50">
-                <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center">
+              <motion.div
+                whileHover={{ x: 4 }}
+                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 shadow-sm"
+              >
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-800/30 flex items-center justify-center shadow-sm">
                   <MapPin className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Location</p>
+                  <p className="text-xs text-muted-foreground">Location</p>
                   <p className="font-medium">Gurgaon, Haryana</p>
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50">
-                <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center">
-                  <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              <motion.div
+                whileHover={{ x: 4 }}
+                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 shadow-sm"
+              >
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/30 dark:to-emerald-800/30 flex items-center justify-center shadow-sm">
+                  <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Availability</p>
+                  <p className="text-xs text-muted-foreground">Availability</p>
                   <p className="font-medium">Mon - Sat, 9 AM - 7 PM</p>
                 </div>
-              </div>
+              </motion.div>
             </div>
+
+            {/* Social proof card */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4, duration: 0.5 }}
+              className="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-emerald-50 dark:from-amber-900/20 dark:to-emerald-900/20 border border-amber-200/50 dark:border-amber-800/30"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex -space-x-1.5">
+                  {['R', 'P', 'M', 'A'].map((letter, i) => (
+                    <div key={i} className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-white text-[10px] font-bold border-2 border-background">
+                      {letter}
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-0.5">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="w-3 h-3 text-amber-400 fill-amber-400" />
+                  ))}
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                &ldquo;Abhijeet responded within minutes and found exactly what I was looking for. Professional and trustworthy!&rdquo;
+              </p>
+              <p className="text-xs font-medium mt-2 text-amber-700 dark:text-amber-300">— Recent Client</p>
+            </motion.div>
+
+            {/* Quick WhatsApp CTA */}
+            <motion.a
+              href="https://wa.me/919999999999?text=Hi%20Abhijeet%2C%20I%27m%20interested%20in%20your%20properties"
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="flex items-center justify-center gap-2 p-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-lg shadow-emerald-500/20 transition-colors"
+            >
+              <MessageCircle className="w-5 h-5" />
+              Quick Chat on WhatsApp
+            </motion.a>
           </motion.div>
 
           {/* Contact Form */}
@@ -149,9 +204,13 @@ export default function ContactSection() {
           >
             <form
               onSubmit={handleSubmit}
-              className="p-6 sm:p-8 rounded-2xl bg-card border border-border/50 shadow-lg shadow-amber-500/5"
+              className="p-6 sm:p-8 rounded-2xl bg-card border border-border/50 shadow-xl shadow-amber-500/5 relative overflow-hidden"
             >
-              <h3 className="text-xl font-semibold mb-6">Send a Message</h3>
+              {/* Form top gradient accent */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-emerald-500 to-amber-500" />
+
+              <h3 className="text-xl font-semibold mb-2">Send a Message</h3>
+              <p className="text-sm text-muted-foreground mb-6">Fill in the details and I&apos;ll get back to you within 24 hours.</p>
 
               <div className="grid sm:grid-cols-2 gap-4 mb-4">
                 <div>
@@ -161,7 +220,7 @@ export default function ContactSection() {
                     placeholder="Your name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="h-11"
+                    className="h-11 focus:ring-2 focus:ring-amber-500/20 transition-shadow"
                   />
                 </div>
                 <div>
@@ -172,7 +231,7 @@ export default function ContactSection() {
                     placeholder="your@email.com"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="h-11"
+                    className="h-11 focus:ring-2 focus:ring-amber-500/20 transition-shadow"
                   />
                 </div>
               </div>
@@ -186,7 +245,7 @@ export default function ContactSection() {
                     placeholder="+91 99999 99999"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="h-11"
+                    className="h-11 focus:ring-2 focus:ring-amber-500/20 transition-shadow"
                   />
                 </div>
                 <div>
@@ -195,7 +254,7 @@ export default function ContactSection() {
                     placeholder="e.g., 3BHK Apartment, Plot"
                     value={form.propertyInterest}
                     onChange={(e) => setForm({ ...form, propertyInterest: e.target.value })}
-                    className="h-11"
+                    className="h-11 focus:ring-2 focus:ring-amber-500/20 transition-shadow"
                   />
                 </div>
               </div>
@@ -208,14 +267,14 @@ export default function ContactSection() {
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   rows={4}
-                  className="resize-none"
+                  className="resize-none focus:ring-2 focus:ring-amber-500/20 transition-shadow"
                 />
               </div>
 
               <Button
                 type="submit"
                 disabled={loading || submitted}
-                className="w-full h-12 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25"
+                className="w-full h-12 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 rounded-xl magnetic-hover"
               >
                 {submitted ? (
                   <>
@@ -234,6 +293,22 @@ export default function ContactSection() {
                   </>
                 )}
               </Button>
+
+              {/* Trust indicators below form */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <Shield className="w-3 h-3 text-emerald-500" />
+                  Your info is secure
+                </span>
+                <span className="flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-amber-500" />
+                  Response within 24hrs
+                </span>
+                <span className="flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                  No spam guaranteed
+                </span>
+              </div>
             </form>
           </motion.div>
         </div>

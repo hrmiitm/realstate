@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Phone, Mail, Sun, Moon } from 'lucide-react';
+import { Menu, X, Phone, Mail, Sun, Moon, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from 'next-themes';
+import { AdminPanel, AdminButton } from '@/components/sections/admin-panel';
 
 const navLinks = [
   { label: 'Home', href: '#home' },
@@ -19,6 +20,7 @@ export default function Navbar() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [mounted, setMounted] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   const { theme, setTheme, resolvedTheme } = useTheme();
 
   // Track mount state for theme toggle hydration
@@ -133,6 +135,8 @@ export default function Navbar() {
                 </AnimatePresence>
               </button>
             )}
+            {/* Admin Button */}
+            <AdminButton onClick={() => setAdminOpen(true)} />
             <a href="tel:+919999999999" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
               <Phone className="w-3.5 h-3.5" />
               <span>Call Now</span>
@@ -148,6 +152,7 @@ export default function Navbar() {
 
           {/* Mobile Menu Button */}
           <div className="flex md:hidden items-center gap-2">
+            <AdminButton onClick={() => setAdminOpen(true)} />
             {mounted && (
               <button
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -209,10 +214,24 @@ export default function Navbar() {
                   </Button>
                 </a>
               </div>
+              <div className="pt-2">
+                <Button
+                  variant="outline"
+                  onClick={() => { setAdminOpen(true); setIsMobileOpen(false); }}
+                  className="w-full border-amber-200 dark:border-amber-800 rounded-full gap-2 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                  size="sm"
+                >
+                  <KeyRound className="w-4 h-4" />
+                  Admin Panel
+                </Button>
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Admin Panel Dialog */}
+      <AdminPanel open={adminOpen} onOpenChange={setAdminOpen} />
     </motion.nav>
   );
 }

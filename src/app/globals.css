@@ -362,3 +362,120 @@ html {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: oklch(0.55 0.15 50 / 50%);
 }
+
+/* Card shine sweep on hover */
+.card-shine {
+  position: relative;
+  overflow: hidden;
+}
+.card-shine::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    to bottom right,
+    transparent 40%,
+    oklch(1 0 0 / 8%) 50%,
+    transparent 60%
+  );
+  transform: rotate(30deg) translateX(-100%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.card-shine:hover::after {
+  transform: rotate(30deg) translateX(100%);
+}
+
+/* Animated border glow */
+@keyframes border-glow {
+  0%, 100% { border-color: oklch(0.55 0.15 50 / 30%); box-shadow: 0 0 15px oklch(0.55 0.15 50 / 5%); }
+  50% { border-color: oklch(0.55 0.15 50 / 60%); box-shadow: 0 0 25px oklch(0.55 0.15 50 / 15%); }
+}
+
+.border-glow {
+  animation: border-glow 3s ease-in-out infinite;
+}
+
+/* Ripple effect for buttons */
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 0.5; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+/* Floating badge animation */
+@keyframes float-badge {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-3px) rotate(1deg); }
+  75% { transform: translateY(3px) rotate(-1deg); }
+}
+
+.float-badge {
+  animation: float-badge 4s ease-in-out infinite;
+}
+
+/* Gradient text animation */
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gradient-text-animated {
+  background: linear-gradient(135deg, oklch(0.55 0.15 50), oklch(0.62 0.15 160), oklch(0.55 0.15 50));
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 4s ease-in-out infinite;
+}
+
+/* Image zoom on hover */
+.img-zoom {
+  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.img-zoom:hover {
+  transform: scale(1.08);
+}
+
+/* Staggered fade in animation */
+@keyframes stagger-fade {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stagger-fade {
+  animation: stagger-fade 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+/* Subtle hover lift with shadow */
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.3s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px -12px oklch(0.55 0.15 50 / 12%);
+}
+
+/* Animated underline */
+.animated-underline {
+  position: relative;
+}
+.animated-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, oklch(0.55 0.15 50), oklch(0.62 0.15 160));
+  border-radius: 1px;
+  transition: width 0.3s ease;
+}
+.animated-underline:hover::after {
+  width: 100%;
+}
