@@ -1,7 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ArrowDown, Building2, MapPin, TrendingUp, Play, Shield, Users } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowDown, Building2, MapPin, TrendingUp, Shield, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 
@@ -16,7 +17,56 @@ const trustBadges = [
   { icon: Users, text: '50+ Happy Clients' },
 ];
 
+// Words that cycle in the hero headline
+const rotatingWords = ['Dream Property', 'Perfect Home', 'Ideal Plot', 'Luxury Villa', 'Smart Investment'];
+
+function TypingText() {
+  const [wordIndex, setWordIndex] = useState(0);
+  const [text, setText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const currentWord = rotatingWords[wordIndex];
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!isDeleting) {
+        // Typing
+        setText(currentWord.substring(0, text.length + 1));
+        if (text.length + 1 === currentWord.length) {
+          // Pause before deleting
+          setTimeout(() => setIsDeleting(true), 2000);
+        }
+      } else {
+        // Deleting
+        setText(currentWord.substring(0, text.length - 1));
+        if (text.length - 1 === 0) {
+          setIsDeleting(false);
+          setWordIndex((prev) => (prev + 1) % rotatingWords.length);
+        }
+      }
+    }, isDeleting ? 40 : 80);
+
+    return () => clearTimeout(timeout);
+  }, [text, isDeleting, currentWord]);
+
+  return (
+    <span className="gradient-text inline-block min-w-[200px]">
+      {text}
+      <span className="cursor-blink" />
+    </span>
+  );
+}
+
 export default function HeroSection() {
+  const { scrollY } = useScroll();
+  
+  // Parallax transforms
+  const bgY = useTransform(scrollY, [0, 1000], [0, 200]);
+  const blob1Y = useTransform(scrollY, [0, 1000], [0, 100]);
+  const blob2Y = useTransform(scrollY, [0, 1000], [0, -80]);
+  const contentY = useTransform(scrollY, [0, 600], [0, 60]);
+  const opacity = useTransform(scrollY, [0, 400], [1, 0]);
+
   const scrollToProperties = () => {
     document.querySelector('#properties')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -27,8 +77,8 @@ export default function HeroSection() {
 
   return (
     <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
-      {/* Background Image with Overlay */}
-      <div className="absolute inset-0">
+      {/* Background Image with Overlay + Parallax */}
+      <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <Image
           src="/hero-bg.png"
           alt="Luxury Real Estate"
@@ -39,12 +89,12 @@ export default function HeroSection() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/40 dark:from-background/98 dark:via-background/90 dark:to-background/50" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/30" />
-      </div>
+      </motion.div>
 
-      {/* Decorative Blob Elements */}
-      <div className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl animate-blob" />
-      <div className="absolute bottom-20 left-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-blob animation-delay-2000" />
-      <div className="absolute top-1/2 left-1/3 w-64 h-64 bg-amber-300/8 rounded-full blur-3xl animate-blob animation-delay-4000" />
+      {/* Decorative Blob Elements with Parallax */}
+      <motion.div className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl animate-blob" style={{ y: blob1Y }} />
+      <motion.div className="absolute bottom-20 left-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-blob animation-delay-2000" style={{ y: blob2Y }} />
+      <motion.div className="absolute top-1/2 left-1/3 w-64 h-64 bg-amber-300/8 rounded-full blur-3xl animate-blob animation-delay-4000" style={{ y: blob1Y }} />
 
       {/* Dot pattern overlay */}
       <div className="absolute inset-0 dot-pattern opacity-[0.4]" />
@@ -55,7 +105,7 @@ export default function HeroSection() {
         backgroundSize: '60px 60px',
       }} />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 w-full">
+      <motion.div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 w-full" style={{ y: contentY, opacity }}>
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left Content */}
           <div className="max-w-2xl">
@@ -72,7 +122,7 @@ export default function HeroSection() {
               </span>
             </motion.div>
 
-            {/* Main Heading */}
+            {/* Main Heading with Typing Effect */}
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -80,7 +130,8 @@ export default function HeroSection() {
               className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.1] tracking-tight"
             >
               Find Your{' '}
-              <span className="gradient-text">Dream Property</span>
+              <br className="sm:hidden" />
+              <TypingText />
               <br />
               With Confidence
             </motion.h1>
@@ -214,6 +265,21 @@ export default function HeroSection() {
                   <p className="text-xs text-muted-foreground">Successful Deals</p>
                 </div>
               </motion.div>
+
+              {/* Floating mini card 3 - New! */}
+              <motion.div
+                animate={{ y: [0, -5, 0] }}
+                transition={{ repeat: Infinity, duration: 7, ease: 'easeInOut', delay: 0.5 }}
+                className="absolute top-1/2 -left-8 p-3 rounded-xl bg-card border border-emerald-200 dark:border-emerald-800/50 shadow-xl flex items-center gap-3"
+              >
+                <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                  <MapPin className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold">NCR Region</p>
+                  <p className="text-xs text-muted-foreground">Prime Locations</p>
+                </div>
+              </motion.div>
             </div>
           </motion.div>
         </div>
@@ -235,7 +301,7 @@ export default function HeroSection() {
             <ArrowDown className="w-4 h-4 text-amber-500" />
           </motion.div>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }

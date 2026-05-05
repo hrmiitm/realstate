@@ -11,6 +11,7 @@ import RecentDealsSection from '@/components/sections/recent-deals-section';
 import TestimonialsSection from '@/components/sections/testimonials-section';
 import CTABanner from '@/components/sections/cta-banner';
 import FAQSection from '@/components/sections/faq-section';
+import EMICalculatorSection from '@/components/sections/emi-calculator-section';
 import ContactSection from '@/components/sections/contact-section';
 import GlobeSection from '@/components/sections/globe-section';
 import ChatWidget from '@/components/sections/chat-widget';
@@ -33,6 +34,7 @@ export default function Home() {
         <TestimonialsSection />
         <CTABanner />
         <FAQSection />
+        <EMICalculatorSection />
         <ContactSection />
       </main>
       <Footer />
