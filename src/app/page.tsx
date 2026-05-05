@@ -12,6 +12,7 @@ import TestimonialsSection from '@/components/sections/testimonials-section';
 import CTABanner from '@/components/sections/cta-banner';
 import FAQSection from '@/components/sections/faq-section';
 import ContactSection from '@/components/sections/contact-section';
+import GlobeSection from '@/components/sections/globe-section';
 import ChatWidget from '@/components/sections/chat-widget';
 import WhatsAppButton from '@/components/sections/whatsapp-button';
 import Footer from '@/components/sections/footer';
@@ -25,6 +26,7 @@ export default function Home() {
         <HeroSection />
         <MarqueeSection />
         <StatsSection />
+        <GlobeSection />
         <AboutSection />
         <PropertiesSection />
         <RecentDealsSection />
