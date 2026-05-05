@@ -1,15 +1,15 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
 import { ArrowDown, Building2, MapPin, TrendingUp, Shield, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 
 const stats = [
-  { icon: TrendingUp, label: 'Properties Sold', value: '50+' },
-  { icon: Building2, label: 'Total Value', value: '₹10Cr+' },
-  { icon: MapPin, label: 'Cities Covered', value: '5+' },
+  { icon: TrendingUp, label: 'Properties Sold', value: '50+', numericValue: 50, suffix: '+' },
+  { icon: Building2, label: 'Total Value', value: '₹10Cr+', numericValue: 10, suffix: 'Cr+', prefix: '₹' },
+  { icon: MapPin, label: 'Cities Covered', value: '5+', numericValue: 5, suffix: '+' },
 ];
 
 const trustBadges = [
@@ -19,6 +19,16 @@ const trustBadges = [
 
 // Words that cycle in the hero headline
 const rotatingWords = ['Dream Property', 'Perfect Home', 'Ideal Plot', 'Luxury Villa', 'Smart Investment'];
+
+// Particle system config
+const particles = Array.from({ length: 18 }, (_, i) => ({
+  id: i,
+  x: Math.random() * 100,
+  size: 2 + Math.random() * 4,
+  duration: 12 + Math.random() * 18,
+  delay: Math.random() * 10,
+  opacity: 0.2 + Math.random() * 0.3,
+}));
 
 function TypingText() {
   const [wordIndex, setWordIndex] = useState(0);
@@ -50,15 +60,120 @@ function TypingText() {
   }, [text, isDeleting, currentWord]);
 
   return (
-    <span className="gradient-text inline-block min-w-[200px]">
+    <span className="gradient-text typing-glow inline-block min-w-[200px]">
       {text}
-      <span className="cursor-blink" />
+      <span className="cursor-blink-amber" />
     </span>
   );
 }
 
+// Animated counter component
+function AnimatedCounter({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, margin: '-50px' });
+  const motionValue = useMotionValue(0);
+  const springValue = useSpring(motionValue, { duration: 2000, bounce: 0 });
+  const [display, setDisplay] = useState('0');
+
+  useEffect(() => {
+    if (isInView) {
+      motionValue.set(value);
+    }
+  }, [isInView, motionValue, value]);
+
+  useEffect(() => {
+    const unsubscribe = springValue.on('change', (latest) => {
+      setDisplay(Math.round(latest).toString());
+    });
+    return unsubscribe;
+  }, [springValue]);
+
+  return (
+    <span ref={ref}>
+      {prefix}{display}{suffix}
+    </span>
+  );
+}
+
+// Particle component
+function Particle({ x, size, duration, delay, opacity }: { x: number; size: number; duration: number; delay: number; opacity: number }) {
+  return (
+    <motion.div
+      className="absolute rounded-full bg-amber-400 particle-glow"
+      style={{
+        left: `${x}%`,
+        bottom: '-5%',
+        width: size,
+        height: size,
+      }}
+      animate={{
+        y: [0, -1200],
+        x: [0, Math.random() * 40 - 20],
+        opacity: [0, opacity, opacity, 0],
+      }}
+      transition={{
+        duration,
+        delay,
+        repeat: Infinity,
+        ease: 'linear',
+      }}
+    />
+  );
+}
+
+// Scroll progress ring component
+function ScrollProgressRing() {
+  const { scrollYProgress } = useScroll();
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const unsubscribe = scrollYProgress.on('change', (v) => {
+      setProgress(Math.min(v * 3, 1)); // Complete ring at 1/3 scroll
+    });
+    return unsubscribe;
+  }, [scrollYProgress]);
+
+  const radius = 22;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - progress * circumference;
+
+  return (
+    <svg className="w-12 h-12" viewBox="0 0 56 56">
+      {/* Background ring */}
+      <circle
+        cx="28"
+        cy="28"
+        r={radius}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="text-border/30"
+      />
+      {/* Progress ring */}
+      <circle
+        cx="28"
+        cy="28"
+        r={radius}
+        fill="none"
+        stroke="url(#scrollGradient)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={strokeDashoffset}
+        style={{ transform: 'rotate(-90deg)', transformOrigin: '28px 28px', transition: 'stroke-dashoffset 0.1s ease' }}
+      />
+      <defs>
+        <linearGradient id="scrollGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="oklch(0.55 0.15 50)" />
+          <stop offset="100%" stopColor="oklch(0.62 0.15 160)" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 export default function HeroSection() {
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
   
   // Parallax transforms
   const bgY = useTransform(scrollY, [0, 1000], [0, 200]);
@@ -91,10 +206,20 @@ export default function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/30" />
       </motion.div>
 
+      {/* Animated Mesh Gradient Background */}
+      <div className="absolute inset-0 hero-mesh-gradient opacity-50" />
+
       {/* Decorative Blob Elements with Parallax */}
       <motion.div className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl animate-blob" style={{ y: blob1Y }} />
       <motion.div className="absolute bottom-20 left-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-blob animation-delay-2000" style={{ y: blob2Y }} />
       <motion.div className="absolute top-1/2 left-1/3 w-64 h-64 bg-amber-300/8 rounded-full blur-3xl animate-blob animation-delay-4000" style={{ y: blob1Y }} />
+
+      {/* Particle System */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {particles.map((p) => (
+          <Particle key={p.id} {...p} />
+        ))}
+      </div>
 
       {/* Dot pattern overlay */}
       <div className="absolute inset-0 dot-pattern opacity-[0.4]" />
@@ -185,7 +310,7 @@ export default function HeroSection() {
               ))}
             </motion.div>
 
-            {/* Stats */}
+            {/* Stats with Animated Counters */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -193,13 +318,29 @@ export default function HeroSection() {
               className="mt-10 grid grid-cols-3 gap-4 sm:gap-6 max-w-md"
             >
               {stats.map((stat) => (
-                <div key={stat.label} className="p-3 rounded-xl bg-background/50 backdrop-blur-sm border border-border/30">
+                <motion.div
+                  key={stat.label}
+                  whileHover={{ scale: 1.03, transition: { duration: 0.2 } }}
+                  className="p-3 rounded-xl bg-background/50 backdrop-blur-sm border border-border/30 hover:border-amber-300 dark:hover:border-amber-700 transition-colors"
+                >
                   <div className="flex items-center gap-2 mb-1">
-                    <stat.icon className="w-4 h-4 text-amber-500" />
-                    <span className="text-xl sm:text-2xl font-bold">{stat.value}</span>
+                    <motion.div
+                      whileInView={{ scale: [1, 1.2, 1] }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.5, delay: 0.8 }}
+                    >
+                      <stat.icon className="w-4 h-4 text-amber-500" />
+                    </motion.div>
+                    <span className="text-xl sm:text-2xl font-bold">
+                      <AnimatedCounter
+                        value={stat.numericValue}
+                        prefix={stat.prefix || ''}
+                        suffix={stat.suffix}
+                      />
+                    </span>
                   </div>
                   <p className="text-xs text-muted-foreground">{stat.label}</p>
-                </div>
+                </motion.div>
               ))}
             </motion.div>
           </div>
@@ -212,11 +353,11 @@ export default function HeroSection() {
             className="hidden lg:block"
           >
             <div className="relative">
-              {/* Main card */}
+              {/* Main card with glass morphism + shimmer */}
               <motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
-                className="relative rounded-2xl overflow-hidden shadow-2xl shadow-amber-500/10 border border-amber-200/30"
+                className="relative rounded-2xl overflow-hidden shadow-2xl shadow-amber-500/10 border border-amber-200/30 shimmer-hover"
               >
                 <img
                   src="/properties/villa-1.png"
@@ -234,13 +375,19 @@ export default function HeroSection() {
                     <p className="text-white font-bold text-xl">₹2.5 Cr</p>
                   </div>
                 </div>
+
+                {/* Live Badge */}
+                <div className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/10">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 live-dot-pulse" />
+                  <span className="text-xs font-medium text-white">Live</span>
+                </div>
               </motion.div>
 
-              {/* Floating mini card 1 */}
+              {/* Floating mini card 1 - Glass morphism */}
               <motion.div
                 animate={{ y: [0, -6, 0] }}
                 transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut', delay: 1 }}
-                className="absolute -top-4 -right-4 p-3 rounded-xl bg-card border border-border/50 shadow-xl flex items-center gap-3"
+                className="absolute -top-4 -right-4 p-3 rounded-xl glass-morphism-card shadow-xl shimmer-hover flex items-center gap-3"
               >
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
                   <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
@@ -251,11 +398,11 @@ export default function HeroSection() {
                 </div>
               </motion.div>
 
-              {/* Floating mini card 2 */}
+              {/* Floating mini card 2 - Glass morphism */}
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut', delay: 2 }}
-                className="absolute -bottom-4 -left-4 p-3 rounded-xl bg-card border border-border/50 shadow-xl flex items-center gap-3"
+                className="absolute -bottom-4 -left-4 p-3 rounded-xl glass-morphism-card shadow-xl shimmer-hover flex items-center gap-3"
               >
                 <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
                   <TrendingUp className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -266,11 +413,11 @@ export default function HeroSection() {
                 </div>
               </motion.div>
 
-              {/* Floating mini card 3 - New! */}
+              {/* Floating mini card 3 - Glass morphism */}
               <motion.div
                 animate={{ y: [0, -5, 0] }}
                 transition={{ repeat: Infinity, duration: 7, ease: 'easeInOut', delay: 0.5 }}
-                className="absolute top-1/2 -left-8 p-3 rounded-xl bg-card border border-emerald-200 dark:border-emerald-800/50 shadow-xl flex items-center gap-3"
+                className="absolute top-1/2 -left-8 p-3 rounded-xl glass-morphism-card border border-emerald-200 dark:border-emerald-800/50 shadow-xl shimmer-hover flex items-center gap-3"
               >
                 <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
                   <MapPin className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -284,7 +431,7 @@ export default function HeroSection() {
           </motion.div>
         </div>
 
-        {/* Scroll Indicator */}
+        {/* Scroll Indicator with Progress Ring */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -294,11 +441,16 @@ export default function HeroSection() {
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
-            className="flex flex-col items-center gap-2 cursor-pointer"
+            className="flex flex-col items-center gap-2 cursor-pointer relative"
             onClick={scrollToProperties}
           >
-            <span className="text-xs text-muted-foreground">Scroll Down</span>
-            <ArrowDown className="w-4 h-4 text-amber-500" />
+            <span className="text-xs text-muted-foreground mb-1">Scroll Down</span>
+            <div className="relative">
+              <ScrollProgressRing />
+              <motion.div className="absolute inset-0 flex items-center justify-center">
+                <ArrowDown className="w-4 h-4 text-amber-500" />
+              </motion.div>
+            </div>
           </motion.div>
         </motion.div>
       </motion.div>

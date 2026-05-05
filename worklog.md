@@ -671,3 +671,141 @@ The website is a comprehensive real estate portfolio for Abhijeet Maurya with:
 6. Add accessibility audit and improvements (ARIA, keyboard navigation)
 7. Add property recommendation engine based on user preferences
 8. Add virtual property tour/video support
+
+---
+Task ID: 7-d
+Agent: SEO Agent
+Task: Add SEO Structured Data and Meta Improvements
+
+Work Log:
+- **JSON-LD Structured Data**: Created `/src/components/sections/structured-data.tsx` — async server component
+  - **RealEstateAgent Schema**: Name, Job Title, Area Served (Gurgaon, Noida, Faridabad, Delhi), Price Range (₹24L - ₹5.5Cr), Aggregate Rating (4.9/5, 50+ reviews), Telephone, Email, URL, Description
+  - **WebSite Schema**: Site name, URL, description, SearchAction with urlTemplate for site search
+  - **FAQPage Schema**: All 8 FAQ questions and answers from the FAQ component
+  - **RealEstateListing Schema**: Dynamically fetched from database for each available property — includes name, description, price (PriceSpecification in INR), address (PostalAddress), floorSize, numberOfRooms, numberOfBedrooms, image
+  - All schemas rendered as `<script type="application/ld+json">` tags in layout body
+- **Meta Tags Enhancement** (layout.tsx metadata export):
+  - Enhanced title: "Abhijeet Maurya - Trusted Real Estate Consultant | ₹10Cr+ Deals"
+  - Expanded description with city names and transaction volume
+  - Extended keywords (15 keywords including Commercial Property, RERA Verified, Luxury Homes, etc.)
+  - Added `authors` with URL, `creator`, `publisher` fields
+  - Added `robots` config with `index: true, follow: true` and googleBot settings (max-video-preview, max-image-preview: large, max-snippet)
+  - Added `metadataBase` for canonical URL resolution
+  - Added `alternates.canonical: "/"` for canonical URL
+  - Enhanced `openGraph`: title, description, type, locale (en_IN), url, siteName, images array with dimensions
+  - Added `twitter` card: summary_large_image, title, description, images
+  - Added `other` meta tags: author, geo.region (IN-HR), geo.placename (Gurgaon), geo.position, ICBM coordinates
+- **Sitemap**: Created `/src/app/sitemap.ts` using Next.js MetadataRoute.Sitemap convention
+  - 5 URLs: home (priority 1.0, weekly), properties (0.9, daily), about (0.7, monthly), contact (0.8, monthly), faq (0.6, monthly)
+  - All with lastModified timestamps
+- **Robots**: Created `/src/app/robots.ts` using Next.js MetadataRoute.Robots convention
+  - Allow all crawlers on `/`
+  - Points to sitemap at `https://abhijeetmaurya.com/sitemap.xml`
+- Integrated StructuredData component in layout.tsx body (before ThemeProvider)
+- Zero lint errors
+
+Stage Summary:
+- 4 JSON-LD structured data schemas: RealEstateAgent, WebSite, FAQPage, RealEstateListing (dynamic)
+- Complete meta tag enhancement: OG, Twitter Card, geo, canonical, robots
+- Sitemap and robots.txt via Next.js conventions
+- Zero lint errors, zero page errors
+
+---
+Task ID: 7-a
+Agent: Recommendation Quiz Agent
+Task: Build Property Recommendation Quiz Feature
+
+Work Log:
+- Created `/src/components/sections/recommendation-quiz.tsx` (~630 lines) — comprehensive "use client" component
+- **Multi-Step Quiz Interface** with 5 animated steps:
+  - Step 1 (Budget): 5 selectable card options (Under ₹50L, ₹50L-₹1Cr, ₹1Cr-₹2Cr, ₹2Cr-₹5Cr, ₹5Cr+) with segment labels
+  - Step 2 (Property Type): 5 visual icon cards (Plot/LandPlot, Flat/Home, Villa/Castle, Apartment/Building2, Commercial/Store) with descriptions
+  - Step 3 (Location): 5 city options (Gurgaon, Noida, Faridabad, Delhi, Any) with emoji icons
+  - Step 4 (Priority): 5 chip/pill options (Price, Location, Amenities, Size, Investment Returns) with gradient icon circles
+  - Step 5 (Timeline): 4 options (Immediately, 1-3 Months, 3-6 Months, Just Browsing) with icons and descriptions
+- **Animated Step Transitions**:
+  - Framer Motion AnimatePresence with directional slide (left/right) based on navigation direction
+  - Custom `direction` state (1=forward, -1=backward) for correct slide animation
+  - Spring animations on card selections (whileHover scale, whileTap scale)
+- **Progress Bar**:
+  - Animated gradient bar (amber → emerald) tracking current step
+  - Glow effect on progress edge with blur filter
+  - Step indicators with numbered circles, checkmarks for completed steps
+  - Active step highlighted with amber gradient + scale-110
+  - Step labels visible on sm+ screens
+- **Navigation**: Back button (with ArrowLeft), Next button (gradient amber), Skip button (ghost), "See Results" on final step
+- **Match Score Algorithm**:
+  - Budget match: 30 points (exact=30, slightly under/over=20/15, outside=5, skipped=15)
+  - Property type match: 25 points (exact=25, different=5, skipped=12)
+  - Location match: 25 points (exact=25, different=5, any=15)
+  - Priority match: 15 points (varies by priority type - price, location, amenities, size, investment)
+  - Timeline match: 5 points (varies by status compatibility)
+  - Featured bonus: +3 points
+  - Score capped at 100, minimum 0
+- **Results View**:
+  - Top 3 recommended properties with match score overlay (Trophy icon + percentage)
+  - Color-coded scores: emerald (70%+), amber (40-69%), orange (<40%)
+  - Rank badges (🥇🥈🥉) on result cards
+  - Match score progress bar with animated width
+  - Match detail badges (e.g., "Within budget", "Preferred location", "Rich amenities")
+  - Property cards styled like existing property cards (image, price, details, actions)
+  - "Retake Quiz" and "Explore All Properties" action buttons
+  - No matches state: friendly message with WhatsApp contact CTA
+- **Floating Particles Background**: 20 animated particles (amber + emerald) with randomized positions, sizes, and animation durations
+- **Style Consistency**:
+  - Card-based design with rounded-2xl corners
+  - Amber/emerald color scheme matching site palette
+  - Selected state: amber border + shadow-lg + bg-amber-50
+  - Section divider at top, gradient background overlays
+  - Subtle blur decorations (amber + emerald orbs) on quiz card
+  - Uses existing CSS utilities: card-shine, section-divider, gradient-text
+  - shadcn/ui components: Button, Badge
+- **Integration**: Exported as `RecommendationQuiz` (named) and default export, ready for page integration
+- Zero lint errors, component compiles correctly
+
+Stage Summary:
+- 1 new component: RecommendationQuiz with 5-step quiz + results view
+- Match score algorithm with weighted criteria (budget 30%, type 25%, location 25%, priority 15%, timeline 5%)
+- Framer Motion animations throughout (step transitions, selections, score bars, particles)
+- Mobile-first responsive design with amber/emerald color scheme
+- Zero lint errors
+
+---
+Task ID: 7-c
+Agent: Frontend Styling Expert
+Task: Major Styling Enhancements - Hero Section and About Section
+
+Work Log:
+- **Part 1: Enhanced Hero Section** (hero-section.tsx):
+  - **Animated Gradient Background**: Added hero-mesh-gradient overlay with 4 radial gradient ellipses that shift position over 15s using CSS keyframes (mesh-gradient). Warm amber/gold tones with subtle emerald accents.
+  - **Particle System**: Created 18 floating golden particles using Framer Motion. Each particle has randomized x-position, size (2-6px), duration (12-30s), delay, and opacity (0.2-0.5). Particles drift upward with slight horizontal wobble and glow effect (particle-glow class with box-shadow).
+  - **Enhanced Typing Effect**: Added typing-glow class with pulsing text-shadow animation (3s cycle, amber glow). Replaced cursor-blink with cursor-blink-amber - bolder cursor with amber color and text-shadow glow.
+  - **Animated Counters in Stats**: Created AnimatedCounter component using useMotionValue + useSpring for smooth count-up animation triggered by useInView. Stats show: 50+ (Properties Sold), Rs10Cr+ (Total Value), 5+ (Cities Covered). Added scale animation on stat icons when in view.
+  - **Scroll Indicator Enhancement**: Created ScrollProgressRing SVG component with circular progress ring (amber-to-emerald gradient stroke) around the scroll-down arrow. Progress mapped to scrollYProgress * 3 (completes at 1/3 scroll). Background ring + animated foreground ring with smooth transition.
+  - **Floating Card Enhancements**: Main property card: Added shimmer-hover class for sweeping light animation on hover, plus Live badge with pulsing green dot (live-dot-pulse class) in top-right corner. Mini cards 1-3: Replaced bg-card with glass-morphism-card class (blur(16px) + saturate(180%) + semi-transparent background with dark mode support). Added shimmer-hover on all floating cards.
+
+- **Part 2: Enhanced About Section** (about-section.tsx):
+  - **Professional Journey Timeline**: Added vertical timeline with 7 milestones (2019-2025): Started Career at Money Tree, First Rs1Cr Transaction, Expanded to NCR Region, 25+ Happy Clients Milestone, Crossed Rs5Cr Total Value, Independent Consultant, Rs10Cr+ Achieved 50+ Clients. Amber gradient timeline line (timeline-line-gradient), glowing amber dots at each milestone (timeline-dot-glow). Alternating left/right layout on desktop (all right on mobile). Each milestone animates in from alternating sides with whileInView (0.6s duration, staggered 0.1s delay). Latest milestone (2025) has special gradient amber badge with Sparkles icon.
+  - **Enhanced Why Choose Me Card**: Wrapped in rotating-border div with @property --border-angle CSS Houdini animation - conic gradient border that rotates 360deg in 4s (amber to emerald to amber). Added 7 floating sparkle dots (sparkle-dot class) at randomized positions with staggered animation delays (2s cycle, scale + opacity).
+  - **Services Grid Enhancement**: Each service now has icon component (LandPlot, Building2, Home, Briefcase, TrendingUp), name, and hover-reveal description. Added service-card-hover class for CSS max-height transition (description appears on hover, 0.4s ease). Icon hover animation: whileHover rotate 10deg + scale 1.15 for playful micro-interaction.
+
+- **Global CSS Enhancements** (globals.css): Added 12+ new utility classes/keyframes:
+  - hero-mesh-gradient: Animated multi-gradient background (15s cycle)
+  - particle-glow: Box-shadow glow for particles
+  - typing-glow: Text-shadow pulse animation (3s cycle)
+  - cursor-blink-amber: Bold amber cursor with glow
+  - glass-morphism-card: Blur(16px) + saturate(180%) glass effect with dark mode
+  - shimmer-hover: Sweeping light effect on hover (0.8s animation)
+  - timeline-line-gradient: Amber-to-emerald vertical gradient
+  - timeline-dot-glow: Glowing amber dot shadow
+  - sparkle-dot: Scale + opacity sparkle animation (2s cycle)
+  - rotating-border: @property --border-angle Houdini-powered rotating conic gradient border (4s cycle)
+  - service-card-hover: Max-height transition for hover-reveal descriptions
+  - live-dot-pulse: Green pulsing dot for Live badge (2s cycle)
+
+Stage Summary:
+- Hero section: 6 major enhancements (animated mesh gradient, particle system, typing glow, animated counters, scroll progress ring, glass morphism cards with shimmer + Live badge)
+- About section: 3 major enhancements (7-milestone professional timeline with alternating layout, rotating gradient border + sparkles on Why Choose Me, hover-reveal service descriptions with icon animations)
+- 12+ new CSS utilities/animations added to globals.css
+- All existing functionality preserved
+- Zero lint errors, build passes successfully

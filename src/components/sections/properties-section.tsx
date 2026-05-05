@@ -31,6 +31,7 @@ import {
   Compass,
   Tag,
   ExternalLink,
+  RotateCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -57,6 +58,7 @@ import {
   CarouselNext,
   type CarouselApi,
 } from '@/components/ui/carousel';
+import VirtualTour from '@/components/sections/virtual-tour';
 
 interface Property {
   id: string;
@@ -221,6 +223,9 @@ export default function PropertiesSection() {
   // Comparison state
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [showCompareDialog, setShowCompareDialog] = useState(false);
+
+  // Virtual Tour state
+  const [showVirtualTour, setShowVirtualTour] = useState(false);
 
   const fetchProperties = useCallback(async () => {
     setLoading(true);
@@ -580,7 +585,7 @@ export default function PropertiesSection() {
       </div>
 
       {/* Property Detail Dialog with Image Gallery */}
-      <Dialog open={!!selectedProperty} onOpenChange={() => setSelectedProperty(null)}>
+      <Dialog open={!!selectedProperty} onOpenChange={() => { setSelectedProperty(null); setShowVirtualTour(false); }}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           {selectedProperty && (
             <div>
@@ -665,6 +670,43 @@ export default function PropertiesSection() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                {/* Virtual Tour */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium flex items-center gap-1.5">
+                      🏠 Virtual Tour
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowVirtualTour(!showVirtualTour)}
+                      className={`h-8 text-xs gap-1.5 transition-all ${
+                        showVirtualTour
+                          ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
+                          : ''
+                      }`}
+                    >
+                      <RotateCw className="w-3 h-3" />
+                      {showVirtualTour ? 'Hide Tour' : 'Take 360° Tour'}
+                    </Button>
+                  </div>
+                  <AnimatePresence>
+                    {showVirtualTour && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <VirtualTour
+                          imageUrl={selectedProperty.image}
+                          propertyName={selectedProperty.title}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Details Grid */}

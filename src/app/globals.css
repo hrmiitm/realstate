@@ -479,3 +479,207 @@ html {
 .animated-underline:hover::after {
   width: 100%;
 }
+
+/* ===== Hero Enhancement: Animated Mesh Gradient Background ===== */
+@keyframes mesh-gradient {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  25% {
+    background-position: 100% 50%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  75% {
+    background-position: 0% 100%;
+  }
+}
+
+.hero-mesh-gradient {
+  background: 
+    radial-gradient(ellipse at 20% 50%, oklch(0.55 0.15 50 / 15%) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, oklch(0.62 0.15 160 / 10%) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, oklch(0.55 0.12 50 / 12%) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, oklch(0.55 0.10 40 / 8%) 0%, transparent 40%);
+  background-size: 200% 200%;
+  animation: mesh-gradient 15s ease-in-out infinite;
+}
+
+/* ===== Hero Enhancement: Particle Glow ===== */
+@keyframes particle-float {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100vh) translateX(20px);
+    opacity: 0;
+  }
+}
+
+.particle-glow {
+  box-shadow: 0 0 6px oklch(0.55 0.15 50 / 40%), 0 0 12px oklch(0.55 0.15 50 / 20%);
+}
+
+/* ===== Hero Enhancement: Typing Text Glow ===== */
+@keyframes text-glow {
+  0%, 100% { text-shadow: 0 0 8px oklch(0.55 0.15 50 / 20%); }
+  50% { text-shadow: 0 0 20px oklch(0.55 0.15 50 / 40%), 0 0 40px oklch(0.55 0.15 50 / 15%); }
+}
+
+.typing-glow {
+  animation: text-glow 3s ease-in-out infinite;
+}
+
+/* ===== Hero Enhancement: Amber Cursor ===== */
+.cursor-blink-amber::after {
+  content: '|';
+  animation: blink 0.8s step-end infinite;
+  color: oklch(0.55 0.15 50);
+  font-weight: bold;
+  text-shadow: 0 0 8px oklch(0.55 0.15 50 / 50%);
+}
+
+/* ===== Hero Enhancement: Floating Card Glass Morphism ===== */
+.glass-morphism-card {
+  background: oklch(1 0 0 / 60%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid oklch(1 0 0 / 25%);
+}
+
+.dark .glass-morphism-card {
+  background: oklch(0.15 0.005 60 / 60%);
+  border: 1px solid oklch(1 0 0 / 12%);
+}
+
+/* ===== Hero Enhancement: Shimmer on Hover for Cards ===== */
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-100%) rotate(25deg); }
+  100% { transform: translateX(200%) rotate(25deg); }
+}
+
+.shimmer-hover {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer-hover::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 15%), transparent);
+  transform: translateX(-100%) rotate(25deg);
+  transition: none;
+  pointer-events: none;
+  z-index: 2;
+}
+.shimmer-hover:hover::before {
+  animation: shimmer-sweep 0.8s ease-out;
+}
+
+/* ===== About Enhancement: Timeline ===== */
+@keyframes timeline-line-fill {
+  from { height: 0; }
+  to { height: 100%; }
+}
+
+.timeline-line-gradient {
+  background: linear-gradient(180deg, oklch(0.55 0.15 50), oklch(0.62 0.15 160), oklch(0.55 0.15 50));
+}
+
+.timeline-dot-glow {
+  box-shadow: 0 0 12px oklch(0.55 0.15 50 / 40%), 0 0 24px oklch(0.55 0.15 50 / 20%);
+}
+
+/* ===== About Enhancement: Sparkle Animation ===== */
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.sparkle-dot {
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+/* ===== About Enhancement: Rotating Gradient Border for Why Choose Me ===== */
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes border-spin {
+  to { --border-angle: 360deg; }
+}
+
+.rotating-border {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.rotating-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--border-angle),
+    oklch(0.55 0.15 50),
+    oklch(0.62 0.15 160),
+    oklch(0.55 0.15 50 / 30%),
+    oklch(0.62 0.15 160),
+    oklch(0.55 0.15 50)
+  );
+  animation: border-spin 4s linear infinite;
+  z-index: -1;
+}
+
+.rotating-border::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  background: inherit;
+  z-index: -1;
+}
+
+/* ===== About Enhancement: Service Card Hover Reveal ===== */
+.service-card-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+.service-card-hover .service-description {
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.4s ease, opacity 0.3s ease, margin-top 0.3s ease;
+  margin-top: 0;
+}
+
+.service-card-hover:hover .service-description {
+  max-height: 60px;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+/* ===== Hero Enhancement: Live Badge Pulse ===== */
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 oklch(0.62 0.15 160 / 50%); }
+  70% { box-shadow: 0 0 0 8px oklch(0.62 0.15 160 / 0%); }
+  100% { box-shadow: 0 0 0 0 oklch(0.62 0.15 160 / 0%); }
+}
+
+.live-dot-pulse {
+  animation: live-pulse 2s ease-in-out infinite;
+}

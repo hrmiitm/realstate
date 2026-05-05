@@ -16,6 +16,7 @@ import FAQSection from '@/components/sections/faq-section';
 import EMICalculatorSection from '@/components/sections/emi-calculator-section';
 import ContactSection from '@/components/sections/contact-section';
 import GlobeSection from '@/components/sections/globe-section';
+import RecommendationQuiz from '@/components/sections/recommendation-quiz';
 import ChatWidget from '@/components/sections/chat-widget';
 import WhatsAppButton from '@/components/sections/whatsapp-button';
 import CookieConsent from '@/components/sections/cookie-consent';
@@ -35,6 +36,7 @@ export default function Home() {
         <GlobeSection />
         <AboutSection />
         <PropertiesSection />
+        <RecommendationQuiz />
         <RecentDealsSection />
         <PriceTrendsSection />
         <TestimonialsSection />
