@@ -80,10 +80,7 @@ function formatPrice(price: number): string {
 }
 
 function formatArea(area: number): string {
-  if (area >= 9) {
-    return `${(area / 9).toFixed(0)} Sq Yd`;
-  }
-  return `${area} Sq Ft`;
+  return `${area.toLocaleString('en-IN')} Sq Ft`;
 }
 
 export default function PropertiesSection() {
@@ -254,8 +251,22 @@ export default function PropertiesSection() {
 
         {/* Properties Grid */}
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="rounded-2xl overflow-hidden bg-card border border-border/50 animate-pulse">
+                <div className="h-52 bg-muted" />
+                <div className="p-5 space-y-3">
+                  <div className="h-5 bg-muted rounded w-3/4" />
+                  <div className="h-4 bg-muted rounded w-1/2" />
+                  <div className="flex gap-4">
+                    <div className="h-4 bg-muted rounded w-16" />
+                    <div className="h-4 bg-muted rounded w-16" />
+                    <div className="h-4 bg-muted rounded w-16" />
+                  </div>
+                  <div className="h-10 bg-muted rounded" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : properties.length === 0 ? (
           <div className="text-center py-20">
@@ -293,14 +304,17 @@ export default function PropertiesSection() {
                     </span>
                   </div>
 
-                  {/* Featured Badge */}
-                  {property.featured && (
-                    <div className="absolute top-3 right-3">
+                  {/* Type Badge */}
+                  <div className="absolute top-3 right-3 flex flex-col gap-1.5 items-end">
+                    {property.featured && (
                       <Badge className="bg-amber-500 text-white border-0 text-xs">
-                        Featured
+                        ★ Featured
                       </Badge>
-                    </div>
-                  )}
+                    )}
+                    <Badge className="bg-black/50 backdrop-blur-sm text-white border-0 text-xs capitalize">
+                      {property.type}
+                    </Badge>
+                  </div>
 
                   {/* Price Overlay */}
                   <div className="absolute bottom-3 left-3">

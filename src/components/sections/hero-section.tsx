@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowDown, Building2, MapPin, TrendingUp } from 'lucide-react';
+import { ArrowDown, Building2, MapPin, TrendingUp, Play, Shield, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 
@@ -9,6 +9,11 @@ const stats = [
   { icon: TrendingUp, label: 'Properties Sold', value: '50+' },
   { icon: Building2, label: 'Total Value', value: '₹10Cr+' },
   { icon: MapPin, label: 'Cities Covered', value: '5+' },
+];
+
+const trustBadges = [
+  { icon: Shield, text: 'RERA Verified' },
+  { icon: Users, text: '50+ Happy Clients' },
 ];
 
 export default function HeroSection() {
@@ -37,87 +42,175 @@ export default function HeroSection() {
       </div>
 
       {/* Decorative Elements */}
-      <div className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl" />
+      <div className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl animate-float" />
       <div className="absolute bottom-20 left-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
-        <div className="max-w-3xl">
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 mb-8"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
-              Ex-Money Tree Employee • Trusted Real Estate Expert
-            </span>
-          </motion.div>
+      {/* Animated grid pattern */}
+      <div className="absolute inset-0 opacity-[0.03]" style={{
+        backgroundImage: 'linear-gradient(amber 1px, transparent 1px), linear-gradient(90deg, amber 1px, transparent 1px)',
+        backgroundSize: '60px 60px',
+      }} />
 
-          {/* Main Heading */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="text-4xl sm:text-5xl lg:text-7xl font-bold leading-tight tracking-tight"
-          >
-            Find Your{' '}
-            <span className="gradient-text">Dream Property</span>
-            <br />
-            With Confidence
-          </motion.h1>
-
-          {/* Subtitle */}
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-xl leading-relaxed"
-          >
-            I&apos;m <span className="font-semibold text-foreground">Abhijeet Maurya</span> — your trusted partner in finding the perfect plot, flat, villa, or apartment. With over <span className="font-semibold text-amber-600 dark:text-amber-400">₹10 Crore</span> in successful transactions, I make your property dreams a reality.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-10 flex flex-wrap gap-4"
-          >
-            <Button
-              onClick={scrollToProperties}
-              size="lg"
-              className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xl shadow-amber-500/25 text-base px-8 h-12"
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 w-full">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left Content */}
+          <div className="max-w-2xl">
+            {/* Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 mb-8"
             >
-              Explore Properties
-            </Button>
-            <Button
-              onClick={scrollToContact}
-              variant="outline"
-              size="lg"
-              className="border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-base px-8 h-12"
-            >
-              Get Connected
-            </Button>
-          </motion.div>
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
+                Ex-Money Tree Employee • Trusted Real Estate Expert
+              </span>
+            </motion.div>
 
-          {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.5 }}
-            className="mt-16 grid grid-cols-3 gap-4 sm:gap-8 max-w-lg"
-          >
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center sm:text-left">
-                <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-                  <stat.icon className="w-4 h-4 text-amber-500" />
-                  <span className="text-2xl sm:text-3xl font-bold">{stat.value}</span>
+            {/* Main Heading */}
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.1] tracking-tight"
+            >
+              Find Your{' '}
+              <span className="gradient-text">Dream Property</span>
+              <br />
+              With Confidence
+            </motion.h1>
+
+            {/* Subtitle */}
+            <motion.p
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="mt-6 text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed"
+            >
+              I&apos;m <span className="font-semibold text-foreground">Abhijeet Maurya</span> — your trusted partner in finding the perfect plot, flat, villa, or apartment. With over <span className="font-semibold text-amber-600 dark:text-amber-400">₹10 Crore</span> in successful transactions, I make your property dreams a reality.
+            </motion.p>
+
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.3 }}
+              className="mt-8 flex flex-wrap gap-3"
+            >
+              <Button
+                onClick={scrollToProperties}
+                size="lg"
+                className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xl shadow-amber-500/25 text-base px-7 h-12 rounded-full"
+              >
+                Explore Properties
+              </Button>
+              <Button
+                onClick={scrollToContact}
+                variant="outline"
+                size="lg"
+                className="border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-base px-7 h-12 rounded-full"
+              >
+                Get Connected
+              </Button>
+            </motion.div>
+
+            {/* Trust Badges */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="mt-6 flex items-center gap-4"
+            >
+              {trustBadges.map((badge) => (
+                <div key={badge.text} className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <badge.icon className="w-4 h-4 text-emerald-500" />
+                  <span>{badge.text}</span>
                 </div>
-                <p className="text-xs sm:text-sm text-muted-foreground">{stat.label}</p>
-              </div>
-            ))}
+              ))}
+            </motion.div>
+
+            {/* Stats */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.5 }}
+              className="mt-10 grid grid-cols-3 gap-4 sm:gap-6 max-w-md"
+            >
+              {stats.map((stat) => (
+                <div key={stat.label} className="p-3 rounded-xl bg-background/50 backdrop-blur-sm border border-border/30">
+                  <div className="flex items-center gap-2 mb-1">
+                    <stat.icon className="w-4 h-4 text-amber-500" />
+                    <span className="text-xl sm:text-2xl font-bold">{stat.value}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{stat.label}</p>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* Right - Floating Property Preview */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="hidden lg:block"
+          >
+            <div className="relative">
+              {/* Main card */}
+              <motion.div
+                animate={{ y: [0, -10, 0] }}
+                transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
+                className="relative rounded-2xl overflow-hidden shadow-2xl shadow-amber-500/10 border border-amber-200/30"
+              >
+                <img
+                  src="/properties/villa-1.png"
+                  alt="Featured Property"
+                  className="w-full h-80 object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-5">
+                  <div className="flex items-end justify-between">
+                    <div>
+                      <p className="text-amber-300 text-xs font-medium mb-1">FEATURED PROPERTY</p>
+                      <p className="text-white font-bold text-lg">Sunrise Villa</p>
+                      <p className="text-white/70 text-sm">4BHK • Sector 45, Gurgaon</p>
+                    </div>
+                    <p className="text-white font-bold text-xl">₹2.5 Cr</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Floating mini card 1 */}
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut', delay: 1 }}
+                className="absolute -top-4 -right-4 p-3 rounded-xl bg-card border border-border/50 shadow-xl flex items-center gap-3"
+              >
+                <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+                  <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold">RERA Verified</p>
+                  <p className="text-xs text-muted-foreground">All Properties</p>
+                </div>
+              </motion.div>
+
+              {/* Floating mini card 2 */}
+              <motion.div
+                animate={{ y: [0, -8, 0] }}
+                transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut', delay: 2 }}
+                className="absolute -bottom-4 -left-4 p-3 rounded-xl bg-card border border-border/50 shadow-xl flex items-center gap-3"
+              >
+                <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold">₹10Cr+ Executed</p>
+                  <p className="text-xs text-muted-foreground">Successful Deals</p>
+                </div>
+              </motion.div>
+            </div>
           </motion.div>
         </div>
 
