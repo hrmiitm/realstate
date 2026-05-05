@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, Bot, User, Loader2 } from 'lucide-react';
+import { MessageCircle, X, Send, Bot, User, Loader2, Plus, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -11,16 +11,25 @@ interface Message {
   content: string;
 }
 
+const STORAGE_KEY = 'chat-session-id';
+
+const WELCOME_MESSAGE: Message = {
+  role: 'assistant',
+  content: "Hi! I'm Abhijeet's AI assistant. How can I help you today? You can ask about properties, pricing, or how to get in touch!",
+};
+
+function generateSessionId(): string {
+  return 'session-' + Date.now() + '-' + Math.random().toString(36).substring(2, 9);
+}
+
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: 'assistant',
-      content: "👋 Hi! I'm Abhijeet's AI assistant. How can I help you today? You can ask about properties, pricing, or how to get in touch!",
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [sessionId, setSessionId] = useState<string>('');
+  const [historyRestored, setHistoryRestored] = useState(false);
+  const [initialLoadDone, setInitialLoadDone] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -38,8 +47,68 @@ export default function ChatWidget() {
     }
   }, [isOpen]);
 
+  // Initialize session ID from localStorage on mount
+  useEffect(() => {
+    if (initialLoadDone) return;
+
+    const storedSessionId = localStorage.getItem(STORAGE_KEY);
+    if (storedSessionId) {
+      setSessionId(storedSessionId);
+    } else {
+      const newId = generateSessionId();
+      localStorage.setItem(STORAGE_KEY, newId);
+      setSessionId(newId);
+    }
+    setInitialLoadDone(true);
+  }, [initialLoadDone]);
+
+  // Load chat history when session is available and chat is opened
+  const loadHistory = useCallback(async (sid: string) => {
+    if (!sid) return;
+    try {
+      const res = await fetch(`/api/chat?sessionId=${encodeURIComponent(sid)}`);
+      const data = await res.json();
+      if (data.messages && data.messages.length > 0) {
+        setMessages(data.messages);
+        setHistoryRestored(true);
+      } else {
+        setMessages([WELCOME_MESSAGE]);
+        setHistoryRestored(false);
+      }
+    } catch {
+      setMessages([WELCOME_MESSAGE]);
+      setHistoryRestored(false);
+    }
+  }, []);
+
+  // Load history when chat opens and we have a sessionId
+  useEffect(() => {
+    if (isOpen && sessionId && initialLoadDone) {
+      loadHistory(sessionId);
+    }
+  }, [isOpen, sessionId, initialLoadDone, loadHistory]);
+
+  // Dismiss the "restored" indicator after 4 seconds
+  useEffect(() => {
+    if (historyRestored) {
+      const timer = setTimeout(() => setHistoryRestored(false), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [historyRestored]);
+
+  const startNewChat = () => {
+    const newId = generateSessionId();
+    localStorage.setItem(STORAGE_KEY, newId);
+    setSessionId(newId);
+    setMessages([WELCOME_MESSAGE]);
+    setHistoryRestored(false);
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  };
+
   const sendMessage = async () => {
-    if (!input.trim() || loading) return;
+    if (!input.trim() || loading || !sessionId) return;
 
     const userMessage = input.trim();
     setInput('');
@@ -52,13 +121,18 @@ export default function ChatWidget() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: userMessage,
-          sessionId: 'web-session',
+          sessionId,
         }),
       });
 
       const data = await res.json();
 
-      if (data.success && data.response) {
+      if (data.response) {
+        // Update sessionId if server returned a new one
+        if (data.sessionId && data.sessionId !== sessionId) {
+          setSessionId(data.sessionId);
+          localStorage.setItem(STORAGE_KEY, data.sessionId);
+        }
         setMessages((prev) => [...prev, { role: 'assistant', content: data.response }]);
       } else {
         setMessages((prev) => [
@@ -112,13 +186,39 @@ export default function ChatWidget() {
                   <p className="text-xs text-amber-100">Always here to help</p>
                 </div>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={startNewChat}
+                  className="w-8 h-8 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors"
+                  title="New Chat"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="w-8 h-8 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
+
+            {/* History Restored Indicator */}
+            <AnimatePresence>
+              {historyRestored && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="flex items-center justify-center gap-1.5 py-1.5 px-3 bg-emerald-50 dark:bg-emerald-900/20 border-b border-emerald-200 dark:border-emerald-800/50"
+                >
+                  <History className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
+                    Previous conversation restored
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[300px] max-h-[50vh]">
@@ -190,7 +290,7 @@ export default function ChatWidget() {
                 </Button>
               </div>
               <p className="text-[10px] text-muted-foreground mt-2 text-center">
-                AI assistant • May not always be accurate
+                AI assistant - May not always be accurate
               </p>
             </div>
           </motion.div>

@@ -9,6 +9,7 @@ import StatsSection from '@/components/sections/stats-section';
 import AboutSection from '@/components/sections/about-section';
 import PropertiesSection from '@/components/sections/properties-section';
 import RecentDealsSection from '@/components/sections/recent-deals-section';
+import PriceTrendsSection from '@/components/sections/price-trends-section';
 import TestimonialsSection from '@/components/sections/testimonials-section';
 import CTABanner from '@/components/sections/cta-banner';
 import FAQSection from '@/components/sections/faq-section';
@@ -17,6 +18,8 @@ import ContactSection from '@/components/sections/contact-section';
 import GlobeSection from '@/components/sections/globe-section';
 import ChatWidget from '@/components/sections/chat-widget';
 import WhatsAppButton from '@/components/sections/whatsapp-button';
+import CookieConsent from '@/components/sections/cookie-consent';
+import BackToTop from '@/components/sections/back-to-top';
 import Footer from '@/components/sections/footer';
 
 export default function Home() {
@@ -33,6 +36,7 @@ export default function Home() {
         <AboutSection />
         <PropertiesSection />
         <RecentDealsSection />
+        <PriceTrendsSection />
         <TestimonialsSection />
         <CTABanner />
         <FAQSection />
@@ -42,6 +46,8 @@ export default function Home() {
       <Footer />
       <ChatWidget />
       <WhatsAppButton />
+      <CookieConsent />
+      <BackToTop />
     </div>
   );
 }

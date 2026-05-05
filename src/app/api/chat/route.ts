@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { v4 as uuidv4 } from 'uuid';
 import ZAI from 'z-ai-web-dev-sdk';
+import { db } from '@/lib/db';
 
 const SYSTEM_PROMPT = `You are an AI assistant for Abhijeet Maurya, a professional real estate sales consultant. Here are the key details about Abhijeet:
 
@@ -24,9 +26,6 @@ Always be polite, professional, and helpful. If you don't know specific property
 
 Key contact info: Customers can reach out through the "Get Connected" form on the website, or browse properties in the listings section.`;
 
-// Store conversations in memory (simple approach)
-const conversations = new Map<string, Array<{ role: string; content: string }>>();
-
 let zaiInstance: InstanceType<typeof ZAI> | null = null;
 
 async function getZAI() {
@@ -36,49 +35,110 @@ async function getZAI() {
   return zaiInstance;
 }
 
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { message, sessionId } = body;
+    const { searchParams } = new URL(request.url);
+    const sessionId = searchParams.get('sessionId');
 
-    if (!message || !sessionId) {
+    if (!sessionId) {
       return NextResponse.json(
-        { error: 'Message and sessionId are required' },
+        { error: 'sessionId query parameter is required' },
         { status: 400 }
       );
     }
 
-    // Get or create conversation history
-    let history = conversations.get(sessionId) || [
+    const chatMessages = await db.chatMessage.findMany({
+      where: { sessionId },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const messages = chatMessages.map((msg) => ({
+      role: msg.role,
+      content: msg.content,
+    }));
+
+    return NextResponse.json({
+      messages,
+      sessionId,
+    });
+  } catch (error) {
+    console.error('Error loading chat history:', error);
+    return NextResponse.json(
+      { error: 'Failed to load chat history' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { message, sessionId: providedSessionId } = body;
+
+    if (!message) {
+      return NextResponse.json(
+        { error: 'Message is required' },
+        { status: 400 }
+      );
+    }
+
+    const sessionId = providedSessionId || uuidv4();
+
+    // Load conversation history from database
+    const previousMessages = await db.chatMessage.findMany({
+      where: { sessionId },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    // Build history for LLM context
+    let history: Array<{ role: 'assistant' | 'user'; content: string }> = [
       { role: 'assistant', content: SYSTEM_PROMPT },
     ];
+
+    for (const msg of previousMessages) {
+      if (msg.role === 'user' || msg.role === 'assistant') {
+        history.push({ role: msg.role, content: msg.content });
+      }
+    }
 
     // Add user message
     history.push({ role: 'user', content: message });
 
-    // Keep conversation manageable (last 20 messages)
+    // Keep conversation manageable (last 20 messages + system prompt)
     if (history.length > 22) {
       history = [history[0], ...history.slice(-21)];
     }
 
+    // Save user message to database
+    await db.chatMessage.create({
+      data: {
+        sessionId,
+        role: 'user',
+        content: message,
+      },
+    });
+
     const zai = await getZAI();
 
     const completion = await zai.chat.completions.create({
-      messages: history as Array<{ role: 'assistant' | 'user'; content: string }>,
+      messages: history,
       thinking: { type: 'disabled' },
     });
 
     const aiResponse = completion.choices[0]?.message?.content || 'I apologize, I could not process your request. Please try again.';
 
-    // Add AI response to history
-    history.push({ role: 'assistant', content: aiResponse });
-
-    // Save updated history
-    conversations.set(sessionId, history);
+    // Save assistant message to database
+    await db.chatMessage.create({
+      data: {
+        sessionId,
+        role: 'assistant',
+        content: aiResponse,
+      },
+    });
 
     return NextResponse.json({
-      success: true,
       response: aiResponse,
+      sessionId,
     });
   } catch (error) {
     console.error('Error in chat:', error);
