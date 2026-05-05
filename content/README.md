@@ -175,6 +175,12 @@ Here is a complete guide to every JSON file in the `content/` folder.
 | `amenities` | No | String | Comma-separated amenities | `"Swimming Pool, Garden, Gym"` |
 | `facing` | No | String | Direction the property faces | `"East"` |
 | `reraId` | No | String or null | RERA registration ID | `"RERA/GGN/2024/001"` or `null` |
+| `images` | No | Array of strings | Additional gallery images (paths starting with `/properties/`) | `["/properties/villa-1-living.png", "/properties/villa-1-pool.png"]` |
+| `brochureUrl` | No | String or null | Downloadable brochure PDF (path starting with `/downloads/`) | `"/downloads/villa-1-brochure.pdf"` or `null` |
+| `floorPlanUrl` | No | String or null | Downloadable floor plan PDF (path starting with `/downloads/`) | `"/downloads/villa-1-floorplan.pdf"` or `null` |
+| `videoTourUrl` | No | String or null | External video/360° tour link | `"https://youtube.com/watch?v=..."` or `null` |
+| `googleMapsUrl` | No | String or null | Direct Google Maps link (overrides auto-generated map) | `"https://maps.google.com/?q=..."` or `null` |
+| `highlights` | No | Array of strings | Key property highlights shown as badges | `["Private Pool", "Garden", "Smart Home"]` |
 
 **Example — Changing a property's price:**
 ```json
@@ -1005,6 +1011,11 @@ Use a path starting with `/properties/`:
 "image": "/properties/your-image-name.png"
 ```
 
+For additional gallery images, use the `images` array:
+```json
+"images": ["/properties/villa-1-living.png", "/properties/villa-1-pool.png", "/properties/villa-1-bedroom.png"]
+```
+
 ### Recommended image sizes
 
 | Use | Recommended size | Format |
@@ -1012,6 +1023,7 @@ Use a path starting with `/properties/`:
 | Property card image | 800 × 600 pixels | PNG or JPG |
 | Hero background | 1920 × 1080 pixels | PNG or JPG |
 | Property detail view | 1200 × 800 pixels | PNG or JPG |
+| Gallery thumbnails | 400 × 300 pixels | PNG or JPG |
 
 ### Tips for good images
 
@@ -1025,6 +1037,67 @@ Use a path starting with `/properties/`:
 1. Save your image as `/public/properties/my-new-villa.png`
 2. In `properties.json`, set `"image": "/properties/my-new-villa.png"`
 3. Validate and deploy
+
+---
+
+## 6b. Downloads & Resources
+
+### Where to put downloadable files
+
+Place all property brochures, floor plans, and PDFs in the `/public/downloads/` folder.
+
+### How to reference downloads in JSON
+
+Use a path starting with `/downloads/`:
+```json
+"brochureUrl": "/downloads/villa-1-brochure.pdf",
+"floorPlanUrl": "/downloads/villa-1-floorplan.pdf"
+```
+
+### File naming convention
+
+Use descriptive, lowercase filenames with hyphens:
+- `villa-1-brochure.pdf` — Property brochure
+- `villa-1-floorplan.pdf` — Floor plan document
+- `apartment-1-brochure.pdf` — Apartment brochure
+
+### Supported formats
+
+| Format | Use for |
+|---|---|
+| **PDF** | Brochures, floor plans, detailed specs |
+| **PNG/JPG** | High-resolution floor plan images |
+
+### Video tours
+
+For external video tours (YouTube, etc.), use the `videoTourUrl` field with the full URL:
+```json
+"videoTourUrl": "https://www.youtube.com/watch?v=example123"
+```
+
+### Google Maps override
+
+By default, the property detail dialog auto-generates a Google Maps embed from the `location` and `city` fields. If you want a more precise map, add a `googleMapsUrl`:
+```json
+"googleMapsUrl": "https://maps.google.com/?q=Sector+45+Gurgaon"
+```
+
+If `googleMapsUrl` is `null` or not provided, the auto-generated map is used.
+
+### Example: Adding downloads for a property
+
+1. Save your brochure as `/public/downloads/villa-1-brochure.pdf`
+2. In `properties.json`, add the optional fields:
+```json
+{
+  "brochureUrl": "/downloads/villa-1-brochure.pdf",
+  "floorPlanUrl": "/downloads/villa-1-floorplan.pdf",
+  "videoTourUrl": "https://www.youtube.com/watch?v=abc123",
+  "highlights": ["Private Pool", "Garden", "Smart Home"]
+}
+```
+3. Set any unavailable fields to `null`
+4. Validate and deploy
 
 ---
 

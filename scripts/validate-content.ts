@@ -221,6 +221,44 @@ function validateProperties(errors: ValidationError[]): boolean {
         hasError = true;
       }
     }
+
+    // Optional images array — must be array of strings if present
+    if ('images' in p && p.images !== undefined && p.images !== null) {
+      if (!Array.isArray(p.images)) {
+        errors.push({ file: 'properties.json', field: `${prefix}.images`, message: 'Field "images" must be an array of strings' });
+        hasError = true;
+      } else {
+        for (let j = 0; j < p.images.length; j++) {
+          if (typeof p.images[j] !== 'string') {
+            errors.push({ file: 'properties.json', field: `${prefix}.images[${j}]`, message: `images[${j}] must be a string` });
+            hasError = true;
+          }
+        }
+      }
+    }
+
+    // Optional string-or-null fields: brochureUrl, floorPlanUrl, videoTourUrl, googleMapsUrl
+    for (const field of ['brochureUrl', 'floorPlanUrl', 'videoTourUrl', 'googleMapsUrl']) {
+      if (field in p && p[field] !== null && p[field] !== undefined && typeof p[field] !== 'string') {
+        errors.push({ file: 'properties.json', field: `${prefix}.${field}`, message: `Field "${field}" must be a string or null` });
+        hasError = true;
+      }
+    }
+
+    // Optional highlights array — must be array of strings if present
+    if ('highlights' in p && p.highlights !== undefined && p.highlights !== null) {
+      if (!Array.isArray(p.highlights)) {
+        errors.push({ file: 'properties.json', field: `${prefix}.highlights`, message: 'Field "highlights" must be an array of strings' });
+        hasError = true;
+      } else {
+        for (let j = 0; j < p.highlights.length; j++) {
+          if (typeof p.highlights[j] !== 'string') {
+            errors.push({ file: 'properties.json', field: `${prefix}.highlights[${j}]`, message: `highlights[${j}] must be a string` });
+            hasError = true;
+          }
+        }
+      }
+    }
   }
 
   return !hasError;

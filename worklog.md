@@ -1664,3 +1664,50 @@ The website is now a static real estate portfolio for Abhijeet Maurya with:
 5. Improve the 3D globe visuals further
 6. Add more interactive data analysis features
 7. Verify all content in JSON files matches real property data
+
+---
+Task ID: 2
+Agent: Content Enhancement Agent
+Task: Enhance content system with multi-image support, downloadable files, Google Maps links, and external links
+
+Work Log:
+- **Updated `properties.json` schema**: Added 6 new optional fields to first two properties (Sunrise Villa, Sky Heights) as examples for non-tech editors:
+  - `images` — Array of additional gallery image paths
+  - `brochureUrl` — URL/path to downloadable brochure PDF
+  - `floorPlanUrl` — URL/path to downloadable floor plan PDF
+  - `videoTourUrl` — External link to 360° video tour
+  - `googleMapsUrl` — Direct Google Maps link (overrides auto-generated map)
+  - `highlights` — Array of key property highlight strings
+  - All other properties left unchanged (they use sensible defaults)
+- **Updated Property interface** in `properties-section.tsx`:
+  - Added `images?: string[]`, `brochureUrl?: string | null`, `floorPlanUrl?: string | null`, `videoTourUrl?: string | null`, `googleMapsUrl?: string | null`, `highlights?: string[]` to interface
+  - Updated `allProperties` mapping with `(p: any, i: number)` type annotation and default values for all new fields
+  - Added `Download` icon import from lucide-react
+- **Added 4 new UI sections** in property detail dialog (after Amenities, before RERA ID):
+  - **Key Highlights**: Crown icon header, amber-themed Badge pills with ✓ prefix
+  - **More Photos Gallery**: Eye icon header, 3-column grid of clickable thumbnails with hover ring effect
+  - **Downloads & Resources**: Download icon header, color-coded Badge links (emerald for brochure, blue for floor plan, red for video tour)
+  - All sections conditionally rendered only when data exists
+- **Updated Google Maps** section in detail dialog:
+  - "View Full Map" link now uses `selectedProperty.googleMapsUrl` if present, falls back to auto-generated URL
+  - iframe src now uses custom `googleMapsUrl` if present, transforms URL for embed format
+- **Created `/public/downloads/` directory** with README.md explaining file placement, naming conventions, and JSON referencing
+- **Updated validation script** (`scripts/validate-content.ts`):
+  - Added validation for `images` array (must be array of strings if present)
+  - Added validation for `brochureUrl`, `floorPlanUrl`, `videoTourUrl`, `googleMapsUrl` (must be string or null)
+  - Added validation for `highlights` array (must be array of strings if present)
+  - All validations run after existing bedrooms/bathrooms checks
+- **Updated content README** (`content/README.md`):
+  - Added 6 new rows to the "Each property has these fields" table with Required/Type/Example info
+  - Added new section "6b. Downloads & Resources" with complete guide for brochures, floor plans, video tours, and Google Maps overrides
+  - Updated section 6 "Adding Images" to include `images` array documentation and gallery thumbnail size recommendation
+
+Stage Summary:
+- 6 new optional content fields for properties: images, brochureUrl, floorPlanUrl, videoTourUrl, googleMapsUrl, highlights
+- 4 new UI sections in property detail dialog: Highlights, Gallery, Downloads & Resources, enhanced Google Maps
+- Content validation script updated with all new field checks
+- Content README fully documented with new fields and downloads guide
+- Downloads directory created with placeholder README
+- Zero lint errors, zero validation errors
+- All existing functionality preserved — new fields are optional with sensible defaults
+

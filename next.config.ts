@@ -5,7 +5,6 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   images: {
     unoptimized: true,
-    qualities: [75, 90],
   },
   allowedDevOrigins: [
     "http://localhost:3000",
@@ -13,6 +12,7 @@ const nextConfig: NextConfig = {
     "http://0.0.0.0:3000",
     "http://21.0.14.19:3000",
     "http://localhost:81",
+    "http://21.0.14.19:81",
     ".space-z.ai",
   ],
 };

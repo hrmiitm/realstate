@@ -20,11 +20,17 @@
       "bathrooms": 4,
       "description": "Luxurious 4BHK villa with private pool, landscaped garden, and modern interiors. Located in a premium gated community with 24/7 security. Perfect for families looking for a premium lifestyle.",
       "image": "/properties/villa-1.png",
+      "images": ["/properties/villa-2.png", "/properties/apartment-1.png", "/properties/flat-1.png"],
       "featured": true,
       "status": "available",
       "amenities": "Swimming Pool, Garden, Gym, Club House, 24/7 Security, Power Backup, Parking",
       "facing": "East",
-      "reraId": "RERA/GGN/2024/001"
+      "reraId": "RERA/GGN/2024/001",
+      "brochureUrl": "/downloads/villa-1-brochure.pdf",
+      "floorPlanUrl": "/downloads/villa-1-floorplan.pdf",
+      "videoTourUrl": "https://www.youtube.com/watch?v=example-sunrise-villa",
+      "googleMapsUrl": "https://maps.google.com/?q=Sector+45+Gurgaon",
+      "highlights": ["Private Pool", "Landscaped Garden", "Modular Kitchen", "Smart Home"]
     },
     {
       "title": "Sky Heights - 3BHK Premium Apartment",
@@ -37,11 +43,17 @@
       "bathrooms": 2,
       "description": "Modern 3BHK apartment in a high-rise with panoramic city views. Premium finishes, modular kitchen, and smart home features. Excellent connectivity to Delhi and IGI Airport.",
       "image": "/properties/apartment-1.png",
+      "images": ["/properties/villa-1.png", "/properties/flat-1.png"],
       "featured": true,
       "status": "available",
       "amenities": "Gym, Swimming Pool, Club House, Children Play Area, Power Backup, Parking",
       "facing": "North-East",
-      "reraId": "RERA/GGN/2024/002"
+      "reraId": "RERA/GGN/2024/002",
+      "brochureUrl": "/downloads/apartment-1-brochure.pdf",
+      "floorPlanUrl": null,
+      "videoTourUrl": "https://www.youtube.com/watch?v=example-sky-heights",
+      "googleMapsUrl": null,
+      "highlights": ["Panoramic City Views", "Smart Home", "Modular Kitchen", "IGI Airport Proximity"]
     },
     {
       "title": "Green Valley Plot - 200 Sq Yd",

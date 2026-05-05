@@ -29,6 +29,7 @@ import {
   Heart,
   Copy,
   MessageCircle,
+  Download,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -73,15 +74,21 @@ interface Property {
   bathrooms: number | null;
   description: string;
   image: string;
+  images?: string[];
   featured: boolean;
   status: string;
   amenities: string | null;
   facing: string | null;
   reraId: string | null;
+  brochureUrl?: string | null;
+  floorPlanUrl?: string | null;
+  videoTourUrl?: string | null;
+  googleMapsUrl?: string | null;
+  highlights?: string[];
 }
 
 // Convert JSON properties to Property interface with IDs
-const allProperties: Property[] = propertiesContent.properties.map((p, i) => ({
+const allProperties: Property[] = propertiesContent.properties.map((p: any, i: number) => ({
   id: `prop-${i}`,
   title: p.title,
   type: p.type,
@@ -93,11 +100,17 @@ const allProperties: Property[] = propertiesContent.properties.map((p, i) => ({
   bathrooms: p.bathrooms,
   description: p.description,
   image: p.image,
+  images: p.images || [],
   featured: p.featured,
   status: p.status,
   amenities: p.amenities,
   facing: p.facing,
   reraId: p.reraId,
+  brochureUrl: p.brochureUrl || null,
+  floorPlanUrl: p.floorPlanUrl || null,
+  videoTourUrl: p.videoTourUrl || null,
+  googleMapsUrl: p.googleMapsUrl || null,
+  highlights: p.highlights || [],
 }));
 
 // Extract unique cities from properties
@@ -754,7 +767,7 @@ export default function PropertiesSection() {
                       📍 Location Map
                     </span>
                     <a
-                      href={getGoogleMapsUrl(selectedProperty.location + ', ' + selectedProperty.city)}
+                      href={selectedProperty.googleMapsUrl || getGoogleMapsUrl(selectedProperty.location + ', ' + selectedProperty.city)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 font-medium transition-colors"
@@ -765,7 +778,7 @@ export default function PropertiesSection() {
                   </div>
                   <div className="rounded-xl overflow-hidden border border-border/50">
                     <iframe
-                      src={`https://maps.google.com/maps?q=${encodeURIComponent(selectedProperty.location + ', ' + selectedProperty.city)}&output=embed`}
+                      src={selectedProperty.googleMapsUrl ? selectedProperty.googleMapsUrl.replace('maps.google.com', 'maps.google.com/maps') + '&output=embed' : `https://maps.google.com/maps?q=${encodeURIComponent(selectedProperty.location + ', ' + selectedProperty.city)}&output=embed`}
                       className="w-full h-[200px] sm:h-[250px]"
                       style={{ border: 0 }}
                       allowFullScreen
@@ -818,6 +831,73 @@ export default function PropertiesSection() {
                           {amenity.trim()}
                         </Badge>
                       ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Key Highlights */}
+                {selectedProperty.highlights && selectedProperty.highlights.length > 0 && (
+                  <div>
+                    <h4 className="font-semibold mb-2 flex items-center gap-2">
+                      <Crown className="w-4 h-4 text-amber-500" />
+                      Key Highlights
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedProperty.highlights.map((highlight) => (
+                        <Badge key={highlight} className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-0 text-xs">
+                          ✓ {highlight}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* More Photos Gallery */}
+                {selectedProperty.images && selectedProperty.images.length > 0 && (
+                  <div>
+                    <h4 className="font-semibold mb-2 flex items-center gap-2">
+                      <Eye className="w-4 h-4 text-amber-500" />
+                      More Photos
+                    </h4>
+                    <div className="grid grid-cols-3 gap-2">
+                      {selectedProperty.images.map((img, idx) => (
+                        <div key={idx} className="relative h-20 rounded-lg overflow-hidden cursor-pointer hover:ring-2 hover:ring-amber-500 transition-all">
+                          <img src={img} alt={`${selectedProperty.title} photo ${idx + 1}`} className="w-full h-full object-cover" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Downloads & Resources */}
+                {(selectedProperty.brochureUrl || selectedProperty.floorPlanUrl || selectedProperty.videoTourUrl) && (
+                  <div>
+                    <h4 className="font-semibold mb-2 flex items-center gap-2">
+                      <Download className="w-4 h-4 text-amber-500" />
+                      Downloads & Resources
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedProperty.brochureUrl && (
+                        <a href={selectedProperty.brochureUrl} target="_blank" rel="noopener noreferrer" download>
+                          <Badge className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-0 cursor-pointer hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-colors text-xs gap-1">
+                            <Download className="w-3 h-3" /> Brochure PDF
+                          </Badge>
+                        </a>
+                      )}
+                      {selectedProperty.floorPlanUrl && (
+                        <a href={selectedProperty.floorPlanUrl} target="_blank" rel="noopener noreferrer" download>
+                          <Badge className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-0 cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors text-xs gap-1">
+                            <Download className="w-3 h-3" /> Floor Plan PDF
+                          </Badge>
+                        </a>
+                      )}
+                      {selectedProperty.videoTourUrl && (
+                        <a href={selectedProperty.videoTourUrl} target="_blank" rel="noopener noreferrer">
+                          <Badge className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-0 cursor-pointer hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors text-xs gap-1">
+                            <ExternalLink className="w-3 h-3" /> Video Tour
+                          </Badge>
+                        </a>
+                      )}
                     </div>
                   </div>
                 )}
