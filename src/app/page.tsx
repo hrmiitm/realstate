@@ -14,6 +14,7 @@ import TestimonialsSection from '@/components/sections/testimonials-section';
 import CTABanner from '@/components/sections/cta-banner';
 import FAQSection from '@/components/sections/faq-section';
 import EMICalculatorSection from '@/components/sections/emi-calculator-section';
+import RealEstateToolsSection from '@/components/sections/real-estate-tools-section';
 import ContactSection from '@/components/sections/contact-section';
 import GlobeSection from '@/components/sections/globe-section';
 import NoidaAnalysisSection from '@/components/sections/noida-analysis-section';
@@ -44,6 +45,7 @@ export default function Home() {
         <TestimonialsSection />
         <CTABanner />
         <FAQSection />
+        <RealEstateToolsSection />
         <EMICalculatorSection />
         <ContactSection />
       </main>

@@ -48,13 +48,13 @@ export default function Footer() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* CTA Banner */}
-        <div className="py-10 border-b border-border/30">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div>
-              <h3 className="text-xl sm:text-2xl font-bold">
+        <div className="py-6 sm:py-10 border-b border-border/30">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
+            <div className="text-center md:text-left">
+              <h3 className="text-lg sm:text-xl md:text-2xl font-bold">
                 Ready to Find Your <span className="gradient-text">Dream Property?</span>
               </h3>
-              <p className="text-muted-foreground text-sm mt-1">
+              <p className="text-muted-foreground text-xs sm:text-sm mt-1">
                 Let&apos;s make it happen. Get in touch today for a free consultation.
               </p>
             </div>
@@ -63,7 +63,7 @@ export default function Footer() {
                 <motion.button
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
-                  className="flex items-center gap-2 px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-lg shadow-emerald-500/20 transition-colors"
+                  className="flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-lg shadow-emerald-500/20 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" />
                   WhatsApp Me
@@ -73,7 +73,7 @@ export default function Footer() {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => scrollToSection('#contact')}
-                className="flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium shadow-lg shadow-amber-500/20 transition-colors"
+                className="flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-sm font-medium shadow-lg shadow-amber-500/20 transition-colors"
               >
                 <Phone className="w-4 h-4" />
                 Get Connected
@@ -83,9 +83,9 @@ export default function Footer() {
         </div>
 
         {/* Main footer grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 py-12">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-10 py-8 sm:py-12">
           {/* Brand - spans 2 cols */}
-          <div className="sm:col-span-2 lg:col-span-2">
+          <div className="col-span-2 sm:col-span-2 lg:col-span-2">
             <div className="flex items-center gap-2.5 mb-5">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
                 <span className="text-white font-bold text-lg">AM</span>
@@ -102,7 +102,7 @@ export default function Footer() {
             {/* Mini stats */}
             <div className="grid grid-cols-4 gap-2 mb-6">
               {stats.map((stat) => (
-                <div key={stat.label} className="text-center p-2 rounded-lg bg-background border border-border/30">
+                <div key={stat.label} className="text-center p-1.5 sm:p-2 rounded-lg bg-background border border-border/30">
                   <p className="font-bold text-sm gradient-text">{stat.value}</p>
                   <p className="text-[10px] text-muted-foreground">{stat.label}</p>
                 </div>

@@ -60,7 +60,7 @@ function TypingText() {
   }, [text, isDeleting, currentWord]);
 
   return (
-    <span className="gradient-text typing-glow inline-block min-w-[200px]">
+    <span className="gradient-text typing-glow inline-block min-w-[140px] sm:min-w-[200px]">
       {text}
       <span className="cursor-blink-amber" />
     </span>
@@ -252,7 +252,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.1] tracking-tight"
+              className="text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-bold leading-[1.1] tracking-tight"
             >
               Find Your{' '}
               <br className="sm:hidden" />
@@ -266,7 +266,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="mt-6 text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed"
+              className="mt-4 sm:mt-6 text-sm sm:text-base lg:text-lg text-muted-foreground max-w-xl leading-relaxed"
             >
               I&apos;m <span className="font-semibold text-foreground">Abhijeet Maurya</span> — your trusted partner in finding the perfect plot, flat, villa, or apartment. With over <span className="font-semibold text-amber-600 dark:text-amber-400">₹10 Crore</span> in successful transactions, I make your property dreams a reality.
             </motion.p>
@@ -276,7 +276,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.3 }}
-              className="mt-8 flex flex-wrap gap-3"
+              className="mt-6 sm:mt-8 flex flex-wrap gap-3"
             >
               <Button
                 onClick={scrollToProperties}
@@ -300,7 +300,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="mt-6 flex items-center gap-4"
+              className="mt-4 sm:mt-6 flex items-center gap-3 sm:gap-4"
             >
               {trustBadges.map((badge) => (
                 <div key={badge.text} className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -315,13 +315,13 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.5 }}
-              className="mt-10 grid grid-cols-3 gap-4 sm:gap-6 max-w-md"
+              className="mt-6 sm:mt-10 grid grid-cols-3 gap-3 sm:gap-6 max-w-md"
             >
               {stats.map((stat) => (
                 <motion.div
                   key={stat.label}
                   whileHover={{ scale: 1.03, transition: { duration: 0.2 } }}
-                  className="p-3 rounded-xl bg-background/50 backdrop-blur-sm border border-border/30 hover:border-amber-300 dark:hover:border-amber-700 transition-colors"
+                  className="p-2 sm:p-3 rounded-xl bg-background/50 backdrop-blur-sm border border-border/30 hover:border-amber-300 dark:hover:border-amber-700 transition-colors"
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <motion.div
@@ -331,7 +331,7 @@ export default function HeroSection() {
                     >
                       <stat.icon className="w-4 h-4 text-amber-500" />
                     </motion.div>
-                    <span className="text-xl sm:text-2xl font-bold">
+                    <span className="text-lg sm:text-2xl font-bold">
                       <AnimatedCounter
                         value={stat.numericValue}
                         prefix={stat.prefix || ''}
@@ -352,6 +352,7 @@ export default function HeroSection() {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="hidden lg:block"
           >
+            {/* Floating property preview - hidden on mobile to prevent overlap */}
             <div className="relative">
               {/* Main card with glass morphism + shimmer */}
               <motion.div

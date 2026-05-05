@@ -342,7 +342,7 @@ export default function EMICalculatorSection() {
                     </CollapsibleTrigger>
 
                     {/* Table */}
-                    <div className="overflow-x-auto custom-scrollbar -mx-2">
+                    <div className="overflow-x-auto custom-scrollbar -mx-2 max-h-[300px] sm:max-h-none overflow-y-auto sm:overflow-y-visible">
                       <table className="w-full text-xs sm:text-sm min-w-[540px]">
                         <thead>
                           <tr className="border-b border-border/50">

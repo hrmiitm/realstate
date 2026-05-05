@@ -369,33 +369,37 @@ export default function PropertiesSection() {
                 transition={{ duration: 0.3 }}
                 className="overflow-hidden"
               >
-                <div className="flex flex-wrap gap-3 p-4 rounded-xl bg-card border border-border/50">
-                  <Select value={type} onValueChange={setType}>
-                    <SelectTrigger className="w-[160px] h-9">
-                      <SelectValue placeholder="Property Type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {propertyTypes.map((pt) => (
-                        <SelectItem key={pt.value} value={pt.value}>
-                          {pt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="flex flex-wrap gap-3 p-3 sm:p-4 rounded-xl bg-card border border-border/50">
+                  <div className="w-full sm:w-auto">
+                    <Select value={type} onValueChange={setType}>
+                      <SelectTrigger className="w-full sm:w-[160px] h-9">
+                        <SelectValue placeholder="Property Type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {propertyTypes.map((pt) => (
+                          <SelectItem key={pt.value} value={pt.value}>
+                            {pt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                  <Select value={city} onValueChange={setCity}>
-                    <SelectTrigger className="w-[160px] h-9">
-                      <SelectValue placeholder="City" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Cities</SelectItem>
-                      {cities.map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {c}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="w-full sm:w-auto">
+                    <Select value={city} onValueChange={setCity}>
+                      <SelectTrigger className="w-full sm:w-[160px] h-9">
+                        <SelectValue placeholder="City" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Cities</SelectItem>
+                        {cities.map((c) => (
+                          <SelectItem key={c} value={c}>
+                            {c}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
                   <Button
                     variant="ghost"
@@ -880,41 +884,42 @@ export default function PropertiesSection() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-amber-200 dark:border-amber-800 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]"
+            className="fixed bottom-14 sm:bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-amber-200 dark:border-amber-800 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]"
           >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 sm:gap-4">
               {/* Left: Count */}
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                  <GitCompare className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
+                  <GitCompare className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">
+                  <p className="font-semibold text-xs sm:text-sm">
                     {compareIds.length} Properties Selected
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[10px] sm:text-xs text-muted-foreground hidden sm:block">
                     Select up to 3 to compare
                   </p>
                 </div>
               </div>
 
               {/* Right: Actions */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={clearCompare}
-                  className="text-muted-foreground hover:text-destructive gap-1.5"
+                  className="text-muted-foreground hover:text-destructive gap-1 h-8 sm:h-9"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Clear</span>
                 </Button>
                 <Button
                   onClick={() => setShowCompareDialog(true)}
-                  className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 gap-2"
+                  size="sm"
+                  className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 gap-1.5 h-8 sm:h-9 text-xs sm:text-sm"
                 >
-                  <GitCompare className="w-4 h-4" />
-                  Compare Now
+                  <GitCompare className="w-3.5 h-3.5" />
+                  Compare
                 </Button>
               </div>
             </div>

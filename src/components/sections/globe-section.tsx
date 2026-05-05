@@ -6,18 +6,33 @@ import { Stars, OrbitControls, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { MapPin, Building2, ArrowLeft, Sparkles, TrendingUp, Globe as GlobeIcon, Filter, BarChart3 } from 'lucide-react';
+import { MapPin, Building2, ArrowLeft, Sparkles, TrendingUp, Globe as GlobeIcon, Filter, BarChart3, RotateCcw, Layers, DollarSign, Home, TreePine, Train, Waves, Activity, Eye, MonitorSmartphone } from 'lucide-react';
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 const GLOBE_RADIUS = 2;
 const CAMERA_INITIAL = new THREE.Vector3(0, 0.8, 4.8);
 const ROTATION_SPEED = 0.06;
+const IS_MOBILE = typeof window !== 'undefined' && window.innerWidth < 768;
 
 const CITIES = [
   { name: 'Noida', lat: 28.5355, lng: 77.391, primary: true, properties: 8, value: '₹5Cr+' },
   { name: 'Gurgaon', lat: 28.4595, lng: 77.0266, primary: false, properties: 4, value: '₹3Cr+' },
   { name: 'Faridabad', lat: 28.4089, lng: 77.3178, primary: false, properties: 3, value: '₹2Cr+' },
   { name: 'Delhi', lat: 28.7041, lng: 77.1025, primary: false, properties: 5, value: '₹4Cr+' },
+] as const;
+
+// ─── NOIDA Sector Data (with real pricing) ──────────────────────────────────
+const NOIDA_SECTORS = [
+  { name: 'Sector 150', x: 0.0, z: -0.55, price: '₹12,050/sqft', growth: '9.5% YoY', type: 'Premium Residential' as const },
+  { name: 'Sector 137', x: 0.45, z: -0.15, price: '₹8,200/sqft', growth: '7.2% YoY', type: 'Mid-Range' as const },
+  { name: 'Sector 128', x: -0.45, z: 0.35, price: '₹7,500/sqft', growth: '6.8% YoY', type: 'Established' as const },
+  { name: 'Sector 104', x: -0.55, z: -0.3, price: '₹5,247/sqft', growth: '5.5% YoY', type: 'Affordable' as const },
+  { name: 'Sector 93', x: 0.55, z: 0.3, price: '₹5,800/sqft', growth: '5.2% YoY', type: 'Developing' as const },
+  { name: 'Sector 62', x: -0.3, z: -0.5, price: '₹5,500/sqft', growth: '4.8% YoY', type: 'IT Hub' as const },
+  { name: 'Sector 50', x: 0.2, z: 0.5, price: '₹6,000/sqft', growth: '5.5% YoY', type: 'Mixed Use' as const },
+  { name: 'Sector 45', x: 0.55, z: 0.0, price: '₹5,200/sqft', growth: '4.5% YoY', type: 'Residential' as const },
+  { name: 'Sector 18', x: 0.0, z: 0.55, price: '₹8,500/sqft', growth: '8.2% YoY', type: 'Commercial Hub' as const },
+  { name: 'Sector 94', x: -0.15, z: -0.4, price: '₹11,000/sqft', growth: '9.0% YoY', type: 'Luxury' as const },
 ] as const;
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -356,6 +371,57 @@ const hotspotFragmentShader = `
     vec3 glow = vec3(0.96, 0.62, 0.04) * pulse;
     vec3 ringGlow = vec3(0.96, 0.62, 0.04) * rings;
     gl_FragColor = vec4(glow + ringGlow, (intensity * pulse * 0.7 + rings * 0.4));
+  }
+`;
+
+// ─── Window Grid Shader (procedural windows on building faces) ──────────────
+const windowGridVertexShader = `
+  varying vec2 vFaceUV;
+  void main() {
+    vFaceUV = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const windowGridFragmentShader = `
+  uniform float uTime;
+  uniform vec3 uWindowColor;
+  uniform float uLitRatio;
+  uniform float uRows;
+  uniform float uCols;
+  varying vec2 vFaceUV;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+
+  void main() {
+    vec2 cell = vFaceUV * vec2(uCols, uRows);
+    vec2 cellId = floor(cell);
+    vec2 cellUV = fract(cell);
+
+    float frameX = 0.2;
+    float frameY = 0.15;
+    float windowMask = step(frameX, cellUV.x) * step(cellUV.x, 1.0 - frameX) *
+                       step(frameY, cellUV.y) * step(cellUV.y, 1.0 - frameY);
+
+    float hDivider = step(0.47, cellUV.y) * step(cellUV.y, 0.53) * windowMask;
+    windowMask *= (1.0 - hDivider);
+
+    float h = hash(cellId);
+    float lit = step(1.0 - uLitRatio, h);
+    float flicker = 0.8 + 0.2 * sin(uTime * 1.5 + h * 12.0);
+
+    vec3 frameColor = vec3(0.02, 0.04, 0.07);
+    vec3 darkWindow = vec3(0.01, 0.02, 0.04);
+    vec3 litWindow = uWindowColor * flicker;
+    vec3 windowColor = mix(darkWindow, litWindow, lit);
+    vec3 finalColor = mix(frameColor, windowColor, windowMask);
+
+    float edgeFade = smoothstep(0.0, 0.03, vFaceUV.x) * smoothstep(1.0, 0.97, vFaceUV.x) *
+                     smoothstep(0.0, 0.03, vFaceUV.y) * smoothstep(1.0, 0.97, vFaceUV.y);
+
+    gl_FragColor = vec4(finalColor, 0.92 * edgeFade);
   }
 `;
 
@@ -702,28 +768,26 @@ function WorldLandmarks() {
 // ─── ENHANCED Ambient Particles (800, dual-color, varied sizes) ─────────────
 function GlobeParticles() {
   const particlesRef = useRef<THREE.Points>(null);
+  const particleCount = IS_MOBILE ? 300 : 800;
 
-  const { positions, colors, sizes } = useMemo(() => {
-    const pos = new Float32Array(800 * 3);
-    const col = new Float32Array(800 * 3);
-    const siz = new Float32Array(800);
-    for (let i = 0; i < 800; i++) {
+  const { positions, colors } = useMemo(() => {
+    const pos = new Float32Array(particleCount * 3);
+    const col = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       const r = GLOBE_RADIUS * (1.3 + Math.random() * 1.5);
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
       pos[i * 3 + 2] = r * Math.cos(phi);
-      // Dual color: amber or emerald
       if (Math.random() > 0.5) {
         col[i * 3] = 0.96; col[i * 3 + 1] = 0.62; col[i * 3 + 2] = 0.04;
       } else {
         col[i * 3] = 0.06; col[i * 3 + 1] = 0.72; col[i * 3 + 2] = 0.5;
       }
-      siz[i] = 0.01 + Math.random() * 0.015;
     }
-    return { positions: pos, colors: col, sizes: siz };
-  }, []);
+    return { positions: pos, colors: col };
+  }, [particleCount]);
 
   useFrame(({ clock }) => {
     if (particlesRef.current) {
@@ -737,13 +801,13 @@ function GlobeParticles() {
       <bufferGeometry>
         <bufferAttribute
           attach="attributes-position"
-          count={800}
+          count={particleCount}
           array={positions}
           itemSize={3}
         />
         <bufferAttribute
           attach="attributes-color"
-          count={800}
+          count={particleCount}
           array={colors}
           itemSize={3}
         />
@@ -1088,8 +1152,10 @@ function ArcLine({ from, to, delay = 0 }: { from: [number, number, number]; to: 
   );
 }
 
-// ─── ENHANCED 3D Cityscape (Noida Zoom) - 35+ buildings with variety ───────
-type BuildingType = 'residential' | 'commercial' | 'apartment' | 'villa' | 'construction' | 'small';
+
+// ─── ENHANCED 3D Cityscape (Noida Zoom) ────────────────────────────────────
+type BuildingType = 'residential' | 'commercial' | 'glass-tower' | 'signature' | 'villa' | 'construction' | 'small' | 'it-park';
+type BuildingShape = 'box' | 'stepped' | 'l-shape' | 'tower' | 'spira' | 'villa-complex' | 'wide';
 
 interface BuildingData {
   x: number;
@@ -1099,53 +1165,61 @@ interface BuildingData {
   h: number;
   label: string;
   type: BuildingType;
+  shape: BuildingShape;
   color: string;
+  windowColor: string;
+  windowLitRatio: number;
+  rotation?: number;
+  sector?: string;
+  pricePerSqft?: string;
+  yoyGrowth?: string;
 }
 
 const BUILDINGS: BuildingData[] = [
-  // Residential Towers (6-8): Tall thin boxes
-  { x: 0.12, z: -0.3, w: 0.07, d: 0.07, h: 1.1, label: '3BHK ₹65L', type: 'residential', color: '#1a2744' },
-  { x: -0.18, z: 0.22, w: 0.08, d: 0.06, h: 0.95, label: '2BHK ₹45L', type: 'residential', color: '#1a2744' },
-  { x: 0.35, z: 0.12, w: 0.06, d: 0.07, h: 1.2, label: '', type: 'residential', color: '#1a2744' },
-  { x: -0.4, z: -0.1, w: 0.07, d: 0.08, h: 0.85, label: '', type: 'residential', color: '#1a2744' },
-  { x: 0.05, z: 0.35, w: 0.08, d: 0.06, h: 1.0, label: 'Penthouse ₹1.5Cr', type: 'residential', color: '#1a2744' },
-  { x: -0.25, z: -0.35, w: 0.07, d: 0.07, h: 0.7, label: '', type: 'residential', color: '#1a2744' },
-  // Commercial Blocks (4-5): Wide medium boxes
-  { x: -0.12, z: 0.35, w: 0.18, d: 0.14, h: 0.45, label: 'Office Space', type: 'commercial', color: '#0f2030' },
-  { x: 0.25, z: -0.12, w: 0.15, d: 0.12, h: 0.52, label: 'Tech Park', type: 'commercial', color: '#0f2030' },
-  { x: -0.35, z: 0.15, w: 0.2, d: 0.15, h: 0.38, label: '', type: 'commercial', color: '#0f2030' },
-  { x: 0.0, z: -0.05, w: 0.16, d: 0.13, h: 0.55, label: 'Mall Complex', type: 'commercial', color: '#0f2030' },
-  // Apartments (6-8): Medium boxes with warm amber
-  { x: 0.22, z: 0.28, w: 0.12, d: 0.1, h: 0.6, label: '4BHK ₹85L', type: 'apartment', color: '#1e2540' },
-  { x: -0.32, z: -0.2, w: 0.11, d: 0.12, h: 0.5, label: '', type: 'apartment', color: '#1e2540' },
-  { x: 0.4, z: -0.2, w: 0.14, d: 0.1, h: 0.48, label: '', type: 'apartment', color: '#1e2540' },
-  { x: -0.08, z: -0.28, w: 0.1, d: 0.12, h: 0.65, label: 'Luxury Flat ₹95L', type: 'apartment', color: '#1e2540' },
-  { x: 0.32, z: 0.32, w: 0.13, d: 0.11, h: 0.42, label: '', type: 'apartment', color: '#1e2540' },
-  { x: -0.45, z: 0.28, w: 0.12, d: 0.1, h: 0.55, label: '', type: 'apartment', color: '#1e2540' },
-  // Villas (4-5): Low spread boxes
-  { x: 0.0, z: 0.15, w: 0.16, d: 0.14, h: 0.2, label: 'Villa ₹2.5Cr', type: 'villa', color: '#1a1e35' },
-  { x: -0.22, z: -0.15, w: 0.15, d: 0.12, h: 0.18, label: 'Villa ₹1.8Cr', type: 'villa', color: '#1a1e35' },
-  { x: 0.18, z: 0.05, w: 0.18, d: 0.15, h: 0.22, label: '', type: 'villa', color: '#1a1e35' },
-  { x: -0.38, z: 0.38, w: 0.14, d: 0.13, h: 0.16, label: '', type: 'villa', color: '#1a1e35' },
-  // Under Construction (3-4): Wireframe
-  { x: 0.28, z: -0.35, w: 0.1, d: 0.1, h: 0.75, label: 'Coming Soon', type: 'construction', color: '#2a3050' },
-  { x: -0.15, z: 0.42, w: 0.12, d: 0.1, h: 0.6, label: '', type: 'construction', color: '#2a3050' },
-  { x: 0.45, z: 0.05, w: 0.09, d: 0.09, h: 0.5, label: '', type: 'construction', color: '#2a3050' },
-  // Small buildings (8-10): Tiny fillers
-  { x: 0.5, z: 0.0, w: 0.06, d: 0.06, h: 0.15, label: '', type: 'small', color: '#0f1b30' },
-  { x: -0.5, z: -0.25, w: 0.05, d: 0.05, h: 0.12, label: '', type: 'small', color: '#0f1b30' },
-  { x: 0.0, z: -0.5, w: 0.07, d: 0.07, h: 0.2, label: '', type: 'small', color: '#0f1b30' },
-  { x: 0.3, z: -0.48, w: 0.06, d: 0.05, h: 0.16, label: '', type: 'small', color: '#0f1b30' },
-  { x: -0.48, z: -0.38, w: 0.06, d: 0.06, h: 0.18, label: '', type: 'small', color: '#0f1b30' },
-  { x: 0.15, z: 0.5, w: 0.05, d: 0.06, h: 0.14, label: '', type: 'small', color: '#0f1b30' },
-  { x: -0.1, z: -0.48, w: 0.06, d: 0.05, h: 0.13, label: '', type: 'small', color: '#0f1b30' },
-  { x: 0.48, z: 0.28, w: 0.05, d: 0.05, h: 0.1, label: '', type: 'small', color: '#0f1b30' },
-  { x: -0.52, z: 0.12, w: 0.06, d: 0.06, h: 0.11, label: '', type: 'small', color: '#0f1b30' },
-  { x: 0.38, z: 0.42, w: 0.05, d: 0.05, h: 0.09, label: '', type: 'small', color: '#0f1b30' },
+  // ─── Signature Tower: Supernova Spira (Sector 94) ───
+  { x: -0.15, z: -0.4, w: 0.06, d: 0.06, h: 2.2, label: 'Supernova Spira', type: 'signature', shape: 'spira', color: '#0a1e3d', windowColor: '#60a5fa', windowLitRatio: 0.7, sector: 'Sector 94', pricePerSqft: '₹11,000/sqft', yoyGrowth: '9.0% YoY' },
+  // ─── Glass Commercial Towers ───
+  { x: 0.0, z: 0.55, w: 0.1, d: 0.08, h: 1.1, label: 'Sector 18 Hub', type: 'glass-tower', shape: 'tower', color: '#0a1832', windowColor: '#34d399', windowLitRatio: 0.65, sector: 'Sector 18', pricePerSqft: '₹8,500/sqft', yoyGrowth: '8.2% YoY' },
+  { x: 0.25, z: -0.12, w: 0.12, d: 0.1, h: 0.9, label: 'Tech Park', type: 'glass-tower', shape: 'stepped', color: '#0a1832', windowColor: '#34d399', windowLitRatio: 0.6, sector: 'Sector 62', pricePerSqft: '₹5,500/sqft', yoyGrowth: '4.8% YoY' },
+  { x: -0.35, z: 0.15, w: 0.14, d: 0.1, h: 0.65, label: 'IT Park', type: 'it-park', shape: 'l-shape', color: '#0d2040', windowColor: '#2dd4bf', windowLitRatio: 0.55, sector: 'Sector 63', pricePerSqft: '₹5,200/sqft', yoyGrowth: '4.5% YoY' },
+  { x: 0.0, z: -0.05, w: 0.16, d: 0.12, h: 0.75, label: 'Mall Complex', type: 'commercial', shape: 'wide', color: '#0f2030', windowColor: '#34d399', windowLitRatio: 0.5 },
+  // ─── Residential Towers (stepped) ───
+  { x: 0.0, z: -0.55, w: 0.08, d: 0.07, h: 1.3, label: '3BHK ₹65L', type: 'residential', shape: 'stepped', color: '#1a2744', windowColor: '#fbbf24', windowLitRatio: 0.6, sector: 'Sector 150', pricePerSqft: '₹12,050/sqft', yoyGrowth: '9.5% YoY' },
+  { x: -0.18, z: 0.22, w: 0.09, d: 0.07, h: 1.05, label: '2BHK ₹45L', type: 'residential', shape: 'tower', color: '#1a2744', windowColor: '#f59e0b', windowLitRatio: 0.55, sector: 'Sector 137', pricePerSqft: '₹8,200/sqft', yoyGrowth: '7.2% YoY' },
+  { x: 0.35, z: 0.12, w: 0.07, d: 0.07, h: 1.15, label: '', type: 'residential', shape: 'stepped', color: '#1a2744', windowColor: '#fbbf24', windowLitRatio: 0.5 },
+  { x: -0.4, z: -0.1, w: 0.08, d: 0.08, h: 0.85, label: '', type: 'residential', shape: 'tower', color: '#1a2744', windowColor: '#f59e0b', windowLitRatio: 0.55 },
+  { x: 0.05, z: 0.35, w: 0.09, d: 0.07, h: 1.0, label: 'Penthouse ₹1.5Cr', type: 'residential', shape: 'stepped', color: '#1a2744', windowColor: '#fbbf24', windowLitRatio: 0.6, sector: 'Sector 50', pricePerSqft: '₹6,000/sqft', yoyGrowth: '5.5% YoY' },
+  { x: -0.25, z: -0.35, w: 0.08, d: 0.07, h: 0.7, label: '', type: 'residential', shape: 'box', color: '#1a2744', windowColor: '#f59e0b', windowLitRatio: 0.5 },
+  // ─── Apartment Complexes ───
+  { x: 0.22, z: 0.28, w: 0.12, d: 0.1, h: 0.6, label: '4BHK ₹85L', type: 'residential', shape: 'box', color: '#1e2540', windowColor: '#fbbf24', windowLitRatio: 0.5, sector: 'Sector 128', pricePerSqft: '₹7,500/sqft', yoyGrowth: '6.8% YoY' },
+  { x: -0.32, z: -0.2, w: 0.11, d: 0.1, h: 0.55, label: '', type: 'residential', shape: 'box', color: '#1e2540', windowColor: '#f59e0b', windowLitRatio: 0.45 },
+  { x: 0.4, z: -0.2, w: 0.13, d: 0.09, h: 0.5, label: '', type: 'residential', shape: 'box', color: '#1e2540', windowColor: '#f59e0b', windowLitRatio: 0.45 },
+  { x: -0.08, z: -0.28, w: 0.1, d: 0.1, h: 0.65, label: 'Luxury Flat ₹95L', type: 'residential', shape: 'stepped', color: '#1e2540', windowColor: '#fbbf24', windowLitRatio: 0.55, sector: 'Sector 93', pricePerSqft: '₹5,800/sqft', yoyGrowth: '5.2% YoY' },
+  { x: 0.32, z: 0.32, w: 0.11, d: 0.09, h: 0.45, label: '', type: 'residential', shape: 'box', color: '#1e2540', windowColor: '#f59e0b', windowLitRatio: 0.4 },
+  { x: -0.45, z: 0.28, w: 0.1, d: 0.08, h: 0.55, label: '', type: 'residential', shape: 'box', color: '#1e2540', windowColor: '#f59e0b', windowLitRatio: 0.4 },
+  // ─── Villas ───
+  { x: 0.0, z: 0.15, w: 0.16, d: 0.14, h: 0.2, label: 'Villa ₹2.5Cr', type: 'villa', shape: 'villa-complex', color: '#1a1e35', windowColor: '#f59e0b', windowLitRatio: 0.4, sector: 'Sector 104', pricePerSqft: '₹5,247/sqft', yoyGrowth: '5.5% YoY' },
+  { x: -0.22, z: -0.15, w: 0.14, d: 0.12, h: 0.18, label: 'Villa ₹1.8Cr', type: 'villa', shape: 'villa-complex', color: '#1a1e35', windowColor: '#fbbf24', windowLitRatio: 0.35 },
+  { x: 0.18, z: 0.05, w: 0.15, d: 0.12, h: 0.22, label: '', type: 'villa', shape: 'villa-complex', color: '#1a1e35', windowColor: '#f59e0b', windowLitRatio: 0.35 },
+  // ─── Under Construction ───
+  { x: 0.28, z: -0.35, w: 0.09, d: 0.09, h: 0.75, label: 'Coming Soon', type: 'construction', shape: 'box', color: '#2a3050', windowColor: '#f59e0b', windowLitRatio: 0.2, sector: 'Sector 45', pricePerSqft: '₹5,200/sqft', yoyGrowth: '4.5% YoY' },
+  { x: -0.12, z: 0.42, w: 0.1, d: 0.08, h: 0.55, label: '', type: 'construction', shape: 'box', color: '#2a3050', windowColor: '#f59e0b', windowLitRatio: 0.15 },
+  // ─── Small Fillers ───
+  { x: 0.5, z: 0.0, w: 0.05, d: 0.05, h: 0.15, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.3 },
+  { x: -0.5, z: -0.25, w: 0.05, d: 0.05, h: 0.12, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.25 },
+  { x: 0.0, z: -0.5, w: 0.06, d: 0.06, h: 0.2, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.3 },
+  { x: 0.3, z: -0.48, w: 0.05, d: 0.05, h: 0.16, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.25 },
+  { x: -0.48, z: -0.38, w: 0.05, d: 0.05, h: 0.18, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.25 },
+  { x: 0.15, z: 0.5, w: 0.05, d: 0.05, h: 0.14, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.2 },
+  { x: 0.48, z: 0.28, w: 0.05, d: 0.05, h: 0.1, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.2 },
+  { x: -0.52, z: 0.12, w: 0.05, d: 0.05, h: 0.11, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.2 },
+  { x: 0.38, z: 0.42, w: 0.04, d: 0.04, h: 0.09, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.2 },
+  { x: 0.55, z: -0.4, w: 0.05, d: 0.05, h: 0.13, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.2 },
+  { x: -0.58, z: -0.15, w: 0.04, d: 0.04, h: 0.1, label: '', type: 'small', shape: 'box', color: '#0f1b30', windowColor: '#f59e0b', windowLitRatio: 0.2 },
 ];
 
 // ─── ENHANCED Cityscape ─────────────────────────────────────────────────────
-function Cityscape() {
+function Cityscape({ vizMode }: { vizMode: string }) {
   const groupRef = useRef<THREE.Group>(null);
   const radarRef = useRef<THREE.Mesh>(null);
   const pulseRing1Ref = useRef<THREE.Mesh>(null);
@@ -1153,7 +1227,7 @@ function Cityscape() {
 
   useFrame(({ clock }) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y = clock.getElapsedTime() * 0.06;
+      groupRef.current.rotation.y = clock.getElapsedTime() * 0.04;
     }
     if (radarRef.current) {
       radarRef.current.rotation.z = clock.getElapsedTime() * 0.8;
@@ -1170,20 +1244,31 @@ function Cityscape() {
     }
   });
 
+  const particleCount = IS_MOBILE ? 150 : 300;
+
   return (
     <group ref={groupRef}>
-      {/* Ground plane with gradient (lighter center) */}
+      {/* Reflective ground plane */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
-        <circleGeometry args={[1.4, 64]} />
-        <meshBasicMaterial color="#060e1e" transparent opacity={0.95} />
+        <circleGeometry args={[1.6, 64]} />
+        <meshStandardMaterial color="#050d1e" metalness={0.6} roughness={0.4} transparent opacity={0.95} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.005, 0]}>
-        <circleGeometry args={[0.7, 64]} />
-        <meshBasicMaterial color="#0a1530" transparent opacity={0.6} />
+        <circleGeometry args={[0.8, 64]} />
+        <meshStandardMaterial color="#0a1530" metalness={0.4} roughness={0.5} transparent opacity={0.6} />
       </mesh>
 
-      {/* Fine grid (48 divisions) */}
-      <gridHelper args={[2.8, 48, '#1a3a5c', '#0d2137']} position={[0, 0, 0]} />
+      {/* Fine grid */}
+      <gridHelper args={[3.2, 48, '#1a3a5c', '#0d2137']} position={[0, 0, 0]} />
+
+      {/* Yamuna River - curved blue reflective strip */}
+      <YamunaRiver />
+
+      {/* Noida-Greater Noida Expressway */}
+      <ExpresswayCurve />
+
+      {/* Metro Line - elevated track */}
+      <MetroLine />
 
       {/* Sector boundary rings */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]}>
@@ -1195,18 +1280,19 @@ function Cityscape() {
         <meshBasicMaterial color="#10b981" transparent opacity={0.08} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
 
-      {/* Green spaces (parks) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.35, 0.002, -0.15]}>
-        <circleGeometry args={[0.08, 24]} />
-        <meshBasicMaterial color="#0a3020" transparent opacity={0.5} />
+      {/* Parks with trees */}
+      <ParkArea x={0.4} z={-0.2} radius={0.1} treeCount={5} />
+      <ParkArea x={-0.35} z={0.3} radius={0.08} treeCount={4} />
+      <ParkArea x={-0.2} z={-0.45} radius={0.09} treeCount={4} />
+
+      {/* Cricket/Sports ground */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.45, 0.002, 0.4]}>
+        <circleGeometry args={[0.07, 32]} />
+        <meshBasicMaterial color="#0a4a20" transparent opacity={0.5} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.3, 0.002, 0.25]}>
-        <circleGeometry args={[0.06, 24]} />
-        <meshBasicMaterial color="#0a3020" transparent opacity={0.5} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.15, 0.002, -0.4]}>
-        <circleGeometry args={[0.07, 24]} />
-        <meshBasicMaterial color="#0a3020" transparent opacity={0.5} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.45, 0.003, 0.4]}>
+        <ringGeometry args={[0.06, 0.065, 32]} />
+        <meshBasicMaterial color="#10b981" transparent opacity={0.3} side={THREE.DoubleSide} />
       </mesh>
 
       {/* Enhanced Roads */}
@@ -1214,16 +1300,16 @@ function Cityscape() {
 
       {/* Buildings */}
       {BUILDINGS.map((b, i) => (
-        <Building3D key={i} {...b} />
+        <Building3D key={i} {...b} vizMode={vizMode} />
       ))}
 
       {/* Ambient city particles */}
-      <CityParticles />
+      <CityParticles count={particleCount} />
 
       {/* City boundary ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
-        <ringGeometry args={[1.2, 1.22, 64]} />
-        <meshBasicMaterial color="#f59e0b" transparent opacity={0.15} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <ringGeometry args={[1.3, 1.32, 64]} />
+        <meshBasicMaterial color="#f59e0b" transparent opacity={0.12} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
 
       {/* Radar sweep */}
@@ -1243,13 +1329,12 @@ function Cityscape() {
       </mesh>
 
       {/* Sector labels on ground */}
-      <SectorLabel position={[0.35, 0.005, 0.0]} text="Sector 45" />
-      <SectorLabel position={[-0.4, 0.005, 0.0]} text="Sector 92" />
-      <SectorLabel position={[0.0, 0.005, -0.4]} text="Sector 150" />
-      <SectorLabel position={[0.0, 0.005, 0.4]} text="Sector 18" />
+      {NOIDA_SECTORS.map((s) => (
+        <SectorLabel key={s.name} position={[s.x, 0.005, s.z]} text={s.name} price={s.price} growth={s.growth} />
+      ))}
 
-      {/* NOIDA title at top */}
-      <Html position={[0, 1.3, 0]} center style={{ pointerEvents: 'none' }}>
+      {/* NOIDA title */}
+      <Html position={[0, 1.4, 0]} center style={{ pointerEvents: 'none' }}>
         <div className="text-3xl font-black tracking-widest" style={{
           color: '#f59e0b',
           textShadow: '0 0 20px rgba(245,158,11,0.4), 0 0 40px rgba(245,158,11,0.2)',
@@ -1259,64 +1344,187 @@ function Cityscape() {
         </div>
       </Html>
 
-      {/* Sky reflection (mirrored ground plane) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]}>
-        <circleGeometry args={[1.4, 64]} />
-        <meshBasicMaterial color="#030810" transparent opacity={0.3} />
+      {/* Volumetric fog/haze layers */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.15, 0]}>
+        <circleGeometry args={[1.2, 32]} />
+        <meshBasicMaterial color="#0a1e3d" transparent opacity={0.04} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
-
-      {/* Moving clouds (simple transparent planes) */}
-      <CloudPlane x={-0.3} z={0.2} speed={0.02} />
-      <CloudPlane x={0.4} z={-0.3} speed={0.015} />
-      <CloudPlane x={0.0} z={0.0} speed={0.01} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.4, 0]}>
+        <circleGeometry args={[1.0, 32]} />
+        <meshBasicMaterial color="#0a1530" transparent opacity={0.02} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
     </group>
   );
 }
 
-function SectorLabel({ position, text }: { position: [number, number, number]; text: string }) {
+// ─── Yamuna River ───────────────────────────────────────────────────────────
+function YamunaRiver() {
+  const riverRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    if (riverRef.current) {
+      const mat = riverRef.current.material as THREE.MeshStandardMaterial;
+      mat.emissiveIntensity = 0.15 + Math.sin(clock.getElapsedTime() * 0.8) * 0.05;
+    }
+  });
+
+  const positions = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.1, 0.002, 0.8),
+      new THREE.Vector3(-0.7, 0.002, 0.6),
+      new THREE.Vector3(-0.3, 0.002, 0.7),
+      new THREE.Vector3(0.1, 0.002, 0.55),
+      new THREE.Vector3(0.5, 0.002, 0.65),
+      new THREE.Vector3(0.9, 0.002, 0.5),
+      new THREE.Vector3(1.2, 0.002, 0.6),
+    ]);
+    return curve.getPoints(60);
+  }, []);
+
+  const shape = useMemo(() => {
+    const s = new THREE.Shape();
+    s.moveTo(0, -0.04);
+    s.quadraticCurveTo(0.3, -0.05, 0.6, -0.03);
+    s.quadraticCurveTo(0.9, -0.02, 1.2, -0.04);
+    s.lineTo(1.2, 0.04);
+    s.quadraticCurveTo(0.9, 0.02, 0.6, 0.03);
+    s.quadraticCurveTo(0.3, 0.05, 0, 0.04);
+    s.lineTo(0, -0.04);
+    return s;
+  }, []);
+
   return (
-    <Html position={position} center style={{ pointerEvents: 'none' }}>
-      <div className="text-[8px] font-mono font-semibold tracking-wider px-1.5 py-0.5 rounded border"
-        style={{
-          color: '#10b981',
-          borderColor: 'rgba(16,185,129,0.25)',
-          background: 'rgba(6,14,30,0.8)',
-          whiteSpace: 'nowrap',
-          backdropFilter: 'blur(4px)',
-        }}>
-        {text}
-      </div>
-    </Html>
+    <mesh ref={riverRef} rotation={[-Math.PI / 2, 0, 0]} position={[-1.1, 0.002, 0.8]}>
+      <extrudeGeometry args={[shape, { depth: 2.3, bevelEnabled: false }]} />
+      <meshStandardMaterial
+        color="#0a2a5c"
+        emissive="#0a3a7c"
+        emissiveIntensity={0.15}
+        metalness={0.8}
+        roughness={0.2}
+        transparent
+        opacity={0.7}
+      />
+    </mesh>
   );
 }
 
-function CloudPlane({ x, z, speed }: { x: number; z: number; speed: number }) {
-  const ref = useRef<THREE.Mesh>(null);
+// ─── Metro Line (elevated track) ────────────────────────────────────────────
+function MetroLine() {
+  const metroTrainRef = useRef<THREE.Mesh>(null);
+
+  const { trackPositions, trainPath } = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.8, 0.04, -0.5),
+      new THREE.Vector3(-0.4, 0.04, -0.3),
+      new THREE.Vector3(0.0, 0.04, -0.15),
+      new THREE.Vector3(0.3, 0.04, -0.05),
+      new THREE.Vector3(0.6, 0.04, 0.1),
+      new THREE.Vector3(0.9, 0.04, 0.3),
+    ]);
+    const pts = curve.getPoints(50);
+    const arr = new Float32Array(pts.length * 3);
+    pts.forEach((p, i) => { arr[i * 3] = p.x; arr[i * 3 + 1] = p.y; arr[i * 3 + 2] = p.z; });
+    return { trackPositions: arr, trainPath: curve };
+  }, []);
 
   useFrame(({ clock }) => {
-    if (ref.current) {
-      ref.current.position.x = x + Math.sin(clock.getElapsedTime() * speed) * 0.3;
-      ref.current.position.z = z + Math.cos(clock.getElapsedTime() * speed * 0.7) * 0.2;
-      (ref.current.material as THREE.MeshBasicMaterial).opacity = 0.02 + Math.sin(clock.getElapsedTime() * 0.3) * 0.01;
+    if (metroTrainRef.current) {
+      const t = (clock.getElapsedTime() * 0.08) % 1;
+      const pos = trainPath.getPoint(t);
+      metroTrainRef.current.position.copy(pos);
     }
   });
 
   return (
-    <mesh ref={ref} position={[x, 1.0, z]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[0.4, 0.2]} />
-      <meshBasicMaterial color="#ffffff" transparent opacity={0.02} depthWrite={false} />
-    </mesh>
+    <group>
+      {/* Track rails */}
+      <line>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" count={trackPositions.length / 3} array={trackPositions} itemSize={3} />
+        </bufferGeometry>
+        <lineBasicMaterial color="#4a90d9" transparent opacity={0.5} />
+      </line>
+      {/* Support pillars */}
+      {[-0.6, -0.2, 0.15, 0.45, 0.75].map((x, i) => (
+        <mesh key={i} position={[x, 0.02, [-0.4, -0.2, -0.1, 0.0, 0.2][i]]}>
+          <cylinderGeometry args={[0.006, 0.006, 0.04, 4]} />
+          <meshBasicMaterial color="#3a6090" transparent opacity={0.5} />
+        </mesh>
+      ))}
+      {/* Moving metro train */}
+      <mesh ref={metroTrainRef}>
+        <boxGeometry args={[0.04, 0.015, 0.015]} />
+        <meshBasicMaterial color="#3b82f6" transparent opacity={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
+// ─── Park Area with Trees ───────────────────────────────────────────────────
+function ParkArea({ x, z, radius, treeCount }: { x: number; z: number; radius: number; treeCount: number }) {
+  const trees = useMemo(() => {
+    const result: { tx: number; tz: number; h: number }[] = [];
+    for (let i = 0; i < treeCount; i++) {
+      const angle = (i / treeCount) * Math.PI * 2;
+      const r = radius * 0.5 * Math.random();
+      result.push({ tx: Math.cos(angle) * r, tz: Math.sin(angle) * r, h: 0.03 + Math.random() * 0.04 });
+    }
+    return result;
+  }, [radius, treeCount]);
+
+  return (
+    <group position={[x, 0, z]}>
+      {/* Green ground */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
+        <circleGeometry args={[radius, 24]} />
+        <meshBasicMaterial color="#0a3020" transparent opacity={0.5} />
+      </mesh>
+      {/* Trees (cone + cylinder) */}
+      {trees.map((tree, i) => (
+        <group key={i} position={[tree.tx, 0, tree.tz]}>
+          <mesh position={[0, tree.h * 0.3, 0]}>
+            <cylinderGeometry args={[0.004, 0.005, tree.h * 0.6, 4]} />
+            <meshBasicMaterial color="#3a2a1a" />
+          </mesh>
+          <mesh position={[0, tree.h * 0.7, 0]}>
+            <coneGeometry args={[0.015, tree.h * 0.7, 6]} />
+            <meshBasicMaterial color="#0a5a2a" transparent opacity={0.8} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+// ─── Sector Label (enhanced with price data) ───────────────────────────────
+function SectorLabel({ position, text, price, growth }: { position: [number, number, number]; text: string; price: string; growth: string }) {
+  return (
+    <Html position={position} center style={{ pointerEvents: 'none' }}>
+      <div className="text-[7px] font-mono font-semibold tracking-wider px-1.5 py-0.5 rounded border"
+        style={{
+          color: '#10b981',
+          borderColor: 'rgba(16,185,129,0.25)',
+          background: 'rgba(6,14,30,0.85)',
+          whiteSpace: 'nowrap',
+          backdropFilter: 'blur(4px)',
+        }}>
+        <div>{text}</div>
+        <div style={{ color: '#f59e0b', fontSize: '6px' }}>{price}</div>
+        <div style={{ color: '#34d399', fontSize: '5px' }}>{growth}</div>
+      </div>
+    </Html>
   );
 }
 
 // ─── ENHANCED Road Network ──────────────────────────────────────────────────
 function RoadNetwork() {
   const trafficRef = useRef<THREE.Points>(null);
+  const trafficCount = IS_MOBILE ? 10 : 20;
 
   const trafficPositions = useMemo(() => {
-    const arr = new Float32Array(20 * 3);
-    // Traffic dots along roads
-    for (let i = 0; i < 20; i++) {
+    const arr = new Float32Array(trafficCount * 3);
+    for (let i = 0; i < trafficCount; i++) {
       const road = Math.floor(Math.random() * 4);
       const t = Math.random() * 2 - 1;
       switch (road) {
@@ -1327,13 +1535,13 @@ function RoadNetwork() {
       }
     }
     return arr;
-  }, []);
+  }, [trafficCount]);
 
   useFrame(({ clock }) => {
     if (trafficRef.current) {
       const arr = trafficRef.current.geometry.attributes.position.array as Float32Array;
       const t = clock.getElapsedTime();
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < trafficCount; i++) {
         const speed = 0.05 + (i % 3) * 0.02;
         const direction = i % 2 === 0 ? 1 : -1;
         arr[i * 3] += Math.sin(t * speed + i) * 0.001 * direction;
@@ -1345,9 +1553,9 @@ function RoadNetwork() {
 
   return (
     <group>
-      {/* Main roads - NS and EW cross grid */}
-      <RoadLineWide start={[-1.0, 0.002, 0]} end={[1.0, 0.002, 0]} />
-      <RoadLineWide start={[0, 0.002, -1.0]} end={[0, 0.002, 1.0]} />
+      {/* Main roads with lane markings */}
+      <RoadLineWide start={[-1.2, 0.002, 0]} end={[1.2, 0.002, 0]} />
+      <RoadLineWide start={[0, 0.002, -1.2]} end={[0, 0.002, 1.2]} />
 
       {/* Ring road */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
@@ -1365,18 +1573,10 @@ function RoadNetwork() {
       <RoadLine start={[-0.8, 0.002, -0.2]} end={[-0.3, 0.002, -0.2]} />
       <RoadLine start={[0.3, 0.002, 0.2]} end={[0.8, 0.002, 0.2]} />
 
-      {/* Expressway (slightly elevated curved road) */}
-      <ExpresswayCurve />
-
       {/* Animated traffic dots */}
       <points ref={trafficRef}>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            count={20}
-            array={trafficPositions}
-            itemSize={3}
-          />
+          <bufferAttribute attach="attributes-position" count={trafficCount} array={trafficPositions} itemSize={3} />
         </bufferGeometry>
         <pointsMaterial color="#f59e0b" size={0.012} transparent opacity={0.6} sizeAttenuation depthWrite={false} blending={THREE.AdditiveBlending} />
       </points>
@@ -1389,16 +1589,10 @@ function RoadLineWide({ start, end }: { start: [number, number, number]; end: [n
     <group>
       <line>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            count={2}
-            array={new Float32Array([...start, ...end])}
-            itemSize={3}
-          />
+          <bufferAttribute attach="attributes-position" count={2} array={new Float32Array([...start, ...end])} itemSize={3} />
         </bufferGeometry>
         <lineBasicMaterial color="#1a3050" transparent opacity={0.7} linewidth={2} />
       </line>
-      {/* Dashed center line */}
       <DashedLine start={start} end={end} color="#f59e0b" opacity={0.15} />
     </group>
   );
@@ -1437,12 +1631,7 @@ function DashedLine({ start, end, color, opacity }: { start: [number, number, nu
   return (
     <line>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          count={linePositions.length / 3}
-          array={new Float32Array(linePositions)}
-          itemSize={3}
-        />
+        <bufferAttribute attach="attributes-position" count={linePositions.length / 3} array={new Float32Array(linePositions)} itemSize={3} />
       </bufferGeometry>
       <lineBasicMaterial color={color} transparent opacity={opacity} />
     </line>
@@ -1452,31 +1641,22 @@ function DashedLine({ start, end, color, opacity }: { start: [number, number, nu
 function ExpresswayCurve() {
   const positions = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.9, 0.006, 0.7),
+      new THREE.Vector3(-1.0, 0.006, 0.7),
       new THREE.Vector3(-0.4, 0.008, 0.5),
       new THREE.Vector3(0.0, 0.01, 0.3),
       new THREE.Vector3(0.4, 0.008, 0.1),
-      new THREE.Vector3(0.9, 0.006, -0.2),
+      new THREE.Vector3(1.0, 0.006, -0.2),
     ]);
     const pts = curve.getPoints(40);
     const arr = new Float32Array(pts.length * 3);
-    pts.forEach((p, i) => {
-      arr[i * 3] = p.x;
-      arr[i * 3 + 1] = p.y;
-      arr[i * 3 + 2] = p.z;
-    });
+    pts.forEach((p, i) => { arr[i * 3] = p.x; arr[i * 3 + 1] = p.y; arr[i * 3 + 2] = p.z; });
     return arr;
   }, []);
 
   return (
     <line>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          count={positions.length / 3}
-          array={positions}
-          itemSize={3}
-        />
+        <bufferAttribute attach="attributes-position" count={positions.length / 3} array={positions} itemSize={3} />
       </bufferGeometry>
       <lineBasicMaterial color="#f59e0b" transparent opacity={0.2} />
     </line>
@@ -1487,125 +1667,142 @@ function RoadLine({ start, end }: { start: [number, number, number]; end: [numbe
   return (
     <line>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          count={2}
-          array={new Float32Array([...start, ...end])}
-          itemSize={3}
-        />
+        <bufferAttribute attach="attributes-position" count={2} array={new Float32Array([...start, ...end])} itemSize={3} />
       </bufferGeometry>
       <lineBasicMaterial color="#1a3050" transparent opacity={0.4} />
     </line>
   );
 }
 
-// ─── ENHANCED Building 3D (with window lights, antenna, rooftop, blinkers) ──
+// ─── ENHANCED Building 3D (multi-part architecture with window grids) ───────
 function Building3D({
-  x, z, w, d, h, label, type, color,
-}: BuildingData) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const topRef = useRef<THREE.Mesh>(null);
+  x, z, w, d, h, label, type, shape, color, windowColor, windowLitRatio, rotation, sector, pricePerSqft, yoyGrowth, vizMode,
+}: BuildingData & { vizMode: string }) {
+  const meshRef = useRef<THREE.Group>(null);
   const blinkerRef = useRef<THREE.Mesh>(null);
-  const beamRef = useRef<THREE.Mesh>(null);
 
-  const isLit = type === 'residential' || type === 'apartment' || type === 'villa' || (type === 'commercial' && !!label);
-  const emissiveColor = type === 'commercial' ? '#10b981' : '#f59e0b';
+  const isLit = type === 'residential' || type === 'glass-tower' || type === 'signature' || type === 'it-park' || (type === 'commercial' && !!label) || (type === 'villa');
+  const isGlass = type === 'glass-tower' || type === 'signature' || type === 'it-park';
 
   useFrame(({ clock }) => {
-    if (meshRef.current && isLit) {
-      const mat = meshRef.current.material as THREE.MeshStandardMaterial;
-      mat.emissiveIntensity = 0.5 + Math.sin(clock.getElapsedTime() * 1.5 + x * 10) * 0.2;
-    }
-    if (topRef.current && isLit) {
-      const mat = topRef.current.material as THREE.MeshBasicMaterial;
-      mat.opacity = 0.3 + Math.sin(clock.getElapsedTime() * 2 + z * 10) * 0.15;
-    }
-    // Blinking aviation light on tall buildings
     if (blinkerRef.current && h > 0.4) {
       const blink = Math.sin(clock.getElapsedTime() * 4 + x * 5) > 0.7 ? 0.8 : 0.1;
       (blinkerRef.current.material as THREE.MeshBasicMaterial).opacity = blink;
     }
-    // Data beam from commercial buildings
-    if (beamRef.current && type === 'commercial') {
-      const beamPulse = 0.5 + Math.sin(clock.getElapsedTime() * 2 + z * 5) * 0.3;
-      beamRef.current.scale.setY(beamPulse);
-      (beamRef.current.material as THREE.MeshBasicMaterial).opacity = 0.06 + Math.sin(clock.getElapsedTime() * 3) * 0.04;
-    }
   });
 
+  // Viz mode color override
+  const vizColor = useMemo(() => {
+    if (vizMode === 'price') {
+      if (!pricePerSqft) return color;
+      const priceNum = parseInt(pricePerSqft.replace(/[^0-9]/g, ''));
+      if (priceNum > 10000) return '#7c3aed';
+      if (priceNum > 7000) return '#2563eb';
+      if (priceNum > 5000) return '#0891b2';
+      return '#059669';
+    }
+    if (vizMode === 'trend') {
+      if (!yoyGrowth) return color;
+      const growthNum = parseFloat(yoyGrowth);
+      if (growthNum > 8) return '#dc2626';
+      if (growthNum > 6) return '#f59e0b';
+      if (growthNum > 4) return '#10b981';
+      return '#6b7280';
+    }
+    if (vizMode === 'type') {
+      switch (type) {
+        case 'residential': return '#f59e0b';
+        case 'commercial': return '#10b981';
+        case 'glass-tower': return '#3b82f6';
+        case 'signature': return '#a855f7';
+        case 'villa': return '#f97316';
+        case 'it-park': return '#06b6d4';
+        case 'construction': return '#6b7280';
+        default: return color;
+      }
+    }
+    return color;
+  }, [vizMode, pricePerSqft, yoyGrowth, type, color]);
+
+  const buildingMaterial = isGlass
+    ? { color: vizColor, metalness: 0.85, roughness: 0.15, emissive: windowColor, emissiveIntensity: 0.3, transparent: true, opacity: 0.9 }
+    : { color: vizColor, metalness: 0.4, roughness: 0.5, emissive: isLit ? windowColor : '#000000', emissiveIntensity: isLit ? 0.4 : 0, transparent: true, opacity: 0.92 };
+
   return (
-    <group position={[x, h / 2, z]}>
+    <group ref={meshRef} position={[x, 0, z]} rotation={[0, rotation || 0, 0]}>
       {type === 'construction' ? (
-        // Wireframe for under construction
-        <lineSegments>
-          <edgesGeometry args={[new THREE.BoxGeometry(w, h, d)]} />
-          <lineBasicMaterial color="#4a5568" transparent opacity={0.6} />
-        </lineSegments>
+        <group position={[0, h / 2, 0]}>
+          <lineSegments>
+            <edgesGeometry args={[new THREE.BoxGeometry(w, h, d)]} />
+            <lineBasicMaterial color="#4a5568" transparent opacity={0.6} />
+          </lineSegments>
+          {/* Crane */}
+          {h > 0.4 && (
+            <group>
+              <mesh position={[0, h / 2 + 0.12, 0]}>
+                <cylinderGeometry args={[0.003, 0.003, 0.24, 4]} />
+                <meshBasicMaterial color="#6b7280" transparent opacity={0.6} />
+              </mesh>
+              <mesh position={[0.06, h / 2 + 0.24, 0]}>
+                <cylinderGeometry args={[0.002, 0.002, 0.12, 4]} />
+                <meshBasicMaterial color="#6b7280" transparent opacity={0.5} />
+              </mesh>
+            </group>
+          )}
+        </group>
       ) : (
-        <mesh ref={meshRef}>
-          <boxGeometry args={[w, h, d]} />
-          <meshStandardMaterial
-            color={isLit ? '#1a2744' : (color || '#0f1b30')}
-            emissive={isLit ? emissiveColor : '#000000'}
-            emissiveIntensity={isLit ? 0.5 : 0}
-            transparent
-            opacity={type === 'construction' ? 0.5 : 0.92}
-            metalness={0.4}
-            roughness={0.5}
-          />
-        </mesh>
+        <BuildingShape shape={shape} w={w} d={d} h={h} material={buildingMaterial} windowColor={windowColor} windowLitRatio={windowLitRatio} isGlass={isGlass} />
       )}
 
-      {/* Rooftop glow for lit buildings */}
-      {isLit && (
-        <mesh ref={topRef} position={[0, h / 2 + 0.005, 0]}>
-          <planeGeometry args={[w * 0.8, d * 0.8]} />
-          <meshBasicMaterial
-            color={emissiveColor}
-            transparent
-            opacity={0.3}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-            side={THREE.DoubleSide}
-          />
+      {/* Aviation warning blinker */}
+      {h > 0.4 && (
+        <mesh ref={blinkerRef} position={[0, h + (h > 0.8 ? 0.16 : 0.02), 0]}>
+          <sphereGeometry args={[0.008, 6, 6]} />
+          <meshBasicMaterial color="#ef4444" transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
         </mesh>
       )}
 
       {/* Antenna/spire on tall buildings */}
-      {(h > 0.8) && (
-        <mesh position={[0, h / 2 + 0.08, 0]}>
+      {h > 0.8 && (
+        <mesh position={[0, h + 0.08, 0]}>
           <cylinderGeometry args={[0.003, 0.003, 0.16, 4]} />
           <meshBasicMaterial color="#4a5568" transparent opacity={0.7} />
         </mesh>
       )}
 
-      {/* AC units on commercial buildings */}
-      {type === 'commercial' && (
+      {/* Helipad on signature/very tall buildings */}
+      {(type === 'signature' || h > 1.0) && (
+        <group position={[0, h + 0.005, 0]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.015, 0.025, 16]} />
+            <meshBasicMaterial color="#f59e0b" transparent opacity={0.4} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.015, 16]} />
+            <meshBasicMaterial color="#1a2744" transparent opacity={0.6} />
+          </mesh>
+        </group>
+      )}
+
+      {/* Rooftop details for commercial/glass */}
+      {(type === 'commercial' || isGlass) && (
         <>
-          <mesh position={[w * 0.25, h / 2 + 0.01, d * 0.25]}>
+          <mesh position={[w * 0.25, h + 0.008, d * 0.25]}>
             <boxGeometry args={[0.02, 0.015, 0.02]} />
             <meshBasicMaterial color="#2a3a5a" transparent opacity={0.6} />
           </mesh>
-          <mesh position={[-w * 0.25, h / 2 + 0.01, -d * 0.25]}>
+          <mesh position={[-w * 0.25, h + 0.008, -d * 0.25]}>
             <boxGeometry args={[0.02, 0.015, 0.02]} />
             <meshBasicMaterial color="#2a3a5a" transparent opacity={0.6} />
           </mesh>
         </>
       )}
 
-      {/* Aviation warning blinker on tall buildings */}
-      {h > 0.4 && (
-        <mesh ref={blinkerRef} position={[0, h / 2 + (h > 0.8 ? 0.16 : 0.02), 0]}>
-          <sphereGeometry args={[0.008, 6, 6]} />
-          <meshBasicMaterial color="#ef4444" transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
-        </mesh>
-      )}
-
-      {/* Data beam from commercial */}
-      {type === 'commercial' && (
-        <mesh ref={beamRef} position={[0, h / 2 + 0.15, 0]}>
-          <cylinderGeometry args={[0.005, 0.002, 0.3, 4]} />
-          <meshBasicMaterial color="#10b981" transparent opacity={0.06} blending={THREE.AdditiveBlending} depthWrite={false} />
+      {/* Water tank on residential */}
+      {type === 'residential' && h > 0.5 && (
+        <mesh position={[w * 0.3, h + 0.02, 0]}>
+          <cylinderGeometry args={[0.012, 0.012, 0.025, 6]} />
+          <meshBasicMaterial color="#3a4a6a" transparent opacity={0.6} />
         </mesh>
       )}
 
@@ -1613,49 +1810,60 @@ function Building3D({
       {isLit && (
         <pointLight
           position={[0, h * 0.4, 0]}
-          color={emissiveColor}
-          intensity={type === 'commercial' ? 0.3 : 0.4}
-          distance={0.6}
+          color={windowColor}
+          intensity={type === 'signature' ? 0.5 : type === 'commercial' ? 0.3 : 0.4}
+          distance={type === 'signature' ? 1.0 : 0.6}
           decay={2}
         />
-      )}
-
-      {/* Window light dots for residential/apartment */}
-      {(type === 'residential' || type === 'apartment') && (
-        <WindowLights w={w} h={h} d={d} color={type === 'residential' ? '#f59e0b' : '#fbbf24'} />
-      )}
-
-      {/* Crane on construction */}
-      {type === 'construction' && h > 0.4 && (
-        <group position={[0, h / 2, 0]}>
-          <mesh position={[0, 0.12, 0]}>
-            <cylinderGeometry args={[0.003, 0.003, 0.24, 4]} />
-            <meshBasicMaterial color="#6b7280" transparent opacity={0.6} />
-          </mesh>
-          <mesh position={[0.06, 0.24, 0]}>
-            <cylinderGeometry args={[0.002, 0.002, 0.12, 4]} />
-            <meshBasicMaterial color="#6b7280" transparent opacity={0.5} />
-          </mesh>
-        </group>
       )}
 
       {/* Holographic label */}
       {label && (
         <Html
-          position={[0, h / 2 + 0.12, 0]}
+          position={[0, h + 0.15, 0]}
           center
           style={{ pointerEvents: 'none', whiteSpace: 'nowrap' }}
         >
           <div className="px-2.5 py-1 rounded text-[9px] font-semibold border backdrop-blur-sm"
             style={{
-              color: type === 'commercial' ? '#10b981' : '#f59e0b',
-              borderColor: type === 'commercial' ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.35)',
-              background: type === 'commercial' ? 'rgba(16,185,129,0.08)' : 'rgba(245,158,11,0.08)',
-              boxShadow: type === 'commercial'
+              color: isGlass ? '#60a5fa' : type === 'commercial' ? '#10b981' : '#f59e0b',
+              borderColor: isGlass ? 'rgba(96,165,250,0.35)' : type === 'commercial' ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.35)',
+              background: isGlass ? 'rgba(96,165,250,0.08)' : type === 'commercial' ? 'rgba(16,185,129,0.08)' : 'rgba(245,158,11,0.08)',
+              boxShadow: isGlass
+                ? '0 0 8px rgba(96,165,250,0.2), inset 0 0 4px rgba(96,165,250,0.1)'
+                : type === 'commercial'
                 ? '0 0 8px rgba(16,185,129,0.2), inset 0 0 4px rgba(16,185,129,0.1)'
                 : '0 0 8px rgba(245,158,11,0.2), inset 0 0 4px rgba(245,158,11,0.1)',
             }}>
             {label}
+            {sector && <span className="ml-1 opacity-60 text-[7px]">({sector})</span>}
+          </div>
+        </Html>
+      )}
+
+      {/* Price badge in price viz mode */}
+      {vizMode === 'price' && pricePerSqft && (
+        <Html position={[0, h + (label ? 0.28 : 0.12), 0]} center style={{ pointerEvents: 'none' }}>
+          <div className="px-1.5 py-0.5 rounded text-[7px] font-bold" style={{
+            background: 'rgba(7,14,30,0.9)',
+            color: '#f59e0b',
+            border: '1px solid rgba(245,158,11,0.3)',
+          }}>
+            {pricePerSqft}
+          </div>
+        </Html>
+      )}
+
+      {/* Growth badge in trend viz mode */}
+      {vizMode === 'trend' && yoyGrowth && (
+        <Html position={[0, h + (label ? 0.28 : 0.12), 0]} center style={{ pointerEvents: 'none' }}>
+          <div className="px-1.5 py-0.5 rounded text-[7px] font-bold flex items-center gap-0.5" style={{
+            background: 'rgba(7,14,30,0.9)',
+            color: '#34d399',
+            border: '1px solid rgba(52,211,153,0.3)',
+          }}>
+            <TrendingUp className="w-2 h-2" />
+            {yoyGrowth}
           </div>
         </Html>
       )}
@@ -1663,68 +1871,279 @@ function Building3D({
   );
 }
 
-function WindowLights({ w, h, d, color }: { w: number; h: number; d: number; color: string }) {
-  const positions = useMemo(() => {
-    const pts: number[] = [];
-    const rows = Math.max(2, Math.floor(h / 0.12));
-    const cols = Math.max(1, Math.floor(w / 0.03));
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        if (Math.random() > 0.35) {
-          const px = (c / (cols - 1) - 0.5) * w * 0.7;
-          const py = (r / (rows - 1) - 0.5) * h * 0.7;
-          const pz = d / 2 + 0.002;
-          pts.push(px, py, pz);
-        }
-      }
-    }
-    return new Float32Array(pts);
-  }, [w, h, d]);
+// ─── Building Shape Renderer ────────────────────────────────────────────────
+function BuildingShape({ shape, w, d, h, material, windowColor, windowLitRatio, isGlass }: {
+  shape: BuildingShape;
+  w: number;
+  d: number;
+  h: number;
+  material: Record<string, unknown>;
+  windowColor: string;
+  windowLitRatio: number;
+  isGlass: boolean;
+}) {
+  if (shape === 'spira') {
+    return <SpiraTower w={w} d={d} h={h} material={material} windowColor={windowColor} windowLitRatio={windowLitRatio} />;
+  }
 
-  if (positions.length < 3) return null;
+  if (shape === 'stepped') {
+    return (
+      <group>
+        {/* Base section */}
+        <mesh position={[0, h * 0.3, 0]}>
+          <boxGeometry args={[w, h * 0.6, d]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+        <WindowGridPlane w={w} h={h * 0.6} d={d} yPos={h * 0.3} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+        {/* Upper step */}
+        <mesh position={[0, h * 0.7, 0]}>
+          <boxGeometry args={[w * 0.7, h * 0.35, d * 0.7]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+        <WindowGridPlane w={w * 0.7} h={h * 0.35} d={d * 0.7} yPos={h * 0.7} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+        {/* Crown */}
+        <mesh position={[0, h * 0.92, 0]}>
+          <boxGeometry args={[w * 0.45, h * 0.12, d * 0.45]} />
+          <meshStandardMaterial {...material} emissiveIntensity={0.6} />
+        </mesh>
+      </group>
+    );
+  }
 
+  if (shape === 'l-shape') {
+    return (
+      <group>
+        <mesh position={[0, h / 2, -d * 0.15]}>
+          <boxGeometry args={[w, h, d * 0.6]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+        <WindowGridPlane w={w} h={h} d={d * 0.6} yPos={h / 2} zOff={-d * 0.15} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+        <mesh position={[-w * 0.2, h / 2, d * 0.2]}>
+          <boxGeometry args={[w * 0.5, h, d * 0.6]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+        <WindowGridPlane w={w * 0.5} h={h} d={d * 0.6} yPos={h / 2} xOff={-w * 0.2} zOff={d * 0.2} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+      </group>
+    );
+  }
+
+  if (shape === 'tower') {
+    return (
+      <group>
+        <mesh position={[0, h * 0.35, 0]}>
+          <boxGeometry args={[w * 1.1, h * 0.7, d * 1.1]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+        <WindowGridPlane w={w * 1.1} h={h * 0.7} d={d * 1.1} yPos={h * 0.35} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+        {/* Top section */}
+        <mesh position={[0, h * 0.8, 0]}>
+          <boxGeometry args={[w * 0.8, h * 0.35, d * 0.8]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+        <WindowGridPlane w={w * 0.8} h={h * 0.35} d={d * 0.8} yPos={h * 0.8} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+        {/* Spire top */}
+        <mesh position={[0, h * 0.98, 0]}>
+          <boxGeometry args={[w * 0.5, h * 0.08, d * 0.5]} />
+          <meshStandardMaterial {...material} emissiveIntensity={0.6} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (shape === 'villa-complex') {
+    return (
+      <group>
+        <mesh position={[0, h / 2, 0]}>
+          <boxGeometry args={[w, h, d]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+        <WindowGridPlane w={w} h={h} d={d} yPos={h / 2} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+        {/* Terrace extension */}
+        <mesh position={[w * 0.3, h * 0.5, 0]}>
+          <boxGeometry args={[w * 0.4, h * 0.3, d * 0.8]} />
+          <meshStandardMaterial {...material} emissiveIntensity={0.3} />
+        </mesh>
+        {/* Garden wall */}
+        <mesh position={[0, 0.02, d * 0.6]}>
+          <boxGeometry args={[w * 1.2, 0.04, 0.01]} />
+          <meshBasicMaterial color="#2a3a4a" transparent opacity={0.4} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (shape === 'wide') {
+    return (
+      <group>
+        <mesh position={[0, h / 2, 0]}>
+          <boxGeometry args={[w, h, d]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+        <WindowGridPlane w={w} h={h} d={d} yPos={h / 2} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+        {/* Side wing */}
+        <mesh position={[w * 0.55, h * 0.35, 0]}>
+          <boxGeometry args={[w * 0.3, h * 0.7, d * 0.8]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+      </group>
+    );
+  }
+
+  // Default: box
   return (
-    <points>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          count={positions.length / 3}
-          array={positions}
-          itemSize={3}
-        />
-      </bufferGeometry>
-      <pointsMaterial
-        color={color}
-        size={0.008}
-        transparent
-        opacity={0.7}
-        sizeAttenuation
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
+    <group>
+      <mesh position={[0, h / 2, 0]}>
+        <boxGeometry args={[w, h, d]} />
+        <meshStandardMaterial {...material} />
+      </mesh>
+      <WindowGridPlane w={w} h={h} d={d} yPos={h / 2} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+    </group>
   );
 }
 
-function CityParticles() {
+// ─── Supernova Spira Tower (signature building) ─────────────────────────────
+function SpiraTower({ w, d, h, material, windowColor, windowLitRatio }: {
+  w: number; d: number; h: number; material: Record<string, unknown>; windowColor: string; windowLitRatio: number;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const lightRef = useRef<THREE.PointLight>(null);
+
+  useFrame(({ clock }) => {
+    if (lightRef.current) {
+      (lightRef.current as THREE.PointLight).intensity = 0.5 + Math.sin(clock.getElapsedTime() * 2) * 0.3;
+    }
+  });
+
+  const segments = 6;
+  const segmentHeight = h / segments;
+
+  return (
+    <group ref={groupRef}>
+      {Array.from({ length: segments }).map((_, i) => {
+        const t = i / segments;
+        const scale = 1.0 - t * 0.6;
+        const twist = t * 0.15;
+        return (
+          <group key={i} position={[0, segmentHeight * i + segmentHeight / 2, 0]} rotation={[0, twist, 0]}>
+            <mesh>
+              <boxGeometry args={[w * scale, segmentHeight * 1.05, d * scale]} />
+              <meshStandardMaterial {...material} />
+            </mesh>
+            <WindowGridPlane w={w * scale} h={segmentHeight} d={d * scale} yPos={0} windowColor={windowColor} windowLitRatio={windowLitRatio} />
+          </group>
+        );
+      })}
+      {/* Crown beacon */}
+      <mesh position={[0, h + 0.05, 0]}>
+        <sphereGeometry args={[0.015, 8, 8]} />
+        <meshBasicMaterial color="#60a5fa" transparent opacity={0.9} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+      <pointLight ref={lightRef} position={[0, h + 0.05, 0]} color="#60a5fa" intensity={0.5} distance={1.5} decay={2} />
+      {/* Vertical light beam */}
+      <mesh position={[0, h + 0.2, 0]}>
+        <cylinderGeometry args={[0.005, 0.002, 0.4, 4]} />
+        <meshBasicMaterial color="#60a5fa" transparent opacity={0.15} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+// ─── Window Grid Plane (shader-based procedural windows) ────────────────────
+function WindowGridPlane({ w, h, d, yPos, windowColor, windowLitRatio, xOff, zOff }: {
+  w: number; h: number; d: number; yPos: number; windowColor: string; windowLitRatio: number; xOff?: number; zOff?: number;
+}) {
+  const matRef = useRef<THREE.ShaderMaterial>(null);
+  const rows = Math.max(2, Math.floor(h * 10));
+  const cols = Math.max(2, Math.floor(w * 10));
+  const wc = useMemo(() => new THREE.Color(windowColor), [windowColor]);
+
+  useFrame(({ clock }) => {
+    if (matRef.current) {
+      matRef.current.uniforms.uTime.value = clock.getElapsedTime();
+    }
+  });
+
+  const uniforms = useMemo(() => ({
+    uTime: { value: 0 },
+    uWindowColor: { value: wc },
+    uLitRatio: { value: windowLitRatio },
+    uRows: { value: rows },
+    uCols: { value: cols },
+  }), [wc, windowLitRatio, rows, cols]);
+
+  if (h < 0.08 || w < 0.04) return null;
+
+  return (
+    <group position={[xOff || 0, yPos, zOff || 0]}>
+      {/* Front face */}
+      <mesh position={[0, 0, d / 2 + 0.001]}>
+        <planeGeometry args={[w * 0.95, h * 0.95]} />
+        <shaderMaterial
+          ref={matRef}
+          vertexShader={windowGridVertexShader}
+          fragmentShader={windowGridFragmentShader}
+          uniforms={uniforms}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      {/* Back face */}
+      <mesh position={[0, 0, -d / 2 - 0.001]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[w * 0.95, h * 0.95]} />
+        <shaderMaterial
+          vertexShader={windowGridVertexShader}
+          fragmentShader={windowGridFragmentShader}
+          uniforms={uniforms}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      {/* Left face */}
+      <mesh position={[-w / 2 - 0.001, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[d * 0.95, h * 0.95]} />
+        <shaderMaterial
+          vertexShader={windowGridVertexShader}
+          fragmentShader={windowGridFragmentShader}
+          uniforms={{ ...uniforms, uCols: { value: Math.max(2, Math.floor(d * 10)) } }}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      {/* Right face */}
+      <mesh position={[w / 2 + 0.001, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[d * 0.95, h * 0.95]} />
+        <shaderMaterial
+          vertexShader={windowGridVertexShader}
+          fragmentShader={windowGridFragmentShader}
+          uniforms={{ ...uniforms, uCols: { value: Math.max(2, Math.floor(d * 10)) } }}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+// ─── City Particles ─────────────────────────────────────────────────────────
+function CityParticles({ count }: { count: number }) {
   const particlesRef = useRef<THREE.Points>(null);
 
   const positions = useMemo(() => {
-    const arr = new Float32Array(400 * 3);
-    for (let i = 0; i < 400; i++) {
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
       arr[i * 3] = (Math.random() - 0.5) * 2.8;
       arr[i * 3 + 1] = Math.random() * 1.2;
       arr[i * 3 + 2] = (Math.random() - 0.5) * 2.8;
     }
     return arr;
-  }, []);
+  }, [count]);
 
   useFrame(({ clock }) => {
     if (particlesRef.current) {
       const posAttr = particlesRef.current.geometry.attributes.position;
       const arr = posAttr.array as Float32Array;
       const time = clock.getElapsedTime();
-      for (let i = 0; i < 400; i++) {
+      for (let i = 0; i < count; i++) {
         arr[i * 3 + 1] += Math.sin(time * 0.8 + i * 0.15) * 0.0004;
       }
       posAttr.needsUpdate = true;
@@ -1734,27 +2153,14 @@ function CityParticles() {
   return (
     <points ref={particlesRef}>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          count={400}
-          array={positions}
-          itemSize={3}
-        />
+        <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
       </bufferGeometry>
-      <pointsMaterial
-        color="#f59e0b"
-        size={0.014}
-        transparent
-        opacity={0.45}
-        sizeAttenuation
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
+      <pointsMaterial color="#f59e0b" size={0.014} transparent opacity={0.45} sizeAttenuation depthWrite={false} blending={THREE.AdditiveBlending} />
     </points>
   );
 }
 
-// ─── Camera Controller ──────────────────────────────────────────────────────
+// ─── ENHANCED Camera Controller (cinematic easing + orbital rotation) ────────
 function CameraController({
   isZoomed,
   onTransitionComplete,
@@ -1767,12 +2173,21 @@ function CameraController({
   const targetLookAt = useRef(new THREE.Vector3(0, 0, 0));
   const isAnimating = useRef(false);
   const transitionFired = useRef(false);
+  const progress = useRef(0);
+  const startPos = useRef(CAMERA_INITIAL.clone());
+  const startLookAt = useRef(new THREE.Vector3(0, 0, 0));
+
+  // Ease-in-out function
+  const easeInOutCubic = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
   useEffect(() => {
+    startPos.current = camera.position.clone();
+    startLookAt.current = targetLookAt.current.clone();
+
     if (isZoomed) {
       const noidaDir = new THREE.Vector3(...latLngToVector3(28.5355, 77.391, 1)).normalize();
-      targetPos.current = noidaDir.clone().multiplyScalar(2.0);
-      targetPos.current.y += 0.8;
+      targetPos.current = noidaDir.clone().multiplyScalar(2.2);
+      targetPos.current.y += 0.9;
       targetLookAt.current = new THREE.Vector3(0, 0.15, 0);
     } else {
       targetPos.current = CAMERA_INITIAL.clone();
@@ -1780,17 +2195,24 @@ function CameraController({
     }
     isAnimating.current = true;
     transitionFired.current = false;
-  }, [isZoomed]);
+    progress.current = 0;
+  }, [isZoomed, camera]);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     if (isAnimating.current) {
-      camera.position.lerp(targetPos.current, 0.035);
+      progress.current += delta * 0.8;
+      const t = Math.min(progress.current, 1);
+      const easedT = easeInOutCubic(t);
+
+      camera.position.lerpVectors(startPos.current, targetPos.current, easedT);
+
       const currentLookAt = new THREE.Vector3();
       camera.getWorldDirection(currentLookAt);
       const currentTarget = camera.position.clone().add(currentLookAt);
-      currentTarget.lerp(targetLookAt.current, 0.035);
+      currentTarget.lerpVectors(startLookAt.current, targetLookAt.current, easedT);
+      camera.lookAt(currentTarget);
 
-      if (camera.position.distanceTo(targetPos.current) < 0.05 && !transitionFired.current) {
+      if (t >= 1 && !transitionFired.current) {
         isAnimating.current = false;
         transitionFired.current = true;
         onTransitionComplete();
@@ -1806,11 +2228,17 @@ function GlobeScene({
   isZoomed,
   onHoverCity,
   onClickCity,
+  vizMode,
+  lowQuality,
 }: {
   isZoomed: boolean;
   onHoverCity: (city: string | null) => void;
   onClickCity: (city: string) => void;
+  vizMode: string;
+  lowQuality: boolean;
 }) {
+  const starCount = lowQuality ? 2000 : 6000;
+
   return (
     <>
       {/* Lighting */}
@@ -1821,44 +2249,35 @@ function GlobeScene({
       <pointLight position={[0, 5, 0]} intensity={0.15} color="#3b82f6" />
 
       {/* Stars */}
-      <Stars
-        radius={100}
-        depth={60}
-        count={6000}
-        factor={5}
-        saturation={0.15}
-        fade
-        speed={0.5}
-      />
+      <Stars radius={100} depth={60} count={starCount} factor={5} saturation={0.15} fade speed={0.5} />
 
       {/* 3-Layer Atmosphere */}
       <Atmosphere />
 
-      {/* 3 Orbit rings */}
+      {/* Orbit rings */}
       <OrbitRing1 />
       <OrbitRing2 />
       <OrbitRing3 />
 
-      {/* 800 Ambient particles */}
+      {/* Ambient particles */}
       <GlobeParticles />
 
       {/* Rotating Globe Group */}
-      <RotatingGlobeGroup
-        isZoomed={isZoomed}
-        onHoverCity={onHoverCity}
-        onClickCity={onClickCity}
-      />
+      <RotatingGlobeGroup isZoomed={isZoomed} onHoverCity={onHoverCity} onClickCity={onClickCity} />
 
       {/* Cityscape when zoomed */}
-      {isZoomed && <Cityscape />}
+      {isZoomed && <Cityscape vizMode={vizMode} />}
 
-      {/* Orbit Controls */}
+      {/* Orbit Controls - allow orbit when zoomed */}
       <OrbitControls
         enableZoom={false}
         enablePan={false}
-        autoRotate={false}
+        autoRotate={isZoomed}
+        autoRotateSpeed={0.3}
         maxPolarAngle={Math.PI * 0.75}
         minPolarAngle={Math.PI * 0.25}
+        enableDamping
+        dampingFactor={0.05}
       />
     </>
   );
@@ -1890,22 +2309,26 @@ function GlobeCanvas({
   onHoverCity,
   onClickCity,
   transitionComplete,
+  vizMode,
+  lowQuality,
 }: {
   isZoomed: boolean;
   onHoverCity: (city: string | null) => void;
   onClickCity: (city: string) => void;
   transitionComplete: () => void;
+  vizMode: string;
+  lowQuality: boolean;
 }) {
   return (
     <Canvas
       camera={{ position: [0, 0.8, 4.8], fov: 45 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: !lowQuality, alpha: true, powerPreference: 'high-performance' }}
       style={{ background: 'transparent' }}
-      dpr={[1, 2]}
+      dpr={lowQuality ? [1, 1] : [1, 2]}
     >
       <CameraController isZoomed={isZoomed} onTransitionComplete={transitionComplete} />
       <Suspense fallback={null}>
-        <GlobeScene isZoomed={isZoomed} onHoverCity={onHoverCity} onClickCity={onClickCity} />
+        <GlobeScene isZoomed={isZoomed} onHoverCity={onHoverCity} onClickCity={onClickCity} vizMode={vizMode} lowQuality={lowQuality} />
       </Suspense>
     </Canvas>
   );
@@ -1917,7 +2340,8 @@ export default function GlobeSection() {
   const [isZoomed, setIsZoomed] = useState(false);
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
   const [showZoomUI, setShowZoomUI] = useState(false);
-  const [propertyFilter, setPropertyFilter] = useState<string>('all');
+  const [vizMode, setVizMode] = useState<string>('default');
+  const [lowQuality, setLowQuality] = useState(IS_MOBILE);
 
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 0);
@@ -1934,6 +2358,7 @@ export default function GlobeSection() {
   const handleBackToGlobe = useCallback(() => {
     setIsZoomed(false);
     setShowZoomUI(false);
+    setVizMode('default');
   }, []);
 
   const handleTransitionComplete = useCallback(() => {
@@ -1945,6 +2370,13 @@ export default function GlobeSection() {
   const scrollToProperties = () => {
     document.querySelector('#properties')?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const vizModes = [
+    { key: 'default', label: 'Default', icon: Eye },
+    { key: 'price', label: 'Price', icon: DollarSign },
+    { key: 'type', label: 'Type', icon: Layers },
+    { key: 'trend', label: 'Trend', icon: TrendingUp },
+  ];
 
   if (!mounted) {
     return (
@@ -1960,16 +2392,18 @@ export default function GlobeSection() {
       <div className="absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-gray-950/0 to-gray-950 z-10 pointer-events-none" style={{ background: 'linear-gradient(to bottom, transparent, #030712)' }} />
 
       {/* Canvas */}
-      <div className="relative w-full h-[550px] sm:h-[650px] md:h-[750px]">
+      <div className="relative w-full h-[400px] sm:h-[550px] md:h-[650px] lg:h-[750px]">
         <GlobeCanvas
           isZoomed={isZoomed}
           onHoverCity={setHoveredCity}
           onClickCity={handleClickCity}
           transitionComplete={handleTransitionComplete}
+          vizMode={vizMode}
+          lowQuality={lowQuality}
         />
 
         {/* UI Overlay - Top Left */}
-        <div className="absolute top-0 left-0 right-0 p-5 md:p-8 lg:p-10 pointer-events-none">
+        <div className="absolute top-0 left-0 right-0 p-3 sm:p-5 md:p-8 lg:p-10 pointer-events-none">
           <AnimatePresence mode="wait">
             {!isZoomed ? (
               <motion.div
@@ -1980,18 +2414,18 @@ export default function GlobeSection() {
                 transition={{ duration: 0.5 }}
                 className="max-w-lg"
               >
-                <div className="flex items-center gap-2 mb-3">
-                  <GlobeIcon className="w-5 h-5 text-emerald-400" />
-                  <span className="text-emerald-400 text-xs font-semibold uppercase tracking-widest">Global View</span>
+                <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                  <GlobeIcon className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
+                  <span className="text-emerald-400 text-[10px] sm:text-xs font-semibold uppercase tracking-widest">Global View</span>
                 </div>
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 leading-tight">
+                <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-2 sm:mb-3 leading-tight">
                   <span className="bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-400 bg-clip-text text-transparent">
                     Explore Properties
                   </span>
                   <br />
                   <span className="text-white">Across the Globe</span>
                 </h2>
-                <p className="text-gray-400 text-sm md:text-base max-w-md leading-relaxed">
+                <p className="text-gray-400 text-xs sm:text-sm md:text-base max-w-md leading-relaxed">
                   Click on the <span className="text-amber-400 font-semibold">Noida</span> marker to discover premium real estate opportunities in the heart of NCR
                 </p>
               </motion.div>
@@ -2007,7 +2441,7 @@ export default function GlobeSection() {
                   <MapPin className="w-5 h-5 text-amber-400" />
                   <span className="text-amber-400 text-xs font-semibold uppercase tracking-widest">Noida, India</span>
                 </div>
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 leading-tight">
+                <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-2 sm:mb-3 leading-tight">
                   <span className="bg-gradient-to-r from-amber-400 to-amber-600 bg-clip-text text-transparent">
                     Noida
                   </span>
@@ -2015,8 +2449,11 @@ export default function GlobeSection() {
                   <br />
                   <span className="text-white">3D Hub</span>
                 </h2>
-                <p className="text-gray-400 text-sm md:text-base">
+                <p className="text-gray-400 text-xs sm:text-sm md:text-base">
                   Premium properties in the fastest-growing NCR city
+                </p>
+                <p className="text-emerald-400 text-xs mt-1 font-medium">
+                  Avg. ₹9,200/sqft • 92% appreciation since 2020
                 </p>
               </motion.div>
             )}
@@ -2070,182 +2507,158 @@ export default function GlobeSection() {
           </motion.div>
         )}
 
-        {/* ENHANCED Zoomed Stats - Bottom Right */}
+        {/* ENHANCED Zoomed UI - Bottom area */}
         <AnimatePresence>
           {isZoomed && showZoomUI && (
             <motion.div
-              initial={{ opacity: 0, x: 20, y: 20 }}
-              animate={{ opacity: 1, x: 0, y: 0 }}
-              exit={{ opacity: 0, x: 20, y: 20 }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
               transition={{ duration: 0.5 }}
-              className="absolute bottom-5 right-5 md:bottom-8 md:right-8"
+              className="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-6 pointer-events-auto"
             >
-              <div className="bg-gray-900/85 backdrop-blur-md rounded-xl p-5 border border-amber-500/20 space-y-4 shadow-2xl shadow-amber-500/5 max-w-[260px]">
-                <div className="flex items-center gap-2 text-amber-400">
-                  <Building2 className="w-4 h-4" />
-                  <span className="text-sm font-bold">Noida Market</span>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-gray-800/50 rounded-lg p-3">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Sparkles className="w-3 h-3 text-amber-400" />
-                      <span className="text-lg font-bold text-white">8+</span>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                {/* Left: Stats + buttons */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBackToGlobe}
+                    className="bg-gray-900/90 backdrop-blur-md border-gray-700/40 text-white hover:bg-gray-800/90 hover:text-amber-400 gap-1.5 pointer-events-auto"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Reset View
+                  </Button>
+                  <div className="bg-gray-900/90 backdrop-blur-md rounded-lg px-3 py-1.5 border border-gray-700/40">
+                    <div className="flex items-center gap-2">
+                      <Building2 className="w-3.5 h-3.5 text-amber-400" />
+                      <span className="text-xs text-white font-semibold">8+ Properties</span>
                     </div>
-                    <p className="text-[10px] text-gray-400">Premium Properties</p>
                   </div>
-                  <div className="bg-gray-800/50 rounded-lg p-3">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <TrendingUp className="w-3 h-3 text-emerald-400" />
-                      <span className="text-lg font-bold text-white">₹5Cr+</span>
+                  <div className="bg-gray-900/90 backdrop-blur-md rounded-lg px-3 py-1.5 border border-gray-700/40">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="text-xs text-white font-semibold">₹5Cr+ Value</span>
                     </div>
-                    <p className="text-[10px] text-gray-400">Total Value</p>
                   </div>
-                  <div className="bg-gray-800/50 rounded-lg p-3">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <BarChart3 className="w-3 h-3 text-amber-400" />
-                      <span className="text-sm font-bold text-white">₹65L</span>
-                    </div>
-                    <p className="text-[10px] text-gray-400">Avg Price</p>
-                  </div>
-                  <div className="bg-gray-800/50 rounded-lg p-3">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <MapPin className="w-3 h-3 text-emerald-400" />
-                      <span className="text-sm font-bold text-white">45-150</span>
-                    </div>
-                    <p className="text-[10px] text-gray-400">Top Sectors</p>
-                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={scrollToProperties}
+                    className="bg-amber-500/20 backdrop-blur-md border-amber-500/40 text-amber-400 hover:bg-amber-500/30 gap-1.5 pointer-events-auto"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    Explore
+                  </Button>
                 </div>
 
-                {/* Property Type Filter */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-gray-400">
-                    <Filter className="w-3 h-3" />
-                    <span className="text-[10px] font-semibold uppercase tracking-wider">Property Type</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      { key: 'all', label: 'All' },
-                      { key: 'residential', label: 'Residential' },
-                      { key: 'commercial', label: 'Commercial' },
-                      { key: 'villa', label: 'Villa' },
-                    ].map((f) => (
+                {/* Right: Viz mode toggles + quality toggle */}
+                <div className="flex items-center gap-1.5">
+                  {vizModes.map((mode) => {
+                    const Icon = mode.icon;
+                    return (
                       <button
-                        key={f.key}
-                        onClick={() => setPropertyFilter(f.key)}
-                        className={`px-2 py-1 rounded text-[9px] font-semibold transition-all pointer-events-auto ${
-                          propertyFilter === f.key
-                            ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
-                            : 'bg-gray-800/50 text-gray-500 border border-gray-700/30 hover:text-gray-300'
+                        key={mode.key}
+                        onClick={() => setVizMode(vizMode === mode.key ? 'default' : mode.key)}
+                        className={`px-2 py-1 rounded text-[10px] font-semibold flex items-center gap-1 transition-all pointer-events-auto ${
+                          vizMode === mode.key
+                            ? 'bg-amber-500/30 border border-amber-500/50 text-amber-300'
+                            : 'bg-gray-900/80 border border-gray-700/40 text-gray-400 hover:text-white'
                         }`}
                       >
-                        {f.label}
+                        <Icon className="w-3 h-3" />
+                        <span className="hidden sm:inline">{mode.label}</span>
                       </button>
-                    ))}
+                    );
+                  })}
+                  {/* Quality toggle */}
+                  <button
+                    onClick={() => setLowQuality(!lowQuality)}
+                    className={`px-2 py-1 rounded text-[10px] font-semibold flex items-center gap-1 transition-all pointer-events-auto ${
+                      lowQuality
+                        ? 'bg-red-500/20 border border-red-500/40 text-red-300'
+                        : 'bg-gray-900/80 border border-gray-700/40 text-gray-400 hover:text-white'
+                    }`}
+                    title={lowQuality ? 'Low quality mode ON' : 'Click for low quality mode'}
+                  >
+                    <MonitorSmartphone className="w-3 h-3" />
+                    <span className="hidden sm:inline">{lowQuality ? 'Low' : 'HQ'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Viz mode legend */}
+              {vizMode !== 'default' && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mt-2 bg-gray-900/85 backdrop-blur-md rounded-lg px-3 py-2 border border-gray-700/40"
+                >
+                  <div className="flex flex-wrap items-center gap-3">
+                    {vizMode === 'price' && (
+                      <>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-purple-600" /><span className="text-[9px] text-gray-400">₹10K+</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-600" /><span className="text-[9px] text-gray-400">₹7-10K</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-cyan-600" /><span className="text-[9px] text-gray-400">₹5-7K</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-600" /><span className="text-[9px] text-gray-400">Below ₹5K</span></div>
+                      </>
+                    )}
+                    {vizMode === 'trend' && (
+                      <>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" /><span className="text-[9px] text-gray-400">8%+ Growth</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" /><span className="text-[9px] text-gray-400">6-8% Growth</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /><span className="text-[9px] text-gray-400">4-6% Growth</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-gray-500" /><span className="text-[9px] text-gray-400">Below 4%</span></div>
+                      </>
+                    )}
+                    {vizMode === 'type' && (
+                      <>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" /><span className="text-[9px] text-gray-400">Residential</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /><span className="text-[9px] text-gray-400">Commercial</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-500" /><span className="text-[9px] text-gray-400">Glass Tower</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-purple-500" /><span className="text-[9px] text-gray-400">Signature</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-cyan-500" /><span className="text-[9px] text-gray-400">IT Park</span></div>
+                        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-500" /><span className="text-[9px] text-gray-400">Villa</span></div>
+                      </>
+                    )}
                   </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Button
-                    onClick={scrollToProperties}
-                    className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xs h-9 rounded-lg pointer-events-auto shadow-lg shadow-amber-500/20"
-                  >
-                    <MapPin className="w-3 h-3 mr-1.5" />
-                    Explore All Properties
-                  </Button>
-                  <Button
-                    onClick={handleBackToGlobe}
-                    variant="outline"
-                    className="w-full border-gray-600 hover:bg-gray-800 text-gray-300 text-xs h-9 rounded-lg pointer-events-auto"
-                  >
-                    <ArrowLeft className="w-3 h-3 mr-1.5" />
-                    Back to Globe
-                  </Button>
-                </div>
-              </div>
+                </motion.div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Noida District Map mini panel (zoomed view) */}
-        <AnimatePresence>
-          {isZoomed && showZoomUI && (
-            <motion.div
-              initial={{ opacity: 0, x: -20, y: 20 }}
-              animate={{ opacity: 1, x: 0, y: 0 }}
-              exit={{ opacity: 0, x: -20, y: 20 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="absolute bottom-5 left-5 md:bottom-8 md:left-8"
-            >
-              <div className="bg-gray-900/85 backdrop-blur-md rounded-xl p-4 border border-emerald-500/15 shadow-xl max-w-[180px]">
-                <p className="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider mb-2">Noida District Map</p>
-                <div className="space-y-1.5">
-                  {[
-                    { sector: 'Sector 18', type: 'Commercial Hub', color: '#10b981' },
-                    { sector: 'Sector 45', type: 'Residential Zone', color: '#f59e0b' },
-                    { sector: 'Sector 92', type: 'Premium Plots', color: '#f59e0b' },
-                    { sector: 'Sector 150', type: 'Luxury Villas', color: '#f59e0b' },
-                  ].map((s) => (
-                    <div key={s.sector} className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: s.color }} />
-                      <div>
-                        <p className="text-[9px] text-gray-200 font-medium">{s.sector}</p>
-                        <p className="text-[8px] text-gray-500">{s.type}</p>
-                      </div>
-                    </div>
-                  ))}
+        {/* Sector info on hover (when zoomed and hovering a sector) */}
+        {isZoomed && showZoomUI && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="absolute top-1/2 right-4 md:right-8 -translate-y-1/2 pointer-events-none"
+          >
+            <div className="bg-gray-900/85 backdrop-blur-md rounded-xl p-3 border border-gray-700/40 w-40 space-y-2">
+              <p className="text-[9px] text-gray-500 font-semibold uppercase tracking-widest">Noida Avg. 2025</p>
+              <div className="space-y-1.5">
+                <div className="flex justify-between">
+                  <span className="text-[9px] text-gray-400">Avg Price</span>
+                  <span className="text-[9px] text-amber-400 font-bold">₹9,200/sqft</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[9px] text-gray-400">5yr Growth</span>
+                  <span className="text-[9px] text-emerald-400 font-bold">+92%</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[9px] text-gray-400">Properties</span>
+                  <span className="text-[9px] text-white font-bold">8+</span>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Back button when zoomed (top right) */}
-        <AnimatePresence>
-          {isZoomed && showZoomUI && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="absolute top-5 right-5 md:top-8 md:right-8"
-            >
-              <Button
-                onClick={handleBackToGlobe}
-                variant="outline"
-                size="sm"
-                className="bg-gray-900/85 backdrop-blur-md border-gray-700/40 hover:bg-gray-800 text-gray-300 rounded-lg pointer-events-auto shadow-xl"
-              >
-                <ArrowLeft className="w-4 h-4 mr-1.5" />
-                Back to Globe
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Hovered city indicator */}
-        <AnimatePresence>
-          {hoveredCity && !isZoomed && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              className="absolute bottom-5 left-1/2 -translate-x-1/2 md:bottom-8"
-            >
-              <div className="bg-gray-900/85 backdrop-blur-md px-5 py-2.5 rounded-full border border-amber-500/30 shadow-xl">
-                <p className="text-sm text-white font-medium flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-amber-400" />
-                  {hoveredCity}
-                  {hoveredCity === 'Noida' && (
-                    <span className="text-xs text-amber-400 ml-2">Click to explore →</span>
-                  )}
-                </p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <div className="h-px bg-gray-700/40" />
+              <p className="text-[8px] text-gray-500">Sectors 18, 45, 50, 62, 93, 94, 104, 128, 137, 150</p>
+            </div>
+          </motion.div>
+        )}
       </div>
-
-      {/* Bottom gradient fade out of section */}
-      <div className="absolute bottom-0 left-0 right-0 h-20 z-10 pointer-events-none" style={{ background: 'linear-gradient(to top, #030712, transparent)' }} />
     </section>
   );
 }

@@ -54,22 +54,22 @@ import { Label } from '@/components/ui/label';
 
 const TIMELINE_DATA_PRICE_SQFT = [
   { year: '2019', apartment: 4200, villa: 7800, plot: 18000, commercial: 6200 },
-  { year: '2020', apartment: 4100, villa: 7600, plot: 17200, commercial: 6000 },
-  { year: '2021', apartment: 4350, villa: 8100, plot: 19500, commercial: 6400 },
-  { year: '2022', apartment: 4700, villa: 8900, plot: 22000, commercial: 6900 },
-  { year: '2023', apartment: 5100, villa: 9500, plot: 25000, commercial: 7400 },
-  { year: '2024', apartment: 5500, villa: 10200, plot: 28000, commercial: 7900 },
-  { year: '2025', apartment: 5900, villa: 11000, plot: 32000, commercial: 8500 },
+  { year: '2020', apartment: 4780, villa: 8100, plot: 18500, commercial: 6500 },
+  { year: '2021', apartment: 5400, villa: 8800, plot: 21000, commercial: 7200 },
+  { year: '2022', apartment: 6100, villa: 9600, plot: 24000, commercial: 8800 },
+  { year: '2023', apartment: 6800, villa: 10500, plot: 27000, commercial: 10500 },
+  { year: '2024', apartment: 8500, villa: 12500, plot: 32000, commercial: 15000 },
+  { year: '2025', apartment: 9200, villa: 14000, plot: 36000, commercial: 25000 },
 ];
 
 const TIMELINE_DATA_TOTAL_AVG = [
-  { year: '2019', apartment: 42, villa: 156, plot: 90, commercial: 124 },
-  { year: '2020', apartment: 41, villa: 152, plot: 86, commercial: 120 },
-  { year: '2021', apartment: 46, villa: 162, plot: 98, commercial: 128 },
-  { year: '2022', apartment: 52, villa: 178, plot: 115, commercial: 138 },
-  { year: '2023', apartment: 58, villa: 195, plot: 135, commercial: 150 },
-  { year: '2024', apartment: 64, villa: 210, plot: 158, commercial: 165 },
-  { year: '2025', apartment: 72, villa: 230, plot: 185, commercial: 180 },
+  { year: '2019', apartment: 63, villa: 220, plot: 108, commercial: 155 },
+  { year: '2020', apartment: 72, villa: 228, plot: 112, commercial: 162 },
+  { year: '2021', apartment: 81, villa: 248, plot: 126, commercial: 180 },
+  { year: '2022', apartment: 91, villa: 270, plot: 144, commercial: 220 },
+  { year: '2023', apartment: 102, villa: 296, plot: 162, commercial: 262 },
+  { year: '2024', apartment: 105, villa: 320, plot: 110, commercial: 150 },
+  { year: '2025', apartment: 105, villa: 320, plot: 110, commercial: 150 },
 ];
 
 const PROPERTY_TYPE_CONFIG = [
@@ -80,64 +80,64 @@ const PROPERTY_TYPE_CONFIG = [
 ] as const;
 
 const SECTOR_DATA = [
-  { sector: 'Sector 150', avgPrice: 7200, avgArea: 1450, properties: 8, trend: 12.5, amenities: ['Metro', 'Golf Course', 'Mall'], priceRange: '₹65L - ₹1.8Cr' },
-  { sector: 'Sector 137', avgPrice: 6800, avgArea: 1200, properties: 6, trend: 10.2, amenities: ['Metro', 'Schools', 'Hospital'], priceRange: '₹55L - ₹1.5Cr' },
-  { sector: 'Sector 128', avgPrice: 6500, avgArea: 1350, properties: 5, trend: 8.7, amenities: ['Expressway', 'Mall', 'IT Hub'], priceRange: '₹50L - ₹1.4Cr' },
-  { sector: 'Sector 104', avgPrice: 5800, avgArea: 1100, properties: 4, trend: 9.1, amenities: ['Metro', 'Market', 'Park'], priceRange: '₹42L - ₹1.1Cr' },
-  { sector: 'Sector 93', avgPrice: 5400, avgArea: 1250, properties: 5, trend: 7.3, amenities: ['Expressway', 'School', 'Hospital'], priceRange: '₹38L - ₹95L' },
-  { sector: 'Sector 62', avgPrice: 5200, avgArea: 1050, properties: 4, trend: 6.8, amenities: ['Metro', 'Market', 'College'], priceRange: '₹35L - ₹88L' },
-  { sector: 'Sector 50', avgPrice: 5600, avgArea: 1150, properties: 5, trend: 8.1, amenities: ['Metro', 'Mall', 'School'], priceRange: '₹40L - ₹1Cr' },
-  { sector: 'Sector 45', avgPrice: 4800, avgArea: 1000, properties: 3, trend: 5.4, amenities: ['Market', 'Park', 'School'], priceRange: '₹30L - ₹72L' },
-  { sector: 'Sector 143', avgPrice: 6100, avgArea: 1300, properties: 4, trend: 11.3, amenities: ['Expressway', 'IT Hub', 'Metro'], priceRange: '₹48L - ₹1.2Cr' },
-  { sector: 'Gr. Noida West', avgPrice: 3900, avgArea: 950, properties: 6, trend: 14.2, amenities: ['Upcoming Metro', 'School', 'Market'], priceRange: '₹25L - ₹55L' },
+  { sector: 'Sector 150', avgPrice: 12050, avgArea: 1850, properties: 8, trend: 9.5, amenities: ['Metro', 'Golf Course', 'Premium Mall'], priceRange: '₹95L - ₹2.5Cr' },
+  { sector: 'Sector 137', avgPrice: 10800, avgArea: 1650, properties: 6, trend: 8.2, amenities: ['Metro', 'IT Hub', 'Schools'], priceRange: '₹85L - ₹1.8Cr' },
+  { sector: 'Sector 128', avgPrice: 7500, avgArea: 1350, properties: 5, trend: 7.8, amenities: ['Expressway', 'Golf Course', 'Mall'], priceRange: '₹65L - ₹2.8Cr' },
+  { sector: 'Sector 104', avgPrice: 5247, avgArea: 1100, properties: 4, trend: 6.5, amenities: ['Metro', 'Market', 'Park'], priceRange: '₹42L - ₹1.1Cr' },
+  { sector: 'Sector 93', avgPrice: 5800, avgArea: 1250, properties: 5, trend: 7.3, amenities: ['Expressway', 'School', 'Hospital'], priceRange: '₹48L - ₹1.6Cr' },
+  { sector: 'Sector 62', avgPrice: 5500, avgArea: 1050, properties: 4, trend: 6.8, amenities: ['Metro', 'IT Sector', 'Market'], priceRange: '₹35L - ₹1.2Cr' },
+  { sector: 'Sector 50', avgPrice: 6000, avgArea: 1150, properties: 5, trend: 7.1, amenities: ['Metro', 'Mall', 'School'], priceRange: '₹45L - ₹1.3Cr' },
+  { sector: 'Sector 44', avgPrice: 6500, avgArea: 1200, properties: 4, trend: 8.0, amenities: ['Botanical Garden', 'Metro', 'Market'], priceRange: '₹52L - ₹1.5Cr' },
+  { sector: 'Sector 18', avgPrice: 8500, avgArea: 600, properties: 3, trend: 5.5, amenities: ['Atta Market', 'Metro', 'Commercial Hub'], priceRange: '₹60L - ₹2Cr' },
+  { sector: 'Sector 74', avgPrice: 7950, avgArea: 1500, properties: 5, trend: 12.0, amenities: ['Metro', 'Mall', 'School'], priceRange: '₹55L - ₹1.7Cr' },
+  { sector: 'Gr. Noida West', avgPrice: 3900, avgArea: 900, properties: 6, trend: 14.2, amenities: ['Upcoming Metro', 'School', 'Market'], priceRange: '₹25L - ₹55L' },
 ];
 
 const PIE_DATA = [
-  { name: 'Apartment', value: 40, color: '#10b981' },
-  { name: 'Villa', value: 15, color: '#f59e0b' },
-  { name: 'Plot', value: 25, color: '#3b82f6' },
-  { name: 'Flat', value: 12, color: '#8b5cf6' },
-  { name: 'Commercial', value: 8, color: '#f43f5e' },
+  { name: 'Apartment', value: 42, color: '#10b981' },
+  { name: 'Villa', value: 10, color: '#f59e0b' },
+  { name: 'Plot', value: 15, color: '#3b82f6' },
+  { name: 'Flat', value: 22, color: '#8b5cf6' },
+  { name: 'Commercial', value: 11, color: '#f43f5e' },
 ];
 
 const TYPE_COMPARISON = [
-  { type: 'Apartment', avgPrice: '₹62L', avgArea: '1,200 sqft', pricePerSqft: '₹5,200', availability: 18, trend: 'up', color: '#10b981' },
-  { type: 'Villa', avgPrice: '₹2.1Cr', avgArea: '2,800 sqft', pricePerSqft: '₹7,500', availability: 6, trend: 'up', color: '#f59e0b' },
-  { type: 'Plot', avgPrice: '₹1.2Cr', avgArea: '1,500 sqft', pricePerSqft: '₹8,000', availability: 8, trend: 'up', color: '#3b82f6' },
-  { type: 'Flat', avgPrice: '₹38L', avgArea: '850 sqft', pricePerSqft: '₹4,500', availability: 10, trend: 'down', color: '#8b5cf6' },
-  { type: 'Commercial', avgPrice: '₹1.8Cr', avgArea: '2,200 sqft', pricePerSqft: '₹8,200', availability: 3, trend: 'up', color: '#f43f5e' },
+  { type: 'Apartment', avgPrice: '₹1.05Cr', avgArea: '1,650 sqft', pricePerSqft: '₹9,200', availability: 25, trend: 'up', color: '#10b981' },
+  { type: 'Villa', avgPrice: '₹3.2Cr', avgArea: '3,200 sqft', pricePerSqft: '₹10,000', availability: 8, trend: 'up', color: '#f59e0b' },
+  { type: 'Plot', avgPrice: '₹1.1Cr', avgArea: '1,200 sqft', pricePerSqft: '₹9,200', availability: 12, trend: 'up', color: '#3b82f6' },
+  { type: 'Flat', avgPrice: '₹48L', avgArea: '950 sqft', pricePerSqft: '₹5,000', availability: 18, trend: 'up', color: '#8b5cf6' },
+  { type: 'Commercial', avgPrice: '₹1.5Cr', avgArea: '600 sqft', pricePerSqft: '₹25,000', availability: 5, trend: 'up', color: '#f43f5e' },
 ];
 
 const RADAR_DATA = [
-  { dimension: 'Affordability', Apartment: 85, Villa: 35, Plot: 55, Commercial: 30 },
-  { dimension: 'Space', Apartment: 50, Villa: 95, Plot: 80, Commercial: 65 },
-  { dimension: 'Investment Return', Apartment: 75, Villa: 70, Plot: 90, Commercial: 80 },
-  { dimension: 'Amenities', Apartment: 90, Villa: 85, Plot: 40, Commercial: 75 },
-  { dimension: 'Location Quality', Apartment: 80, Villa: 75, Plot: 60, Commercial: 85 },
-  { dimension: 'Resale Value', Apartment: 85, Villa: 80, Plot: 95, Commercial: 70 },
+  { dimension: 'Affordability', Apartment: 65, Villa: 25, Plot: 45, Commercial: 20 },
+  { dimension: 'Space', Apartment: 55, Villa: 95, Plot: 80, Commercial: 40 },
+  { dimension: 'Investment Return', Apartment: 80, Villa: 72, Plot: 88, Commercial: 85 },
+  { dimension: 'Amenities', Apartment: 90, Villa: 85, Plot: 35, Commercial: 70 },
+  { dimension: 'Location Quality', Apartment: 82, Villa: 78, Plot: 55, Commercial: 90 },
+  { dimension: 'Resale Value', Apartment: 88, Villa: 82, Plot: 92, Commercial: 75 },
 ];
 
 const SCATTER_DATA = [
-  { area: 650, price: 28, type: 'Apartment' }, { area: 850, price: 38, type: 'Flat' },
-  { area: 1100, price: 52, type: 'Apartment' }, { area: 1200, price: 62, type: 'Apartment' },
-  { area: 1350, price: 68, type: 'Apartment' }, { area: 1500, price: 85, type: 'Apartment' },
-  { area: 2200, price: 165, type: 'Villa' }, { area: 2800, price: 210, type: 'Villa' },
-  { area: 3500, price: 280, type: 'Villa' }, { area: 4200, price: 350, type: 'Villa' },
-  { area: 800, price: 48, type: 'Plot' }, { area: 1200, price: 96, type: 'Plot' },
-  { area: 1500, price: 120, type: 'Plot' }, { area: 2000, price: 160, type: 'Plot' },
-  { area: 2500, price: 200, type: 'Plot' }, { area: 1800, price: 140, type: 'Commercial' },
-  { area: 2200, price: 180, type: 'Commercial' }, { area: 3000, price: 255, type: 'Commercial' },
-  { area: 750, price: 34, type: 'Flat' }, { area: 900, price: 40, type: 'Flat' },
-  { area: 1050, price: 47, type: 'Flat' }, { area: 1600, price: 95, type: 'Apartment' },
-  { area: 5000, price: 420, type: 'Villa' }, { area: 3000, price: 240, type: 'Plot' },
+  { area: 1450, price: 85, type: 'Apartment' }, { area: 850, price: 32, type: 'Flat' },
+  { area: 1650, price: 115, type: 'Apartment' }, { area: 1850, price: 145, type: 'Apartment' },
+  { area: 1950, price: 195, type: 'Apartment' }, { area: 2100, price: 160, type: 'Apartment' },
+  { area: 2800, price: 350, type: 'Villa' }, { area: 3200, price: 280, type: 'Villa' },
+  { area: 3500, price: 380, type: 'Villa' }, { area: 2200, price: 180, type: 'Villa' },
+  { area: 1200, price: 95, type: 'Plot' }, { area: 1080, price: 55, type: 'Plot' },
+  { area: 1500, price: 138, type: 'Plot' }, { area: 1800, price: 165, type: 'Plot' },
+  { area: 2000, price: 185, type: 'Plot' }, { area: 500, price: 120, type: 'Commercial' },
+  { area: 450, price: 65, type: 'Commercial' }, { area: 600, price: 150, type: 'Commercial' },
+  { area: 950, price: 48, type: 'Flat' }, { area: 1050, price: 55, type: 'Flat' },
+  { area: 1500, price: 92, type: 'Apartment' }, { area: 5000, price: 420, type: 'Villa' },
 ];
 
 const PRICE_PER_SQFT_BY_TYPE = [
-  { type: 'Plot', pricePerSqft: 8000, color: '#3b82f6' },
-  { type: 'Commercial', pricePerSqft: 8200, color: '#f43f5e' },
-  { type: 'Villa', pricePerSqft: 7500, color: '#f59e0b' },
-  { type: 'Apartment', pricePerSqft: 5200, color: '#10b981' },
-  { type: 'Flat', pricePerSqft: 4500, color: '#8b5cf6' },
+  { type: 'Commercial', pricePerSqft: 25000, color: '#f43f5e' },
+  { type: 'Villa', pricePerSqft: 10000, color: '#f59e0b' },
+  { type: 'Apartment', pricePerSqft: 9200, color: '#10b981' },
+  { type: 'Plot', pricePerSqft: 9200, color: '#3b82f6' },
+  { type: 'Flat', pricePerSqft: 5000, color: '#8b5cf6' },
 ];
 
 const SCATTER_COLORS: Record<string, string> = {
@@ -152,13 +152,14 @@ const SECTOR_PRICE_COLORS: Record<string, string> = {
   'Sector 150': '#10b981',
   'Sector 137': '#059669',
   'Sector 128': '#0d9488',
-  'Sector 143': '#14b8a6',
-  'Sector 50': '#f59e0b',
-  'Sector 104': '#d97706',
-  'Sector 93': '#b45309',
-  'Sector 62': '#92400e',
-  'Sector 45': '#78350f',
-  'Gr. Noida West': '#f43f5e',
+  'Sector 74': '#14b8a6',
+  'Sector 18': '#f59e0b',
+  'Sector 44': '#d97706',
+  'Sector 50': '#b45309',
+  'Sector 93': '#92400e',
+  'Sector 62': '#78350f',
+  'Sector 104': '#f43f5e',
+  'Gr. Noida West': '#8b5cf6',
 };
 
 // ─── HELPERS ────────────────────────────────────────────────────────────
@@ -314,22 +315,12 @@ function TimelineTab({ yearFilter, visibleTypes, isTotalAvg }: {
 
   return (
     <div className="space-y-6">
-      <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="w-4 h-4 text-amber-500" />
-            {isTotalAvg ? 'Total Average Price (Lakhs)' : 'Avg. Price per Sq.ft'} — Noida (2019-2025)
-          </div>
-          <div className="flex items-center gap-3 flex-wrap">
-            {PROPERTY_TYPE_CONFIG.map((pt) => (
-              <div key={pt.key} className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: pt.color }} />
-                <span className="text-xs text-muted-foreground hidden sm:inline">{pt.label}</span>
-              </div>
-            ))}
-          </div>
+      <div className="bg-card border border-border/50 rounded-2xl p-3 sm:p-4 md:p-6 shadow-sm overflow-x-auto">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+          <Clock className="w-4 h-4 text-amber-500" />
+          {isTotalAvg ? 'Total Average Price (Lakhs)' : 'Avg. Price per Sq.ft'} — Noida (2019-2025)
         </div>
-        <div className="w-full h-[280px] sm:h-[350px]">
+        <div className="w-full h-[220px] sm:h-[280px] md:h-[350px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
@@ -374,7 +365,7 @@ function TimelineTab({ yearFilter, visibleTypes, isTotalAvg }: {
       </div>
 
       {/* YoY Growth Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
         {yoyGrowth.map((item) => {
           const isPositive = item.growth > 0;
           return (
@@ -425,12 +416,12 @@ function BySectorTab() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+      <div className="bg-card border border-border/50 rounded-2xl p-3 sm:p-4 md:p-6 shadow-sm">
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
           <MapPin className="w-4 h-4 text-amber-500" />
           Sector-wise Average Property Prices & Areas
         </div>
-        <div className="w-full h-[300px] sm:h-[380px]">
+        <div className="w-full h-[240px] sm:h-[300px] md:h-[380px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={barData} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
@@ -573,12 +564,12 @@ function ByTypeTab() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Pie Chart */}
-        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div className="bg-card border border-border/50 rounded-2xl p-3 sm:p-4 md:p-6 shadow-sm">
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
             <Building2 className="w-4 h-4 text-amber-500" />
             Property Distribution by Type
           </div>
-          <div className="w-full h-[280px] sm:h-[320px]">
+          <div className="w-full h-[220px] sm:h-[280px] md:h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -613,12 +604,12 @@ function ByTypeTab() {
         </div>
 
         {/* Radar Chart */}
-        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div className="bg-card border border-border/50 rounded-2xl p-3 sm:p-4 md:p-6 shadow-sm">
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
             <Warehouse className="w-4 h-4 text-emerald-500" />
             Type Comparison Across Dimensions
           </div>
-          <div className="w-full h-[280px] sm:h-[320px]">
+          <div className="w-full h-[220px] sm:h-[280px] md:h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="70%" data={RADAR_DATA}>
                 <PolarGrid stroke="hsl(var(--border))" opacity={0.5} />
@@ -665,12 +656,12 @@ function ByTypeTab() {
       </div>
 
       {/* Type Comparison Table */}
-      <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm overflow-x-auto">
+      <div className="bg-card border border-border/50 rounded-2xl p-3 sm:p-4 md:p-6 shadow-sm overflow-x-auto">
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
           <Landmark className="w-4 h-4 text-amber-500" />
           Detailed Type Comparison
         </div>
-        <table className="w-full text-xs sm:text-sm">
+        <table className="w-full text-[10px] sm:text-xs md:text-sm">
           <thead>
             <tr className="border-b border-border/50">
               <th className="text-left py-2 px-3 text-muted-foreground font-medium">Type</th>
@@ -724,12 +715,12 @@ function AreaAnalysisTab() {
   return (
     <div className="space-y-6">
       {/* Scatter Plot */}
-      <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+      <div className="bg-card border border-border/50 rounded-2xl p-3 sm:p-4 md:p-6 shadow-sm">
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
           <Building2 className="w-4 h-4 text-amber-500" />
           Area vs Price Distribution
         </div>
-        <div className="w-full h-[300px] sm:h-[380px]">
+        <div className="w-full h-[240px] sm:h-[300px] md:h-[380px]">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
@@ -831,9 +822,9 @@ function AreaAnalysisTab() {
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Area Range (sqft)</p>
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { label: 'Min', value: '500', sub: 'Flat' },
+                  { label: 'Min', value: '450', sub: 'Commercial' },
                   { label: 'Max', value: '5,000', sub: 'Villa' },
-                  { label: 'Average', value: '1,820', sub: 'All Types' },
+                  { label: 'Average', value: '1,540', sub: 'All Types' },
                 ].map((item) => (
                   <div key={item.label} className="bg-muted/30 rounded-lg p-3 text-center">
                     <p className="text-[10px] text-muted-foreground">{item.label}</p>
@@ -848,8 +839,8 @@ function AreaAnalysisTab() {
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { label: 'Min', value: '₹3,900', sub: 'Gr. Noida W' },
-                  { label: 'Max', value: '₹8,200', sub: 'Commercial' },
-                  { label: 'Average', value: '₹5,100', sub: 'All Types' },
+                  { label: 'Max', value: '₹25,000', sub: 'Commercial' },
+                  { label: 'Average', value: '₹9,200', sub: 'Apartment Avg' },
                 ].map((item) => (
                   <div key={item.label} className="bg-muted/30 rounded-lg p-3 text-center">
                     <p className="text-[10px] text-muted-foreground">{item.label}</p>
@@ -863,9 +854,9 @@ function AreaAnalysisTab() {
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Total Price Range</p>
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { label: 'Min', value: '₹25L', sub: 'Flat, GNW' },
-                  { label: 'Max', value: '₹4.2Cr', sub: 'Villa, S-150' },
-                  { label: 'Average', value: '₹1.2Cr', sub: 'All Types' },
+                  { label: 'Min', value: '₹32L', sub: 'Flat, GNW' },
+                  { label: 'Max', value: '₹3.5Cr', sub: 'Luxury, S-94' },
+                  { label: 'Average', value: '₹1.05Cr', sub: 'Apartment Avg' },
                 ].map((item) => (
                   <div key={item.label} className="bg-muted/30 rounded-lg p-3 text-center">
                     <p className="text-[10px] text-muted-foreground">{item.label}</p>
@@ -935,9 +926,9 @@ export default function NoidaAnalysisSection() {
           className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
         >
           {[
-            { label: 'Total Properties', value: 45, prefix: '', suffix: '+', icon: Building2, color: 'text-emerald-500' },
-            { label: 'Avg Price/sqft', value: 5100, prefix: '₹', suffix: '', icon: IndianRupee, color: 'text-amber-500' },
-            { label: 'YoY Growth', value: 85, prefix: '+', suffix: '%', icon: TrendingUp, color: 'text-emerald-500', divideBy10: true },
+            { label: 'Total Properties', value: 68, prefix: '', suffix: '+', icon: Building2, color: 'text-emerald-500' },
+            { label: 'Avg Price/sqft', value: 9200, prefix: '₹', suffix: '', icon: IndianRupee, color: 'text-amber-500' },
+            { label: 'YoY Growth', value: 92, prefix: '+', suffix: '%', icon: TrendingUp, color: 'text-emerald-500', divideBy10: true },
             { label: 'Top Sector', value: 150, prefix: 'S-', suffix: '', icon: MapPin, color: 'text-amber-500' },
           ].map((stat) => (
             <Card key={stat.label} className="group hover:shadow-lg hover:shadow-amber-500/5 transition-all duration-300 border-border/50 hover:border-amber-200 dark:hover:border-amber-800">

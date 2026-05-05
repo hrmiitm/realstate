@@ -82,7 +82,7 @@ export default function ContactSection() {
           </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-10">
           {/* Contact Info */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -204,7 +204,7 @@ export default function ContactSection() {
           >
             <form
               onSubmit={handleSubmit}
-              className="p-6 sm:p-8 rounded-2xl bg-card border border-border/50 shadow-xl shadow-amber-500/5 relative overflow-hidden"
+              className="p-4 sm:p-6 md:p-8 rounded-2xl bg-card border border-border/50 shadow-xl shadow-amber-500/5 relative overflow-hidden"
             >
               {/* Form top gradient accent */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-emerald-500 to-amber-500" />
