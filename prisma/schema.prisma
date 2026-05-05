@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Property {
+  id          String   @id @default(cuid())
+  title       String
+  type        String   // plot, flat, villa, apartment, commercial
+  location    String
+  city        String
+  price       Float
+  area        Float    // in sq ft
+  bedrooms    Int?
+  bathrooms   Int?
+  description String
+  image       String   // image path
+  featured    Boolean  @default(false)
+  status      String   @default("available") // available, sold, upcoming
+  amenities   String?  // comma-separated amenities
+  facing      String?  // north, south, east, west
+  reraId      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  message   String
+  propertyInterest String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
