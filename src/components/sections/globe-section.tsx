@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { MapPin, Building2, ArrowLeft, Sparkles, TrendingUp, Globe as GlobeIcon, Filter, BarChart3, RotateCcw, Layers, DollarSign, Home, TreePine, Train, Waves, Activity, Eye, MonitorSmartphone } from 'lucide-react';
+import globeContent from '@content/globe.json';
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 const GLOBE_RADIUS = 2;
@@ -31,26 +32,14 @@ function detectQuality(): { isMobile: boolean; isLowEnd: boolean; segments: numb
 
 const QUALITY = detectQuality();
 
-const CITIES = [
-  { name: 'Noida', lat: 28.5355, lng: 77.391, primary: true, properties: 8, value: '₹5Cr+' },
-  { name: 'Gurgaon', lat: 28.4595, lng: 77.0266, primary: false, properties: 4, value: '₹3Cr+' },
-  { name: 'Faridabad', lat: 28.4089, lng: 77.3178, primary: false, properties: 3, value: '₹2Cr+' },
-  { name: 'Delhi', lat: 28.7041, lng: 77.1025, primary: false, properties: 5, value: '₹4Cr+' },
-] as const;
+const CITIES = globeContent.cities.map((c) => ({
+  name: c.name, lat: c.lat, lng: c.lng, primary: c.primary, properties: c.properties, value: c.value,
+})) as readonly { name: string; lat: number; lng: number; primary: boolean; properties: number; value: string }[];
 
 // ─── NOIDA Sector Data (with real pricing) ──────────────────────────────────
-const NOIDA_SECTORS = [
-  { name: 'Sector 150', x: 0.0, z: -0.55, price: '₹12,050/sqft', growth: '9.5% YoY', type: 'Premium Residential' as const },
-  { name: 'Sector 137', x: 0.45, z: -0.15, price: '₹8,200/sqft', growth: '7.2% YoY', type: 'Mid-Range' as const },
-  { name: 'Sector 128', x: -0.45, z: 0.35, price: '₹7,500/sqft', growth: '6.8% YoY', type: 'Established' as const },
-  { name: 'Sector 104', x: -0.55, z: -0.3, price: '₹5,247/sqft', growth: '5.5% YoY', type: 'Affordable' as const },
-  { name: 'Sector 93', x: 0.55, z: 0.3, price: '₹5,800/sqft', growth: '5.2% YoY', type: 'Developing' as const },
-  { name: 'Sector 62', x: -0.3, z: -0.5, price: '₹5,500/sqft', growth: '4.8% YoY', type: 'IT Hub' as const },
-  { name: 'Sector 50', x: 0.2, z: 0.5, price: '₹6,000/sqft', growth: '5.5% YoY', type: 'Mixed Use' as const },
-  { name: 'Sector 45', x: 0.55, z: 0.0, price: '₹5,200/sqft', growth: '4.5% YoY', type: 'Residential' as const },
-  { name: 'Sector 18', x: 0.0, z: 0.55, price: '₹8,500/sqft', growth: '8.2% YoY', type: 'Commercial Hub' as const },
-  { name: 'Sector 94', x: -0.15, z: -0.4, price: '₹11,000/sqft', growth: '9.0% YoY', type: 'Luxury' as const },
-] as const;
+const NOIDA_SECTORS = globeContent.noidaSectors.map((s) => ({
+  name: s.name, x: s.x, z: s.z, price: s.price, growth: s.growth, type: s.type as 'Premium Residential' | 'Mid-Range' | 'Established' | 'Affordable' | 'Developing' | 'IT Hub' | 'Mixed Use' | 'Residential' | 'Commercial Hub' | 'Luxury',
+}));
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 function latLngToVector3(lat: number, lng: number, radius: number): [number, number, number] {

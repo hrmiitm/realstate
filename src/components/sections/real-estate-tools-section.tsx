@@ -14,6 +14,9 @@ import {
   Wallet,
   Ruler,
   PieChart as PieChartIcon,
+  Receipt,
+  PiggyBank,
+  Building2,
 } from 'lucide-react';
 import toolsContent from '@content/tools.json';
 import { Card, CardContent } from '@/components/ui/card';
@@ -248,11 +251,6 @@ function ROICalculator() {
     return { appreciation, totalRental, totalReturn, roi, annualizedReturn, rentalYield, purchase, current };
   }, [purchasePrice, currentValue, rentalIncome, holdingPeriod]);
 
-  const chartData = [
-    { name: 'Appreciation', value: Math.max(results.appreciation, 0), color: '#10b981' },
-    { name: 'Rental Income', value: results.totalRental, color: '#f59e0b' },
-  ];
-
   const barData = [
     { name: 'Rental Yield', value: parseFloat(results.rentalYield.toFixed(1)), fill: '#f59e0b' },
     { name: 'Appreciation %', value: parseFloat(((results.current - results.purchase) / Math.max(results.purchase, 1) * 100 / Math.max(parseFloat(holdingPeriod) || 1, 1)).toFixed(1)), fill: '#10b981' },
@@ -273,13 +271,7 @@ function ROICalculator() {
               <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Purchase Price</Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="number"
-                  value={purchasePrice}
-                  onChange={(e) => setPurchasePrice(e.target.value)}
-                  className="pl-9"
-                  placeholder="Purchase price"
-                />
+                <Input type="number" value={purchasePrice} onChange={(e) => setPurchasePrice(e.target.value)} className="pl-9" placeholder="Purchase price" />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1">{formatIndianCurrency(parseFloat(purchasePrice) || 0)}</p>
             </div>
@@ -288,13 +280,7 @@ function ROICalculator() {
               <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Current Market Value</Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="number"
-                  value={currentValue}
-                  onChange={(e) => setCurrentValue(e.target.value)}
-                  className="pl-9"
-                  placeholder="Current value"
-                />
+                <Input type="number" value={currentValue} onChange={(e) => setCurrentValue(e.target.value)} className="pl-9" placeholder="Current value" />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1">{formatIndianCurrency(parseFloat(currentValue) || 0)}</p>
             </div>
@@ -303,26 +289,13 @@ function ROICalculator() {
               <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Monthly Rental Income</Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="number"
-                  value={rentalIncome}
-                  onChange={(e) => setRentalIncome(e.target.value)}
-                  className="pl-9"
-                  placeholder="Monthly rent"
-                />
+                <Input type="number" value={rentalIncome} onChange={(e) => setRentalIncome(e.target.value)} className="pl-9" placeholder="Monthly rent" />
               </div>
             </div>
 
             <div>
               <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Holding Period (Years)</Label>
-              <Input
-                type="number"
-                value={holdingPeriod}
-                onChange={(e) => setHoldingPeriod(e.target.value)}
-                placeholder="Years"
-                min="1"
-                max="30"
-              />
+              <Input type="number" value={holdingPeriod} onChange={(e) => setHoldingPeriod(e.target.value)} placeholder="Years" min="1" max="30" />
             </div>
           </div>
         </div>
@@ -343,17 +316,16 @@ function ROICalculator() {
               <p className="text-[10px] text-muted-foreground">ROI</p>
               <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{results.roi.toFixed(1)}%</p>
             </div>
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 text-center">
+            <div className="bg-teal-50 dark:bg-teal-900/20 rounded-xl p-3 text-center">
               <p className="text-[10px] text-muted-foreground">Annualized Return</p>
-              <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{results.annualizedReturn.toFixed(1)}%</p>
+              <p className="text-lg font-bold text-teal-600 dark:text-teal-400">{results.annualizedReturn.toFixed(1)}%</p>
             </div>
-            <div className="bg-purple-50 dark:bg-purple-900/20 rounded-xl p-3 text-center">
+            <div className="bg-orange-50 dark:bg-orange-900/20 rounded-xl p-3 text-center">
               <p className="text-[10px] text-muted-foreground">Rental Yield</p>
-              <p className="text-lg font-bold text-purple-600 dark:text-purple-400">{results.rentalYield.toFixed(1)}%</p>
+              <p className="text-lg font-bold text-orange-600 dark:text-orange-400">{results.rentalYield.toFixed(1)}%</p>
             </div>
           </div>
 
-          {/* Bar Chart - Rental Yield vs Appreciation */}
           <div className="w-full h-[180px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={barData} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
@@ -406,7 +378,7 @@ function AffordabilityCalculator() {
     const rate = parseFloat(interestRate) || 8.5;
     const tenure = parseFloat(loanTenure) || 20;
 
-    const availableIncome = income * 0.5 - emi; // 50% of income minus existing EMI
+    const availableIncome = income * 0.5 - emi;
     const monthlyRate = rate / 12 / 100;
     const totalMonths = tenure * 12;
 
@@ -415,11 +387,10 @@ function AffordabilityCalculator() {
       maxLoan = availableIncome * ((Math.pow(1 + monthlyRate, totalMonths) - 1) / (monthlyRate * Math.pow(1 + monthlyRate, totalMonths)));
     }
 
-    const maxPropertyValue = maxLoan / 0.8; // 80% loan, 20% down payment
+    const maxPropertyValue = maxLoan / 0.8;
     const downPayment = maxPropertyValue - maxLoan;
     const monthlyEMI = availableIncome;
 
-    // Affordability gauge segments
     const emiRatio = income > 0 ? (emi / income) * 100 : 0;
     const newEmiRatio = income > 0 ? (availableIncome / income) * 100 : 0;
     const surplusRatio = Math.max(100 - emiRatio - newEmiRatio, 0);
@@ -448,13 +419,7 @@ function AffordabilityCalculator() {
               <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Monthly Income</Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="number"
-                  value={monthlyIncome}
-                  onChange={(e) => setMonthlyIncome(e.target.value)}
-                  className="pl-9"
-                  placeholder="Monthly income"
-                />
+                <Input type="number" value={monthlyIncome} onChange={(e) => setMonthlyIncome(e.target.value)} className="pl-9" placeholder="Monthly income" />
               </div>
               <p className="text-[10px] text-muted-foreground mt-1">{formatIndianCurrency(parseFloat(monthlyIncome) || 0)}/month</p>
             </div>
@@ -463,13 +428,7 @@ function AffordabilityCalculator() {
               <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Existing EMIs</Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="number"
-                  value={existingEMI}
-                  onChange={(e) => setExistingEMI(e.target.value)}
-                  className="pl-9"
-                  placeholder="Existing EMIs"
-                />
+                <Input type="number" value={existingEMI} onChange={(e) => setExistingEMI(e.target.value)} className="pl-9" placeholder="Existing EMIs" />
               </div>
             </div>
 
@@ -477,14 +436,7 @@ function AffordabilityCalculator() {
               <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Interest Rate (%)</Label>
               <div className="relative">
                 <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="number"
-                  value={interestRate}
-                  onChange={(e) => setInterestRate(e.target.value)}
-                  className="pl-9"
-                  placeholder="Interest rate"
-                  step="0.1"
-                />
+                <Input type="number" value={interestRate} onChange={(e) => setInterestRate(e.target.value)} className="pl-9" placeholder="Interest rate" step="0.1" />
               </div>
             </div>
 
@@ -492,15 +444,7 @@ function AffordabilityCalculator() {
               <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Loan Tenure (Years)</Label>
               <div className="relative">
                 <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="number"
-                  value={loanTenure}
-                  onChange={(e) => setLoanTenure(e.target.value)}
-                  className="pl-9"
-                  placeholder="Tenure"
-                  min="1"
-                  max="30"
-                />
+                <Input type="number" value={loanTenure} onChange={(e) => setLoanTenure(e.target.value)} className="pl-9" placeholder="Tenure" min="1" max="30" />
               </div>
             </div>
           </div>
@@ -513,7 +457,6 @@ function AffordabilityCalculator() {
             Affordability Analysis
           </div>
 
-          {/* Gauge Chart */}
           <div className="w-full h-[180px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -546,7 +489,6 @@ function AffordabilityCalculator() {
             </ResponsiveContainer>
           </div>
 
-          {/* Gauge Legend */}
           <div className="flex items-center justify-center gap-4 mb-4 flex-wrap">
             {gaugeData.map((item) => (
               <div key={item.name} className="flex items-center gap-1.5">
@@ -565,13 +507,13 @@ function AffordabilityCalculator() {
               <span className="text-xs text-muted-foreground">Max Property Value (80% loan)</span>
               <span className="text-lg font-bold text-amber-600 dark:text-amber-400">{formatIndianCurrency(results.maxPropertyValue)}</span>
             </div>
-            <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+            <div className="flex items-center justify-between p-3 bg-teal-50 dark:bg-teal-900/20 rounded-xl">
               <span className="text-xs text-muted-foreground">Down Payment (20%)</span>
-              <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{formatIndianCurrency(results.downPayment)}</span>
+              <span className="text-sm font-bold text-teal-600 dark:text-teal-400">{formatIndianCurrency(results.downPayment)}</span>
             </div>
-            <div className="flex items-center justify-between p-3 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
+            <div className="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-900/20 rounded-xl">
               <span className="text-xs text-muted-foreground">Monthly EMI</span>
-              <span className="text-sm font-bold text-purple-600 dark:text-purple-400">{formatIndianCurrency(results.monthlyEMI)}/mo</span>
+              <span className="text-sm font-bold text-orange-600 dark:text-orange-400">{formatIndianCurrency(results.monthlyEMI)}/mo</span>
             </div>
           </div>
         </div>
@@ -700,6 +642,510 @@ function AreaConverter() {
   );
 }
 
+// ─── PROPERTY TAX CALCULATOR ────────────────────────────────────────────
+
+const PROPERTY_TAX_RATES: Record<string, Record<string, number>> = (toolsContent as any).propertyTaxRates || {
+  'Noida': { 'Residential': 12.5, 'Commercial': 20 },
+  'Gurgaon': { 'Residential': 7.5, 'Commercial': 15 },
+  'Faridabad': { 'Residential': 7.5, 'Commercial': 15 },
+  'Delhi': { 'Residential': 12, 'Commercial': 15 },
+};
+
+function PropertyTaxCalculator() {
+  const [propertyValue, setPropertyValue] = useState<string>('5000000');
+  const [city, setCity] = useState('Noida');
+  const [propertyType, setPropertyType] = useState('Residential');
+
+  const results = useMemo(() => {
+    const value = parseFloat(propertyValue) || 0;
+    const rate = PROPERTY_TAX_RATES[city]?.[propertyType] || 12.5;
+    const annualTax = (value * rate) / 100;
+    const monthlyTax = annualTax / 12;
+
+    return { annualTax, monthlyTax, rate, value };
+  }, [propertyValue, city, propertyType]);
+
+  // Comparison chart data across cities
+  const comparisonData = useMemo(() => {
+    return Object.entries(PROPERTY_TAX_RATES).map(([cityName, types]) => ({
+      city: cityName,
+      residential: parseFloat(((results.value * (types.Residential || 0)) / 100).toFixed(0)),
+      commercial: parseFloat(((results.value * (types.Commercial || 0)) / 100).toFixed(0)),
+    }));
+  }, [results.value]);
+
+  const chartData = [
+    { name: 'Property Value', value: results.value - results.annualTax, color: '#10b981' },
+    { name: 'Annual Tax', value: results.annualTax, color: '#f59e0b' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Input Panel */}
+        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
+            <Receipt className="w-4 h-4 text-amber-500" />
+            Property Tax Calculator
+          </div>
+
+          <div className="space-y-5">
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Property Value</Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  type="number"
+                  value={propertyValue}
+                  onChange={(e) => setPropertyValue(e.target.value)}
+                  className="pl-9"
+                  placeholder="Enter property value"
+                />
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-1">
+                {formatIndianCurrency(parseFloat(propertyValue) || 0)}
+              </p>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">City</Label>
+              <Select value={city} onValueChange={setCity}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.keys(PROPERTY_TAX_RATES).map((c) => (
+                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Property Type</Label>
+              <Select value={propertyType} onValueChange={setPropertyType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Residential">Residential</SelectItem>
+                  <SelectItem value="Commercial">Commercial</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3 border border-amber-200/50 dark:border-amber-800/30">
+              <p className="text-[10px] text-amber-700 dark:text-amber-300 font-medium mb-1">Tax Rate ({city} - {propertyType})</p>
+              <p className="text-sm font-bold text-amber-600 dark:text-amber-400">{results.rate}% of property value</p>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] text-amber-600 dark:text-amber-400">
+                <div>Residential: {PROPERTY_TAX_RATES[city]?.Residential}%</div>
+                <div>Commercial: {PROPERTY_TAX_RATES[city]?.Commercial}%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Panel */}
+        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
+            <PieChartIcon className="w-4 h-4 text-emerald-500" />
+            Tax Breakdown
+          </div>
+
+          {/* Annual & Monthly Summary */}
+          <div className="grid grid-cols-2 gap-3 mb-5">
+            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3 text-center">
+              <p className="text-[10px] text-muted-foreground">Annual Tax</p>
+              <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{formatIndianCurrency(results.annualTax)}</p>
+            </div>
+            <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3 text-center">
+              <p className="text-[10px] text-muted-foreground">Monthly Tax</p>
+              <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{formatIndianCurrency(results.monthlyTax)}</p>
+            </div>
+          </div>
+
+          {/* Comparison Chart */}
+          <div className="w-full h-[200px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={comparisonData} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                <XAxis dataKey="city" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} tickFormatter={(v: number) => formatIndianCurrency(v)} />
+                <Tooltip formatter={(value: number) => [formatFullIndian(value), '']} contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border)/0.5)', borderRadius: '12px', fontSize: '12px' }} />
+                <Legend wrapperStyle={{ fontSize: '10px' }} />
+                <Bar dataKey="residential" name="Residential" fill="#10b981" radius={[4, 4, 0, 0]} animationDuration={800} />
+                <Bar dataKey="commercial" name="Commercial" fill="#f59e0b" radius={[4, 4, 0, 0]} animationDuration={800} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="mt-4 space-y-3">
+            <div className="flex items-center justify-between p-3 bg-gradient-to-r from-amber-50 to-emerald-50 dark:from-amber-900/20 dark:to-emerald-900/20 rounded-xl border border-amber-200/50 dark:border-amber-800/30">
+              <span className="text-xs font-medium text-foreground">Effective Tax Rate</span>
+              <span className="text-lg font-bold gradient-text">{results.rate}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── HOME LOAN ELIGIBILITY CALCULATOR ───────────────────────────────────
+
+function HomeLoanEligibilityCalculator() {
+  const [monthlyIncome, setMonthlyIncome] = useState<string>('80000');
+  const [existingEMI, setExistingEMI] = useState<string>('10000');
+  const [coApplicantIncome, setCoApplicantIncome] = useState<string>('40000');
+  const [interestRate, setInterestRate] = useState<string>('8.5');
+  const [tenure, setTenure] = useState<string>('20');
+
+  const results = useMemo(() => {
+    const income = parseFloat(monthlyIncome) || 0;
+    const existingEmi = parseFloat(existingEMI) || 0;
+    const coIncome = parseFloat(coApplicantIncome) || 0;
+    const rate = parseFloat(interestRate) || 8.5;
+    const tenureYears = parseFloat(tenure) || 20;
+
+    const totalIncome = income + coIncome;
+    const foir = 0.50; // 50% Fixed Obligation to Income Ratio
+    const maxEMI = totalIncome * foir - existingEmi;
+    const monthlyRate = rate / 12 / 100;
+    const totalMonths = tenureYears * 12;
+
+    let eligibleLoan = 0;
+    if (monthlyRate > 0 && maxEMI > 0) {
+      eligibleLoan = maxEMI * ((Math.pow(1 + monthlyRate, totalMonths) - 1) / (monthlyRate * Math.pow(1 + monthlyRate, totalMonths)));
+    }
+
+    const downPayment = eligibleLoan * 0.25; // 20% down payment
+    const maxPropertyValue = eligibleLoan + downPayment;
+    const calculatedEMI = maxEMI;
+
+    return { totalIncome, maxEMI, eligibleLoan, downPayment, maxPropertyValue, calculatedEMI, foir: foir * 100 };
+  }, [monthlyIncome, existingEMI, coApplicantIncome, interestRate, tenure]);
+
+  const breakdownData = [
+    { name: 'Existing EMI', value: parseFloat(existingEMI) || 0, color: '#f43f5e' },
+    { name: 'Available for New EMI', value: Math.max(results.maxEMI, 0), color: '#10b981' },
+    { name: 'Surplus', value: Math.max(results.totalIncome - (parseFloat(existingEMI) || 0) - Math.max(results.maxEMI, 0), 0), color: '#e5e7eb' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Input Panel */}
+        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
+            <PiggyBank className="w-4 h-4 text-amber-500" />
+            Home Loan Eligibility Calculator
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Monthly Income</Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input type="number" value={monthlyIncome} onChange={(e) => setMonthlyIncome(e.target.value)} className="pl-9" placeholder="Your monthly income" />
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-1">{formatIndianCurrency(parseFloat(monthlyIncome) || 0)}/month</p>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Co-Applicant Income</Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input type="number" value={coApplicantIncome} onChange={(e) => setCoApplicantIncome(e.target.value)} className="pl-9" placeholder="Co-applicant income" />
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-1">{formatIndianCurrency(parseFloat(coApplicantIncome) || 0)}/month</p>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Existing EMIs</Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input type="number" value={existingEMI} onChange={(e) => setExistingEMI(e.target.value)} className="pl-9" placeholder="Total existing EMIs" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Interest Rate (%)</Label>
+                <div className="relative">
+                  <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input type="number" value={interestRate} onChange={(e) => setInterestRate(e.target.value)} className="pl-9" placeholder="Rate" step="0.1" />
+                </div>
+              </div>
+              <div>
+                <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Tenure (Years)</Label>
+                <div className="relative">
+                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input type="number" value={tenure} onChange={(e) => setTenure(e.target.value)} className="pl-9" placeholder="Years" min="1" max="30" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3 border border-emerald-200/50 dark:border-emerald-800/30">
+              <p className="text-[10px] text-emerald-700 dark:text-emerald-300 font-medium mb-1">FOIR (Fixed Obligation to Income Ratio)</p>
+              <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{results.foir}% of total income</p>
+              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1">Total combined income: {formatIndianCurrency(results.totalIncome)}/month</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Panel */}
+        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
+            <Wallet className="w-4 h-4 text-emerald-500" />
+            Eligibility Results
+          </div>
+
+          {/* Income Breakdown Pie */}
+          <div className="w-full h-[180px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={breakdownData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={50}
+                  outerRadius={80}
+                  paddingAngle={2}
+                  dataKey="value"
+                  animationDuration={800}
+                >
+                  {breakdownData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} stroke="transparent" />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(value: number) => [formatFullIndian(value), '']}
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border)/0.5)',
+                    borderRadius: '12px',
+                    fontSize: '12px',
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="flex items-center justify-center gap-4 mb-4 flex-wrap">
+            {breakdownData.map((item) => (
+              <div key={item.name} className="flex items-center gap-1.5">
+                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                <span className="text-[10px] text-muted-foreground">{item.name}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl">
+              <span className="text-xs text-muted-foreground">Max Eligible Loan</span>
+              <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{formatIndianCurrency(results.eligibleLoan)}</span>
+            </div>
+            <div className="flex items-center justify-between p-3 bg-amber-50 dark:bg-amber-900/20 rounded-xl">
+              <span className="text-xs text-muted-foreground">Max Property Value</span>
+              <span className="text-lg font-bold text-amber-600 dark:text-amber-400">{formatIndianCurrency(results.maxPropertyValue)}</span>
+            </div>
+            <div className="flex items-center justify-between p-3 bg-teal-50 dark:bg-teal-900/20 rounded-xl">
+              <span className="text-xs text-muted-foreground">Required Down Payment (~20%)</span>
+              <span className="text-sm font-bold text-teal-600 dark:text-teal-400">{formatIndianCurrency(results.downPayment)}</span>
+            </div>
+            <div className="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-900/20 rounded-xl">
+              <span className="text-xs text-muted-foreground">EMI for Eligible Loan</span>
+              <span className="text-sm font-bold text-orange-600 dark:text-orange-400">{formatIndianCurrency(results.calculatedEMI)}/mo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── RENTAL YIELD CALCULATOR ────────────────────────────────────────────
+
+function RentalYieldCalculator() {
+  const [purchasePrice, setPurchasePrice] = useState<string>('5000000');
+  const [monthlyRent, setMonthlyRent] = useState<string>('20000');
+  const [annualMaintenance, setAnnualMaintenance] = useState<string>('24000');
+  const [appreciation, setAppreciation] = useState<string>('5');
+
+  const results = useMemo(() => {
+    const price = parseFloat(purchasePrice) || 0;
+    const rent = parseFloat(monthlyRent) || 0;
+    const maintenance = parseFloat(annualMaintenance) || 0;
+    const apprec = parseFloat(appreciation) || 0;
+
+    const annualRent = rent * 12;
+    const netAnnualIncome = annualRent - maintenance;
+    const grossYield = price > 0 ? (annualRent / price) * 100 : 0;
+    const netYield = price > 0 ? (netAnnualIncome / price) * 100 : 0;
+    const totalROI = netYield + apprec;
+
+    return { annualRent, netAnnualIncome, grossYield, netYield, totalROI, apprec };
+  }, [purchasePrice, monthlyRent, annualMaintenance, appreciation]);
+
+  const yieldData = [
+    { name: 'Gross Yield', value: parseFloat(results.grossYield.toFixed(2)), fill: '#f59e0b' },
+    { name: 'Net Yield', value: parseFloat(results.netYield.toFixed(2)), fill: '#10b981' },
+    { name: 'Appreciation', value: parseFloat(results.apprec.toFixed(2)), fill: '#06b6d4' },
+  ];
+
+  const incomeData = [
+    { name: 'Annual Rent', value: results.annualRent, color: '#10b981' },
+    { name: 'Maintenance', value: parseFloat(annualMaintenance) || 0, color: '#f43f5e' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Input Panel */}
+        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
+            <Building2 className="w-4 h-4 text-amber-500" />
+            Rental Yield Calculator
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Property Purchase Price</Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input type="number" value={purchasePrice} onChange={(e) => setPurchasePrice(e.target.value)} className="pl-9" placeholder="Purchase price" />
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-1">{formatIndianCurrency(parseFloat(purchasePrice) || 0)}</p>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Monthly Rent</Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input type="number" value={monthlyRent} onChange={(e) => setMonthlyRent(e.target.value)} className="pl-9" placeholder="Monthly rent" />
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-1">{formatIndianCurrency(parseFloat(monthlyRent) || 0)}/month</p>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Annual Maintenance</Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input type="number" value={annualMaintenance} onChange={(e) => setAnnualMaintenance(e.target.value)} className="pl-9" placeholder="Annual maintenance cost" />
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-muted-foreground mb-1.5 block">Expected Annual Appreciation (%)</Label>
+              <div className="relative">
+                <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input type="number" value={appreciation} onChange={(e) => setAppreciation(e.target.value)} className="pl-9" placeholder="Appreciation %" step="0.5" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Panel */}
+        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
+            <TrendingUp className="w-4 h-4 text-emerald-500" />
+            Yield Analysis
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 mb-5">
+            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3 text-center">
+              <p className="text-[10px] text-muted-foreground">Gross Yield</p>
+              <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{results.grossYield.toFixed(2)}%</p>
+            </div>
+            <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3 text-center">
+              <p className="text-[10px] text-muted-foreground">Net Yield</p>
+              <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{results.netYield.toFixed(2)}%</p>
+            </div>
+            <div className="bg-cyan-50 dark:bg-cyan-900/20 rounded-xl p-3 text-center">
+              <p className="text-[10px] text-muted-foreground">Total ROI</p>
+              <p className="text-lg font-bold text-cyan-600 dark:text-cyan-400">{results.totalROI.toFixed(2)}%</p>
+            </div>
+          </div>
+
+          {/* Yield Comparison Bar Chart */}
+          <div className="w-full h-[180px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={yieldData} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} tickFormatter={(v: number) => `${v}%`} />
+                <Tooltip formatter={(value: number) => [`${value}%`, '']} contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border)/0.5)', borderRadius: '12px', fontSize: '12px' }} />
+                <Bar dataKey="value" radius={[4, 4, 0, 0]} animationDuration={800}>
+                  {yieldData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="mt-4 space-y-3">
+            <div className="flex items-center justify-between p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl">
+              <span className="text-xs text-muted-foreground">Net Annual Income</span>
+              <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{formatIndianCurrency(results.netAnnualIncome)}</span>
+            </div>
+            <div className="flex items-center justify-between p-3 bg-gradient-to-r from-amber-50 to-emerald-50 dark:from-amber-900/20 dark:to-emerald-900/20 rounded-xl border border-amber-200/50 dark:border-amber-800/30">
+              <span className="text-xs font-medium text-foreground">Net Yield + Appreciation</span>
+              <span className="text-lg font-bold gradient-text">{results.totalROI.toFixed(2)}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── EMI CALCULATOR SHORTCUT TAB ────────────────────────────────────────
+
+function EMIShortcut() {
+  const scrollToEMI = () => {
+    const element = document.querySelector('#emi-calculator');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-card border border-border/50 rounded-2xl p-6 sm:p-10 shadow-sm text-center">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900/40 dark:to-amber-800/40 flex items-center justify-center mx-auto mb-6">
+          <Calculator className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+        </div>
+        <h3 className="text-xl font-bold mb-2">EMI Calculator</h3>
+        <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
+          Calculate your monthly EMI, total interest payable, and view the complete amortization schedule with our detailed EMI calculator.
+        </p>
+        <Button
+          onClick={scrollToEMI}
+          className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 rounded-full px-8 h-11"
+        >
+          <Calculator className="w-4 h-4 mr-2" />
+          Open EMI Calculator
+        </Button>
+        <div className="mt-6 grid grid-cols-3 gap-4 max-w-sm mx-auto">
+          <div className="text-center">
+            <p className="text-lg font-bold gradient-text">₹5L</p>
+            <p className="text-[10px] text-muted-foreground">Min Loan</p>
+          </div>
+          <div className="text-center">
+            <p className="text-lg font-bold gradient-text">5-15%</p>
+            <p className="text-[10px] text-muted-foreground">Interest Rate</p>
+          </div>
+          <div className="text-center">
+            <p className="text-lg font-bold gradient-text">30 Yrs</p>
+            <p className="text-[10px] text-muted-foreground">Max Tenure</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────
 
 export default function RealEstateToolsSection() {
@@ -757,7 +1203,7 @@ export default function RealEstateToolsSection() {
               </TabsTrigger>
               <TabsTrigger value="roi" className="text-xs sm:text-sm gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5" />
-                ROI Calculator
+                ROI
               </TabsTrigger>
               <TabsTrigger value="affordability" className="text-xs sm:text-sm gap-1.5">
                 <Wallet className="w-3.5 h-3.5" />
@@ -765,7 +1211,23 @@ export default function RealEstateToolsSection() {
               </TabsTrigger>
               <TabsTrigger value="area" className="text-xs sm:text-sm gap-1.5">
                 <Ruler className="w-3.5 h-3.5" />
-                Area Converter
+                Area
+              </TabsTrigger>
+              <TabsTrigger value="property-tax" className="text-xs sm:text-sm gap-1.5">
+                <Receipt className="w-3.5 h-3.5" />
+                <span className="flex items-center gap-1">Property Tax <span className="hidden sm:inline-flex px-1 py-0.5 rounded-full bg-emerald-500 text-[7px] font-bold text-white">NEW</span></span>
+              </TabsTrigger>
+              <TabsTrigger value="loan-eligibility" className="text-xs sm:text-sm gap-1.5">
+                <PiggyBank className="w-3.5 h-3.5" />
+                <span className="flex items-center gap-1">Loan Eligibility <span className="hidden sm:inline-flex px-1 py-0.5 rounded-full bg-emerald-500 text-[7px] font-bold text-white">NEW</span></span>
+              </TabsTrigger>
+              <TabsTrigger value="rental-yield" className="text-xs sm:text-sm gap-1.5">
+                <Building2 className="w-3.5 h-3.5" />
+                <span className="flex items-center gap-1">Rental Yield <span className="hidden sm:inline-flex px-1 py-0.5 rounded-full bg-emerald-500 text-[7px] font-bold text-white">NEW</span></span>
+              </TabsTrigger>
+              <TabsTrigger value="emi-shortcut" className="text-xs sm:text-sm gap-1.5">
+                <Calculator className="w-3.5 h-3.5" />
+                EMI Calc
               </TabsTrigger>
             </TabsList>
 
@@ -780,6 +1242,18 @@ export default function RealEstateToolsSection() {
             </TabsContent>
             <TabsContent value="area">
               <AreaConverter />
+            </TabsContent>
+            <TabsContent value="property-tax">
+              <PropertyTaxCalculator />
+            </TabsContent>
+            <TabsContent value="loan-eligibility">
+              <HomeLoanEligibilityCalculator />
+            </TabsContent>
+            <TabsContent value="rental-yield">
+              <RentalYieldCalculator />
+            </TabsContent>
+            <TabsContent value="emi-shortcut">
+              <EMIShortcut />
             </TabsContent>
           </Tabs>
         </motion.div>

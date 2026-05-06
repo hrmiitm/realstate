@@ -98,8 +98,8 @@ export default function CTABanner() {
             transition={{ delay: 0.1, duration: 0.6 }}
             className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-5"
           >
-            Let&apos;s Turn Your Property{' '}
-            <span className="gradient-text-animated">Dream Into Reality</span>
+            {ctaContent.headline.split(' ').slice(0, -2).join(' ')}{' '}
+            <span className="gradient-text-animated">{ctaContent.headline.split(' ').slice(-2).join(' ')}</span>
           </motion.h2>
 
           <motion.p

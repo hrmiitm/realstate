@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Menu, X, Phone, Mail, Sun, Moon, ChevronDown, Calculator,
   Landmark, TrendingUp, Wallet, Ruler, BarChart3, HelpCircle,
-  Home, MapPin, Building2, Sparkles, MessageCircle
+  Home, MapPin, Building2, Sparkles, MessageCircle, Receipt,
+  PiggyBank, Percent
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from 'next-themes';
@@ -16,7 +17,7 @@ import { getWhatsAppUrl } from '@/lib/content-helpers';
 // Icon map for tools menu
 const TOOL_ICONS: Record<string, React.ComponentType<any>> = {
   Calculator, Landmark, TrendingUp, Wallet, Ruler, BarChart3, HelpCircle,
-  Home, MapPin, Building2, Sparkles, MessageCircle,
+  Home, MapPin, Building2, Sparkles, MessageCircle, Receipt, PiggyBank, Percent,
 };
 
 export default function Navbar() {
@@ -25,7 +26,8 @@ export default function Navbar() {
   const [activeSection, setActiveSection] = useState('home');
   const [mounted, setMounted] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+  // Mobile tools OPEN by default for discoverability
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(true);
   const toolsRef = useRef<HTMLDivElement>(null);
   const { theme, setTheme } = useTheme();
 
@@ -103,6 +105,17 @@ export default function Navbar() {
     }
   };
 
+  // Scroll to EMI calculator section directly
+  const scrollToEMI = () => {
+    setIsMobileOpen(false);
+    setToolsOpen(false);
+    setMobileToolsOpen(false);
+    const element = document.querySelector('#emi-calculator');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   // Get the tab name from tool label
   const getToolTab = (label: string): string => {
     const map: Record<string, string> = {
@@ -110,8 +123,21 @@ export default function Navbar() {
       'ROI Calculator': 'roi',
       'Affordability': 'affordability',
       'Area Converter': 'area',
+      'Property Tax': 'property-tax',
+      'Loan Eligibility': 'loan-eligibility',
+      'Rental Yield': 'rental-yield',
     };
     return map[label] || '';
+  };
+
+  // Handle tool click - different logic for EMI vs tools section tabs
+  const handleToolClick = (tool: { label: string; href: string }) => {
+    if (tool.href === '#emi-calculator') {
+      scrollToEMI();
+    } else {
+      const toolTab = getToolTab(tool.label);
+      scrollToTool(tool.href, toolTab || undefined);
+    }
   };
 
   return (
@@ -168,7 +194,14 @@ export default function Navbar() {
                           transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                         />
                       )}
-                      <span className="relative z-10">{link.label}</span>
+                      <span className="relative z-10 flex items-center gap-1">
+                        {link.label}
+                        {/* NEW badge with sparkle */}
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-[9px] font-bold text-white shadow-sm shadow-amber-400/30 animate-pulse">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          NEW
+                        </span>
+                      </span>
                       <ChevronDown className={`relative z-10 w-3 h-3 transition-transform duration-200 ${toolsOpen ? 'rotate-180' : ''}`} />
                     </button>
 
@@ -181,27 +214,34 @@ export default function Navbar() {
                           exit={{ opacity: 0, y: 8, scale: 0.95 }}
                           transition={{ duration: 0.2 }}
                           onMouseLeave={() => setToolsOpen(false)}
-                          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[340px] glass rounded-2xl border border-border/30 shadow-2xl shadow-black/10 p-3"
+                          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[360px] glass rounded-2xl border border-border/30 shadow-2xl shadow-black/10 p-3"
                         >
                           <div className="flex items-center gap-2 px-3 py-2 mb-2">
                             <Sparkles className="w-4 h-4 text-amber-500" />
                             <span className="text-sm font-semibold">{navContent.toolsMenu.label}</span>
                           </div>
-                          <div className="space-y-0.5">
+                          <div className="space-y-0.5 max-h-[400px] overflow-y-auto custom-scrollbar">
                             {navContent.toolsMenu.items.map((tool) => {
                               const Icon = TOOL_ICONS[tool.iconName] || Calculator;
-                              const toolTab = getToolTab(tool.label);
+                              const isNew = tool.isNew;
                               return (
                                 <button
                                   key={tool.label}
-                                  onClick={() => scrollToTool(tool.href, toolTab || undefined)}
+                                  onClick={() => handleToolClick(tool)}
                                   className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors text-left group"
                                 >
                                   <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-800/30 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                                     <Icon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                                   </div>
-                                  <div>
-                                    <p className="text-sm font-medium group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">{tool.label}</p>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2">
+                                      <p className="text-sm font-medium group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">{tool.label}</p>
+                                      {isNew && (
+                                        <span className="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-[8px] font-bold text-white">
+                                          NEW
+                                        </span>
+                                      )}
+                                    </div>
                                     <p className="text-[10px] text-muted-foreground">{tool.description}</p>
                                   </div>
                                 </button>
@@ -338,6 +378,11 @@ export default function Navbar() {
                         <span className="flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-amber-500" />
                           {link.label}
+                          {/* NEW badge on mobile */}
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-[8px] font-bold text-white shadow-sm shadow-amber-400/30">
+                            <Sparkles className="w-2 h-2" />
+                            NEW
+                          </span>
                         </span>
                         <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${mobileToolsOpen ? 'rotate-180' : ''}`} />
                       </button>
@@ -353,19 +398,28 @@ export default function Navbar() {
                             <div className="ml-4 pl-3 border-l-2 border-amber-200 dark:border-amber-800 space-y-0.5 py-1">
                               {navContent.toolsMenu.items.map((tool) => {
                                 const Icon = TOOL_ICONS[tool.iconName] || Calculator;
-                                const toolTab = getToolTab(tool.label);
+                                const isNew = tool.isNew;
                                 return (
                                   <button
                                     key={tool.label}
-                                    onClick={() => scrollToTool(tool.href, toolTab || undefined)}
+                                    onClick={() => handleToolClick(tool)}
                                     className="flex items-center gap-2.5 w-full px-3 py-2.5 text-sm rounded-lg hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors text-left"
                                   >
                                     <div className="w-7 h-7 rounded-md bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
                                       <Icon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                                     </div>
-                                    <div>
-                                      <p className="font-medium text-foreground/80">{tool.label}</p>
-                                      <p className="text-[10px] text-muted-foreground">{tool.description}</p>
+                                    <div className="flex items-center gap-2">
+                                      <div>
+                                        <div className="flex items-center gap-1.5">
+                                          <p className="font-medium text-foreground/80">{tool.label}</p>
+                                          {isNew && (
+                                            <span className="px-1 py-0.5 rounded-full bg-emerald-500 text-[7px] font-bold text-white">
+                                              NEW
+                                            </span>
+                                          )}
+                                        </div>
+                                        <p className="text-[10px] text-muted-foreground">{tool.description}</p>
+                                      </div>
                                     </div>
                                   </button>
                                 );

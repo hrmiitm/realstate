@@ -1,8 +1,8 @@
 {
-  "_comment": "Real Estate Tools section - stamp duty rates, area unit conversions, and section config.",
+  "_comment": "Real Estate Tools section - stamp duty rates, area unit conversions, property tax, loan eligibility, rental yield, and section config.",
 
   "sectionTitle": "Real Estate Calculators",
-  "sectionSubtitle": "Plan your investment with accurate stamp duty, ROI, affordability and area conversion tools",
+  "sectionSubtitle": "Plan your investment with accurate stamp duty, ROI, affordability, tax, loan eligibility and area conversion tools",
 
   "stampDutyRates": {
     "_comment": "Stamp duty rates by state and owner category (percentages). Registration fee is 1% for all states.",
@@ -13,6 +13,29 @@
   },
 
   "registrationFee": 1,
+
+  "propertyTaxRates": {
+    "_comment": "Annual property tax rates by city and property type (percentage of property value).",
+    "Noida": { "Residential": 12.5, "Commercial": 20 },
+    "Gurgaon": { "Residential": 7.5, "Commercial": 15 },
+    "Faridabad": { "Residential": 7.5, "Commercial": 15 },
+    "Delhi": { "Residential": 12, "Commercial": 15 }
+  },
+
+  "homeLoanEligibility": {
+    "_comment": "Home loan eligibility calculator configuration.",
+    "foir": 50,
+    "minDownPaymentPercent": 20,
+    "defaultInterestRate": 8.5,
+    "defaultTenure": 20,
+    "description": "Calculate your maximum home loan eligibility based on income, existing obligations, and FOIR (Fixed Obligation to Income Ratio) of 50%."
+  },
+
+  "rentalYield": {
+    "_comment": "Rental yield calculator configuration.",
+    "description": "Calculate gross yield, net yield, and total ROI for rental properties considering rental income, maintenance costs, and appreciation.",
+    "defaultAppreciation": 5
+  },
 
   "areaUnits": {
     "_comment": "Area unit conversions - each unit's value in square feet.",

@@ -18,6 +18,9 @@
       { "label": "ROI Calculator", "href": "#real-estate-tools", "iconName": "TrendingUp", "description": "Calculate return on investment" },
       { "label": "Affordability", "href": "#real-estate-tools", "iconName": "Wallet", "description": "Check how much property you can afford" },
       { "label": "Area Converter", "href": "#real-estate-tools", "iconName": "Ruler", "description": "Convert between sqft, bigha, acre, etc." },
+      { "label": "Property Tax", "href": "#real-estate-tools", "iconName": "Receipt", "description": "Estimate annual property tax by city", "isNew": true },
+      { "label": "Loan Eligibility", "href": "#real-estate-tools", "iconName": "PiggyBank", "description": "Check max home loan you qualify for", "isNew": true },
+      { "label": "Rental Yield", "href": "#real-estate-tools", "iconName": "Percent", "description": "Calculate gross & net rental yield", "isNew": true },
       { "label": "Price Trends", "href": "#price-trends", "iconName": "BarChart3", "description": "NCR property price trends & analysis" },
       { "label": "FAQ", "href": "#faq", "iconName": "HelpCircle", "description": "Common questions answered" }
     ]

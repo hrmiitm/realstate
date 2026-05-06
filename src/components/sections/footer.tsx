@@ -29,7 +29,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative bg-gradient-to-b from-card to-muted/30 border-t border-border/50">
+    <footer className="relative bg-gradient-to-b from-card to-muted/30 border-t border-border/50 mt-auto">
       {/* Top accent bar */}
       <div className="h-1 bg-gradient-to-r from-amber-500 via-emerald-500 to-amber-500" />
 
