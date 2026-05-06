@@ -1,13 +1,27 @@
 {
-  "_comment": "Navbar navigation links and CTA buttons.",
+  "_comment": "Navbar navigation links, tools shortcuts, and CTA buttons. Edit labels/href to update navigation.",
 
   "navLinks": [
     { "label": "Home", "href": "#home" },
     { "label": "About", "href": "#about" },
     { "label": "Properties", "href": "#properties" },
-    { "label": "Testimonials", "href": "#testimonials" },
+    { "label": "Globe", "href": "#globe" },
+    { "label": "Tools", "href": "#real-estate-tools", "isToolsMenu": true },
     { "label": "Contact", "href": "#contact" }
   ],
+
+  "toolsMenu": {
+    "label": "Real Estate Tools",
+    "items": [
+      { "label": "EMI Calculator", "href": "#emi-calculator", "iconName": "Calculator", "description": "Calculate monthly EMI for home loans" },
+      { "label": "Stamp Duty", "href": "#real-estate-tools", "iconName": "Landmark", "description": "Estimate stamp duty & registration costs" },
+      { "label": "ROI Calculator", "href": "#real-estate-tools", "iconName": "TrendingUp", "description": "Calculate return on investment" },
+      { "label": "Affordability", "href": "#real-estate-tools", "iconName": "Wallet", "description": "Check how much property you can afford" },
+      { "label": "Area Converter", "href": "#real-estate-tools", "iconName": "Ruler", "description": "Convert between sqft, bigha, acre, etc." },
+      { "label": "Price Trends", "href": "#price-trends", "iconName": "BarChart3", "description": "NCR property price trends & analysis" },
+      { "label": "FAQ", "href": "#faq", "iconName": "HelpCircle", "description": "Common questions answered" }
+    ]
+  },
 
   "ctaButtons": [
     {

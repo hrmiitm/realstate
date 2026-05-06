@@ -1,25 +1,33 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Phone, Mail, Sun, Moon } from 'lucide-react';
+import {
+  Menu, X, Phone, Mail, Sun, Moon, ChevronDown, Calculator,
+  Landmark, TrendingUp, Wallet, Ruler, BarChart3, HelpCircle,
+  Home, MapPin, Building2, Sparkles, MessageCircle
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from 'next-themes';
+import navContent from '@content/navigation.json';
+import siteConfig from '@content/site.json';
+import { getWhatsAppUrl } from '@/lib/content-helpers';
 
-const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Properties', href: '#properties' },
-  { label: 'Testimonials', href: '#testimonials' },
-  { label: 'Contact', href: '#contact' },
-];
+// Icon map for tools menu
+const TOOL_ICONS: Record<string, React.ComponentType<any>> = {
+  Calculator, Landmark, TrendingUp, Wallet, Ruler, BarChart3, HelpCircle,
+  Home, MapPin, Building2, Sparkles, MessageCircle,
+};
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [mounted, setMounted] = useState(false);
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+  const toolsRef = useRef<HTMLDivElement>(null);
+  const { theme, setTheme } = useTheme();
 
   // Track mount state for theme toggle hydration
   useEffect(() => {
@@ -27,32 +35,83 @@ export default function Navbar() {
     return () => clearTimeout(timeout);
   }, []);
 
+  // Scroll handler - throttled with rAF
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setIsScrolled(window.scrollY > 50);
 
-      const sections = ['home', 'about', 'properties', 'testimonials', 'contact'];
-      for (const section of [...sections].reverse()) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 150) {
-            setActiveSection(section);
-            break;
+          const sections = navContent.navLinks
+            .map(l => l.href.replace('#', ''))
+            .filter(id => id !== '');
+          for (const section of [...sections].reverse()) {
+            const element = document.getElementById(section);
+            if (element) {
+              const rect = element.getBoundingClientRect();
+              if (rect.top <= 150) {
+                setActiveSection(section);
+                break;
+              }
+            }
           }
-        }
+          ticking = false;
+        });
+        ticking = true;
       }
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Close tools dropdown on click outside
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) {
+        setToolsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
   const scrollToSection = (href: string) => {
     setIsMobileOpen(false);
+    setToolsOpen(false);
+    setMobileToolsOpen(false);
     const element = document.querySelector(href);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  // Check which tab the tools section should open
+  const scrollToTool = (href: string, toolTab?: string) => {
+    setIsMobileOpen(false);
+    setToolsOpen(false);
+    setMobileToolsOpen(false);
+    const element = document.querySelector(href);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+      // If pointing to tools section with a specific tab, dispatch a custom event
+      if (toolTab && href === '#real-estate-tools') {
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('selectToolTab', { detail: toolTab }));
+        }, 600);
+      }
+    }
+  };
+
+  // Get the tab name from tool label
+  const getToolTab = (label: string): string => {
+    const map: Record<string, string> = {
+      'Stamp Duty': 'stamp-duty',
+      'ROI Calculator': 'roi',
+      'Affordability': 'affordability',
+      'Area Converter': 'area',
+    };
+    return map[label] || '';
   };
 
   return (
@@ -66,33 +125,101 @@ export default function Navbar() {
           : 'bg-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16 lg:h-20">
           {/* Logo */}
           <motion.button
             whileHover={{ scale: 1.02 }}
             onClick={() => scrollToSection('#home')}
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-2 shrink-0"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-600 flex items-center justify-center shadow-md shadow-amber-500/20">
-              <span className="text-white font-bold text-sm sm:text-base">AM</span>
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-600 flex items-center justify-center shadow-md shadow-amber-500/20">
+              <span className="text-white font-bold text-xs sm:text-base">AM</span>
             </div>
             <div className="hidden sm:block">
-              <p className="font-semibold text-sm leading-tight">Abhijeet Maurya</p>
-              <p className="text-xs text-muted-foreground">Real Estate Consultant</p>
+              <p className="font-semibold text-sm leading-tight">{siteConfig.name}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">{siteConfig.title}</p>
             </div>
           </motion.button>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1 bg-background/50 backdrop-blur-sm rounded-full px-2 py-1 border border-border/30">
-            {navLinks.map((link) => {
+          <div className="hidden lg:flex items-center gap-0.5 bg-background/50 backdrop-blur-sm rounded-full px-1.5 py-1 border border-border/30">
+            {navContent.navLinks.map((link) => {
               const sectionId = link.href.replace('#', '');
               const isActive = activeSection === sectionId;
+              const isToolsMenu = link.isToolsMenu;
+
+              if (isToolsMenu) {
+                return (
+                  <div key={link.href} ref={toolsRef} className="relative">
+                    <button
+                      onClick={() => setToolsOpen(!toolsOpen)}
+                      onMouseEnter={() => setToolsOpen(true)}
+                      className={`relative flex items-center gap-1 px-3 xl:px-4 py-1.5 text-sm font-medium transition-colors rounded-full ${
+                        toolsOpen
+                          ? 'text-white'
+                          : 'text-foreground/70 hover:text-foreground'
+                      }`}
+                    >
+                      {(toolsOpen) && (
+                        <motion.div
+                          layoutId="activeNav"
+                          className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full shadow-md shadow-emerald-500/25"
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        />
+                      )}
+                      <span className="relative z-10">{link.label}</span>
+                      <ChevronDown className={`relative z-10 w-3 h-3 transition-transform duration-200 ${toolsOpen ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {/* Tools Mega Dropdown */}
+                    <AnimatePresence>
+                      {toolsOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                          transition={{ duration: 0.2 }}
+                          onMouseLeave={() => setToolsOpen(false)}
+                          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[340px] glass rounded-2xl border border-border/30 shadow-2xl shadow-black/10 p-3"
+                        >
+                          <div className="flex items-center gap-2 px-3 py-2 mb-2">
+                            <Sparkles className="w-4 h-4 text-amber-500" />
+                            <span className="text-sm font-semibold">{navContent.toolsMenu.label}</span>
+                          </div>
+                          <div className="space-y-0.5">
+                            {navContent.toolsMenu.items.map((tool) => {
+                              const Icon = TOOL_ICONS[tool.iconName] || Calculator;
+                              const toolTab = getToolTab(tool.label);
+                              return (
+                                <button
+                                  key={tool.label}
+                                  onClick={() => scrollToTool(tool.href, toolTab || undefined)}
+                                  className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors text-left group"
+                                >
+                                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-800/30 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
+                                    <Icon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-medium group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">{tool.label}</p>
+                                    <p className="text-[10px] text-muted-foreground">{tool.description}</p>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+
               return (
                 <button
                   key={link.href}
                   onClick={() => scrollToSection(link.href)}
-                  className={`relative px-4 py-1.5 text-sm font-medium transition-colors rounded-full ${
+                  className={`relative px-3 xl:px-4 py-1.5 text-sm font-medium transition-colors rounded-full ${
                     isActive
                       ? 'text-white'
                       : 'text-foreground/70 hover:text-foreground'
@@ -112,7 +239,7 @@ export default function Navbar() {
           </div>
 
           {/* Desktop CTA */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2">
             {/* Theme Toggle */}
             {mounted && (
               <button
@@ -133,13 +260,22 @@ export default function Navbar() {
                 </AnimatePresence>
               </button>
             )}
-            <a href="tel:+918182838799" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a href={`tel:${siteConfig.phone}`} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
               <Phone className="w-3.5 h-3.5" />
-              <span>Call Now</span>
+              <span className="hidden xl:inline">Call Now</span>
+            </a>
+            <a
+              href={getWhatsAppUrl("Hi Abhijeet, I'm interested in your properties", siteConfig.whatsapp)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">WhatsApp</span>
             </a>
             <Button
               onClick={() => scrollToSection('#contact')}
-              className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 rounded-full px-5"
+              className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 rounded-full px-5 h-9"
               size="sm"
             >
               Get Connected
@@ -147,15 +283,23 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-1">
             {mounted && (
               <button
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 className="p-2 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
               >
-                {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
               </button>
             )}
+            <a
+              href={getWhatsAppUrl("Hi Abhijeet!", siteConfig.whatsapp)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            </a>
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
               className="p-2 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
@@ -174,12 +318,66 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3 }}
-            className="md:hidden glass border-t border-amber-100 dark:border-amber-900/30"
+            className="lg:hidden glass border-t border-amber-100 dark:border-amber-900/30"
           >
-            <div className="px-4 py-4 space-y-1">
-              {navLinks.map((link) => {
+            <div className="px-4 py-4 space-y-1 max-h-[70vh] overflow-y-auto custom-scrollbar">
+              {navContent.navLinks.map((link) => {
                 const sectionId = link.href.replace('#', '');
                 const isActive = activeSection === sectionId;
+                const isToolsMenu = link.isToolsMenu;
+
+                if (isToolsMenu) {
+                  return (
+                    <div key={link.href}>
+                      <button
+                        onClick={() => setMobileToolsOpen(!mobileToolsOpen)}
+                        className={`flex items-center justify-between w-full text-left px-4 py-3 text-sm font-medium rounded-lg transition-colors hover:bg-amber-50 dark:hover:bg-amber-900/20 ${
+                          mobileToolsOpen ? 'text-amber-700 dark:text-amber-300' : ''
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Sparkles className="w-4 h-4 text-amber-500" />
+                          {link.label}
+                        </span>
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${mobileToolsOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                      <AnimatePresence>
+                        {mobileToolsOpen && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="ml-4 pl-3 border-l-2 border-amber-200 dark:border-amber-800 space-y-0.5 py-1">
+                              {navContent.toolsMenu.items.map((tool) => {
+                                const Icon = TOOL_ICONS[tool.iconName] || Calculator;
+                                const toolTab = getToolTab(tool.label);
+                                return (
+                                  <button
+                                    key={tool.label}
+                                    onClick={() => scrollToTool(tool.href, toolTab || undefined)}
+                                    className="flex items-center gap-2.5 w-full px-3 py-2.5 text-sm rounded-lg hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors text-left"
+                                  >
+                                    <div className="w-7 h-7 rounded-md bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
+                                      <Icon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                                    </div>
+                                    <div>
+                                      <p className="font-medium text-foreground/80">{tool.label}</p>
+                                      <p className="text-[10px] text-muted-foreground">{tool.description}</p>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                }
+
                 return (
                   <button
                     key={link.href}
@@ -194,20 +392,32 @@ export default function Navbar() {
                   </button>
                 );
               })}
-              <div className="pt-3 flex gap-2">
-                <Button
-                  onClick={() => scrollToSection('#contact')}
-                  className="flex-1 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-full"
-                  size="sm"
+
+              <div className="pt-3 space-y-2">
+                <a
+                  href={getWhatsAppUrl("Hi Abhijeet, I'm interested in your properties", siteConfig.whatsapp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <Mail className="w-4 h-4 mr-2" />
-                  Get Connected
-                </Button>
-                <a href="tel:+918182838799">
-                  <Button variant="outline" size="sm" className="border-amber-200 dark:border-amber-800 rounded-full">
-                    <Phone className="w-4 h-4" />
+                  <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-full h-10" size="sm">
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    WhatsApp Chat
                   </Button>
                 </a>
+                <div className="flex gap-2">
+                  <a href={`tel:${siteConfig.phone}`} className="flex-1">
+                    <Button variant="outline" className="w-full border-amber-200 dark:border-amber-800 rounded-full h-10" size="sm">
+                      <Phone className="w-4 h-4 mr-2" />
+                      Call Now
+                    </Button>
+                  </a>
+                  <a href={`mailto:${siteConfig.email}`} className="flex-1">
+                    <Button variant="outline" className="w-full border-amber-200 dark:border-amber-800 rounded-full h-10" size="sm">
+                      <Mail className="w-4 h-4 mr-2" />
+                      Email
+                    </Button>
+                  </a>
+                </div>
               </div>
             </div>
           </motion.div>

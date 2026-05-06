@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   images: {
     unoptimized: true,
+    qualities: [75, 90],
   },
   allowedDevOrigins: [
     "http://localhost:3000",

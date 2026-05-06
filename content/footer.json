@@ -5,10 +5,10 @@
     { "label": "Home", "href": "#home" },
     { "label": "About", "href": "#about" },
     { "label": "Properties", "href": "#properties" },
+    { "label": "How It Works", "href": "#buying-process" },
     { "label": "3D Globe", "href": "#globe" },
-    { "label": "Testimonials", "href": "#testimonials" },
+    { "label": "Tools", "href": "#real-estate-tools" },
     { "label": "EMI Calculator", "href": "#emi-calculator" },
-    { "label": "FAQ", "href": "#faq" },
     { "label": "Contact", "href": "#contact" }
   ],
 

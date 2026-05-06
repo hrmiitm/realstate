@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Calculator,
@@ -704,6 +704,16 @@ function AreaConverter() {
 
 export default function RealEstateToolsSection() {
   const [activeTab, setActiveTab] = useState('stamp-duty');
+
+  // Listen for external tab selection events from navbar
+  useEffect(() => {
+    const handleSelectTool = (e: Event) => {
+      const tab = (e as CustomEvent).detail;
+      if (tab) setActiveTab(tab);
+    };
+    window.addEventListener('selectToolTab', handleSelectTool);
+    return () => window.removeEventListener('selectToolTab', handleSelectTool);
+  }, []);
 
   return (
     <section id="real-estate-tools" className="py-20 sm:py-28 relative">

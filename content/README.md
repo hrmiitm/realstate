@@ -427,25 +427,37 @@ Here is a complete guide to every JSON file in the `content/` folder.
 
 ---
 
-### `navigation.json` — Navbar Links
+### `navigation.json` — Navbar Links & Tools Menu
 
-**Controls:** The top navigation bar links and call-to-action buttons.
+**Controls:** The top navigation bar links, tools dropdown menu, and call-to-action buttons.
 
 **Key fields:**
 
 | Field | What it does | Example |
 |---|---|---|
-| `navLinks` | Navigation menu items | `[{ "label": "Home", "href": "#home" }, ...]` |
+| `navLinks` | Navigation menu items (one can have `isToolsMenu: true`) | `[{ "label": "Home", "href": "#home" }, ...]` |
+| `toolsMenu.label` | Tools dropdown heading | `"Real Estate Tools"` |
+| `toolsMenu.items` | Array of tool items with icon, label, href, description | See below |
 | `ctaButtons` | CTA buttons in the navbar | See below |
 
-**Example — Adding a new nav link:**
+**Each tools menu item has:**
+
+| Field | What it means | Example |
+|---|---|---|
+| `label` | Tool name | `"EMI Calculator"` |
+| `href` | Section to scroll to | `"#emi-calculator"` |
+| `iconName` | Lucide icon name | `"Calculator"` |
+| `description` | Short description | `"Calculate monthly EMI for home loans"` |
+
+**Example — Adding a new tool to the menu:**
 ```json
-{ "label": "Deals", "href": "#deals" }
+{ "label": "Property Tax Calc", "href": "#real-estate-tools", "iconName": "Receipt", "description": "Estimate annual property tax" }
 ```
 
 **Common mistakes:**
 - `href` must start with `#` for in-page sections
 - The section name after `#` must match the actual section ID on the page
+- Only ONE nav link should have `isToolsMenu: true`
 
 ---
 
@@ -593,6 +605,44 @@ Here is a complete guide to every JSON file in the `content/` folder.
 | `sectorPriceColors` | Color mapping for sector price charts |
 
 > **Warning:** This file contains a lot of interconnected data. When updating, make sure the `key` values in `propertyTypeConfig` match the keys used in `timelineDataPriceSqft` and `timelineDataTotalAvg`.
+
+---
+
+### `buying-process.json` — Property Buying Process Guide
+
+**Controls:** The "How It Works" step-by-step guide showing the property buying process.
+
+**Key fields:**
+
+| Field | What it does | Example |
+|---|---|---|
+| `sectionTitle` | Section heading | `"How It Works"` |
+| `sectionSubtitle` | Section subtitle | `"Simple steps to find and secure your dream property"` |
+| `steps` | Array of process step objects | See below |
+| `ctaText` | Bottom CTA heading | `"Ready to Start?"` |
+| `ctaSubtext` | Bottom CTA description | `"Contact us for a free consultation..."` |
+| `whatsappMessage` | Pre-filled WhatsApp message | `"Hi Abhijeet, I'm interested..."` |
+
+**Each step has:**
+
+| Field | What it means | Example |
+|---|---|---|
+| `number` | Step number (1-6) | `1` |
+| `title` | Step title | `"Share Your Requirements"` |
+| `description` | Step description | `"Tell us about your budget..."` |
+| `iconName` | Lucide icon name | `"Search"` |
+| `tip` | Helpful tip for this step | `"Be specific about your budget range..."` |
+
+**Example — Adding a new step:**
+```json
+{
+  "number": 7,
+  "title": "Post-Purchase Support",
+  "description": "We continue to help with property management, rental assistance, and resale guidance.",
+  "iconName": "Heart",
+  "tip": "Keep all property documents safely stored"
+}
+```
 
 ---
 

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { Suspense, useRef, useState, useCallback, useMemo, useEffect } from 'react';
+import React, { Suspense, useRef, useState, useCallback, useMemo, useEffect, memo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Stars, OrbitControls, Html } from '@react-three/drei';
+import { Stars, OrbitControls, Html, AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,24 @@ import { MapPin, Building2, ArrowLeft, Sparkles, TrendingUp, Globe as GlobeIcon,
 const GLOBE_RADIUS = 2;
 const CAMERA_INITIAL = new THREE.Vector3(0, 0.8, 4.8);
 const ROTATION_SPEED = 0.06;
-const IS_MOBILE = typeof window !== 'undefined' && window.innerWidth < 768;
+
+// ─── Performance Quality Detection ────────────────────────────────────────
+function detectQuality(): { isMobile: boolean; isLowEnd: boolean; segments: number; particleMult: number } {
+  if (typeof window === 'undefined') return { isMobile: false, isLowEnd: false, segments: 64, particleMult: 1 };
+  const isMobile = window.innerWidth < 768;
+  // Detect low-end devices via hardware concurrency and device memory
+  const cores = navigator.hardwareConcurrency || 4;
+  const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory || 4;
+  const isLowEnd = isMobile || cores <= 2 || mem <= 2;
+  return {
+    isMobile,
+    isLowEnd,
+    segments: isLowEnd ? 32 : 64,
+    particleMult: isLowEnd ? 0.35 : 1,
+  };
+}
+
+const QUALITY = detectQuality();
 
 const CITIES = [
   { name: 'Noida', lat: 28.5355, lng: 77.391, primary: true, properties: 8, value: '₹5Cr+' },
@@ -481,7 +498,7 @@ function GlobeMesh() {
 
   return (
     <mesh ref={globeRef}>
-      <sphereGeometry args={[GLOBE_RADIUS, 64, 64]} />
+      <sphereGeometry args={[GLOBE_RADIUS, QUALITY.segments, QUALITY.segments]} />
       <shaderMaterial
         vertexShader={globeVertexShader}
         fragmentShader={globeFragmentShader}
@@ -498,7 +515,7 @@ function Atmosphere() {
     <>
       {/* Layer 1: Outer thick glow */}
       <mesh scale={[1.22, 1.22, 1.22]}>
-        <sphereGeometry args={[GLOBE_RADIUS, 64, 64]} />
+        <sphereGeometry args={[GLOBE_RADIUS, QUALITY.segments, QUALITY.segments]} />
         <shaderMaterial
           vertexShader={atmosphereVertexShader}
           fragmentShader={atmosphereOuterFragmentShader}
@@ -510,7 +527,7 @@ function Atmosphere() {
       </mesh>
       {/* Layer 2: Middle color gradient */}
       <mesh scale={[1.12, 1.12, 1.12]}>
-        <sphereGeometry args={[GLOBE_RADIUS, 48, 48]} />
+        <sphereGeometry args={[GLOBE_RADIUS, QUALITY.isLowEnd ? 32 : 48, QUALITY.isLowEnd ? 32 : 48]} />
         <shaderMaterial
           vertexShader={atmosphereVertexShader}
           fragmentShader={atmosphereMiddleFragmentShader}
@@ -522,7 +539,7 @@ function Atmosphere() {
       </mesh>
       {/* Layer 3: Inner subtle tint */}
       <mesh scale={[1.05, 1.05, 1.05]}>
-        <sphereGeometry args={[GLOBE_RADIUS, 32, 32]} />
+        <sphereGeometry args={[GLOBE_RADIUS, QUALITY.isLowEnd ? 20 : 32, QUALITY.isLowEnd ? 20 : 32]} />
         <meshBasicMaterial
           color="#0a3d2e"
           transparent
@@ -607,7 +624,7 @@ function OrbitRing1() {
 
   return (
     <mesh ref={ringRef} rotation={[Math.PI * 0.15, 0, 0]}>
-      <ringGeometry args={[GLOBE_RADIUS * 1.35, GLOBE_RADIUS * 1.375, 128]} />
+      <ringGeometry args={[GLOBE_RADIUS * 1.35, GLOBE_RADIUS * 1.375, QUALITY.isLowEnd ? 64 : 128]} />
       <meshBasicMaterial
         color="#10b981"
         transparent
@@ -632,7 +649,7 @@ function OrbitRing2() {
 
   return (
     <mesh ref={ringRef} rotation={[Math.PI * 0.4, 0, 0]}>
-      <ringGeometry args={[GLOBE_RADIUS * 1.5, GLOBE_RADIUS * 1.52, 128]} />
+      <ringGeometry args={[GLOBE_RADIUS * 1.5, GLOBE_RADIUS * 1.52, QUALITY.isLowEnd ? 64 : 128]} />
       <meshBasicMaterial
         color="#f59e0b"
         transparent
@@ -658,7 +675,7 @@ function OrbitRing3() {
 
   return (
     <mesh ref={ringRef} rotation={[Math.PI * 0.55, 0.3, 0]}>
-      <ringGeometry args={[GLOBE_RADIUS * 1.65, GLOBE_RADIUS * 1.665, 128]} />
+      <ringGeometry args={[GLOBE_RADIUS * 1.65, GLOBE_RADIUS * 1.665, QUALITY.isLowEnd ? 64 : 128]} />
       <meshBasicMaterial
         color="#3b82f6"
         transparent
@@ -768,7 +785,7 @@ function WorldLandmarks() {
 // ─── ENHANCED Ambient Particles (800, dual-color, varied sizes) ─────────────
 function GlobeParticles() {
   const particlesRef = useRef<THREE.Points>(null);
-  const particleCount = IS_MOBILE ? 150 : 400;
+  const particleCount = Math.round((QUALITY.isMobile ? 100 : 400) * QUALITY.particleMult);
 
   const { positions, colors } = useMemo(() => {
     const pos = new Float32Array(particleCount * 3);
@@ -908,7 +925,7 @@ function CityMarker({ city, onHover, onClick, isZoomed }: MarkerProps) {
     <group position={markerPos}>
       {/* Outer glow */}
       <mesh ref={glowRef}>
-        <sphereGeometry args={[1, 16, 16]} />
+        <sphereGeometry args={[1, QUALITY.isLowEnd ? 8 : 16, QUALITY.isLowEnd ? 8 : 16]} />
         <meshBasicMaterial
           color={markerColor}
           transparent
@@ -939,7 +956,7 @@ function CityMarker({ city, onHover, onClick, isZoomed }: MarkerProps) {
           }
         }}
       >
-        <sphereGeometry args={[1, 16, 16]} />
+        <sphereGeometry args={[1, QUALITY.isLowEnd ? 8 : 16, QUALITY.isLowEnd ? 8 : 16]} />
         <meshBasicMaterial color={markerColor} transparent opacity={0.95} />
       </mesh>
 
@@ -947,15 +964,15 @@ function CityMarker({ city, onHover, onClick, isZoomed }: MarkerProps) {
       {city.primary && (
         <>
           <mesh ref={ring1Ref} rotation={[0, 0, 0]}>
-            <ringGeometry args={[0.8, 1.2, 32]} />
+            <ringGeometry args={[0.8, 1.2, QUALITY.isLowEnd ? 16 : 32]} />
             <meshBasicMaterial color="#f59e0b" transparent opacity={0.2} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
           </mesh>
           <mesh ref={ring2Ref} rotation={[0, 0, 0]}>
-            <ringGeometry args={[1.1, 1.4, 32]} />
+            <ringGeometry args={[1.1, 1.4, QUALITY.isLowEnd ? 16 : 32]} />
             <meshBasicMaterial color="#f59e0b" transparent opacity={0.12} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
           </mesh>
           <mesh ref={ring3Ref} rotation={[0, 0, 0]}>
-            <ringGeometry args={[1.4, 1.6, 32]} />
+            <ringGeometry args={[1.4, 1.6, QUALITY.isLowEnd ? 16 : 32]} />
             <meshBasicMaterial color="#fbbf24" transparent opacity={0.08} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
           </mesh>
         </>
@@ -1244,7 +1261,7 @@ function Cityscape({ vizMode }: { vizMode: string }) {
     }
   });
 
-  const particleCount = IS_MOBILE ? 80 : 150;
+  const particleCount = Math.round((QUALITY.isMobile ? 50 : 150) * QUALITY.particleMult);
 
   return (
     <group ref={groupRef}>
@@ -1520,7 +1537,7 @@ function SectorLabel({ position, text, price, growth }: { position: [number, num
 // ─── ENHANCED Road Network ──────────────────────────────────────────────────
 function RoadNetwork() {
   const trafficRef = useRef<THREE.Points>(null);
-  const trafficCount = IS_MOBILE ? 10 : 20;
+  const trafficCount = QUALITY.isMobile ? 8 : 20;
 
   const trafficPositions = useMemo(() => {
     const arr = new Float32Array(trafficCount * 3);
@@ -1806,8 +1823,8 @@ function Building3D({
         </mesh>
       )}
 
-      {/* Point light for lit buildings */}
-      {isLit && (
+      {/* Point light for lit buildings - skip on low-end for performance */}
+      {isLit && !QUALITY.isLowEnd && (
         <pointLight
           position={[0, h * 0.4, 0]}
           color={windowColor}
@@ -2087,7 +2104,8 @@ function WindowGridPlane({ w, h, d, yPos, windowColor, windowLitRatio, xOff, zOf
           depthWrite={false}
         />
       </mesh>
-      {/* Back face */}
+      {/* Back face - skip on low-end for performance */}
+      {!QUALITY.isLowEnd && (
       <mesh position={[0, 0, -d / 2 - 0.001]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[w * 0.95, h * 0.95]} />
         <shaderMaterial
@@ -2098,7 +2116,9 @@ function WindowGridPlane({ w, h, d, yPos, windowColor, windowLitRatio, xOff, zOf
           depthWrite={false}
         />
       </mesh>
-      {/* Left face */}
+      )}
+      {/* Left face - skip on low-end for performance */}
+      {!QUALITY.isLowEnd && (
       <mesh position={[-w / 2 - 0.001, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[d * 0.95, h * 0.95]} />
         <shaderMaterial
@@ -2109,7 +2129,9 @@ function WindowGridPlane({ w, h, d, yPos, windowColor, windowLitRatio, xOff, zOf
           depthWrite={false}
         />
       </mesh>
-      {/* Right face */}
+      )}
+      {/* Right face - skip on low-end for performance */}
+      {!QUALITY.isLowEnd && (
       <mesh position={[w / 2 + 0.001, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[d * 0.95, h * 0.95]} />
         <shaderMaterial
@@ -2120,6 +2142,7 @@ function WindowGridPlane({ w, h, d, yPos, windowColor, windowLitRatio, xOff, zOf
           depthWrite={false}
         />
       </mesh>
+      )}
     </group>
   );
 }
@@ -2311,6 +2334,7 @@ function GlobeCanvas({
   transitionComplete,
   vizMode,
   lowQuality,
+  isVisible,
 }: {
   isZoomed: boolean;
   onHoverCity: (city: string | null) => void;
@@ -2318,14 +2342,30 @@ function GlobeCanvas({
   transitionComplete: () => void;
   vizMode: string;
   lowQuality: boolean;
+  isVisible: boolean;
 }) {
+  // Don't render the expensive Canvas when off-screen
+  if (!isVisible) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gray-950">
+        <div className="flex flex-col items-center gap-3">
+          <GlobeIcon className="w-10 h-10 text-amber-500/30 animate-pulse" />
+          <p className="text-gray-600 text-xs">Globe paused (scroll to view)</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Canvas
       camera={{ position: [0, 0.8, 4.8], fov: 45 }}
-      gl={{ antialias: !lowQuality, alpha: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: !lowQuality && !QUALITY.isLowEnd, alpha: true, powerPreference: 'high-performance' }}
       style={{ background: 'transparent' }}
-      dpr={lowQuality ? [1, 1] : [1, 1.5]}
+      dpr={lowQuality || QUALITY.isLowEnd ? [1, 1] : [1, 1.5]}
+      frameloop="always"
     >
+      <AdaptiveDpr pixelated />
+      <PerformanceMonitor />
       <CameraController isZoomed={isZoomed} onTransitionComplete={transitionComplete} />
       <Suspense fallback={null}>
         <GlobeScene isZoomed={isZoomed} onHoverCity={onHoverCity} onClickCity={onClickCity} vizMode={vizMode} lowQuality={lowQuality} />
@@ -2335,13 +2375,50 @@ function GlobeCanvas({
 }
 
 // ─── Exported GlobeSection ──────────────────────────────────────────────────
-export default function GlobeSection() {
+const GlobeSection = memo(function GlobeSection() {
   const [mounted, setMounted] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
   const [showZoomUI, setShowZoomUI] = useState(false);
   const [vizMode, setVizMode] = useState<string>('default');
-  const [lowQuality, setLowQuality] = useState(IS_MOBILE);
+  const [lowQuality, setLowQuality] = useState(QUALITY.isMobile);
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [fps, setFps] = useState(0);
+
+  // IntersectionObserver: pause rendering when section is off-screen
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: '100px', threshold: 0.05 }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  // Performance monitoring: track FPS
+  useEffect(() => {
+    if (!isVisible) return;
+    let frameCount = 0;
+    let lastTime = performance.now();
+    let animId: number;
+    const measure = () => {
+      frameCount++;
+      const now = performance.now();
+      if (now - lastTime >= 2000) {
+        setFps(Math.round((frameCount * 1000) / (now - lastTime)));
+        frameCount = 0;
+        lastTime = now;
+      }
+      animId = requestAnimationFrame(measure);
+    };
+    animId = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(animId);
+  }, [isVisible]);
 
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 0);
@@ -2380,19 +2457,19 @@ export default function GlobeSection() {
 
   if (!mounted) {
     return (
-      <section id="globe" className="relative w-full h-[600px] md:h-[700px] bg-gray-950">
+      <section ref={sectionRef} id="globe" className="relative w-full h-[400px] sm:h-[500px] md:h-[600px] lg:h-[700px] bg-gray-950">
         <GlobeLoader />
       </section>
     );
   }
 
   return (
-    <section id="globe" className="relative w-full bg-gray-950 overflow-hidden">
+    <section ref={sectionRef} id="globe" className="relative w-full bg-gray-950 overflow-hidden">
       {/* Top gradient fade into section */}
       <div className="absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-gray-950/0 to-gray-950 z-10 pointer-events-none" style={{ background: 'linear-gradient(to bottom, transparent, #030712)' }} />
 
       {/* Canvas */}
-      <div className="relative w-full h-[400px] sm:h-[550px] md:h-[650px] lg:h-[750px]">
+      <div className="relative w-full h-[400px] sm:h-[500px] md:h-[600px] lg:h-[700px]">
         <GlobeCanvas
           isZoomed={isZoomed}
           onHoverCity={setHoveredCity}
@@ -2400,7 +2477,15 @@ export default function GlobeSection() {
           transitionComplete={handleTransitionComplete}
           vizMode={vizMode}
           lowQuality={lowQuality}
+          isVisible={isVisible}
         />
+
+        {/* Performance indicator (dev) */}
+        {isVisible && fps > 0 && (
+          <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-[9px] font-mono z-20 pointer-events-none" style={{ color: fps >= 50 ? '#10b981' : fps >= 30 ? '#f59e0b' : '#ef4444' }}>
+            {fps} FPS{QUALITY.isLowEnd ? ' • Low' : ''}
+          </div>
+        )}
 
         {/* UI Overlay - Top Left */}
         <div className="absolute top-0 left-0 right-0 p-3 sm:p-5 md:p-8 lg:p-10 pointer-events-none">
@@ -2661,4 +2746,6 @@ export default function GlobeSection() {
       </div>
     </section>
   );
-}
+});
+
+export default GlobeSection;

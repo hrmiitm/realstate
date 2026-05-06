@@ -1,0 +1,51 @@
+{
+  "sectionTitle": "How It Works",
+  "sectionSubtitle": "Simple steps to find and secure your dream property",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Share Your Requirements",
+      "description": "Tell us about your budget, preferred location, property type, and any specific needs. We'll curate the best options for you.",
+      "iconName": "Search",
+      "tip": "Be specific about your budget range and must-have amenities"
+    },
+    {
+      "number": 2,
+      "title": "Property Shortlisting",
+      "description": "We handpick properties matching your criteria from our RERA-verified listings and schedule visits at your convenience.",
+      "iconName": "Home",
+      "tip": "Visit at least 3-4 properties before making a decision"
+    },
+    {
+      "number": 3,
+      "title": "Site Visit & Verification",
+      "description": "Visit shortlisted properties with us. We verify all documents, RERA status, and legal clearances for your peace of mind.",
+      "iconName": "MapPin",
+      "tip": "Always check RERA registration and approved building plans"
+    },
+    {
+      "number": 4,
+      "title": "Negotiation & Booking",
+      "description": "We negotiate the best deal on your behalf. Get the best price with our market expertise and secure your property with a token booking.",
+      "iconName": "Handshake",
+      "tip": "Compare prices in the area before final negotiation"
+    },
+    {
+      "number": 5,
+      "title": "Loan & Documentation",
+      "description": "We assist with home loan applications from top banks and handle all documentation — sale deed, registration, stamp duty, and more.",
+      "iconName": "Landmark",
+      "tip": "Pre-approve your home loan for faster processing"
+    },
+    {
+      "number": 6,
+      "title": "Handover & Beyond",
+      "description": "Get your property keys! We continue to support you with possession, interior recommendations, and any post-purchase needs.",
+      "iconName": "Key",
+      "tip": "Do a thorough inspection before taking possession"
+    }
+  ],
+  "ctaText": "Ready to Start?",
+  "ctaSubtext": "Contact us for a free consultation and let's find your perfect property",
+  "whatsappMessage": "Hi Abhijeet, I'm interested in buying a property. Can you guide me through the process?"
+}

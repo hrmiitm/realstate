@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-object-type */
 import '@react-three/fiber';
 
 declare module '@react-three/fiber' {
