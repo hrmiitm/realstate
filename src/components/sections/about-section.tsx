@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import aboutContent from '@content/about.json';
 import { getIcon } from '@/lib/icon-map';
+import { useTracer } from '@/hooks/use-tracer';
 import { CheckCircle2 } from 'lucide-react';
 
 const highlights = aboutContent.highlights.map((h) => ({
@@ -37,6 +38,7 @@ const staggerItem = {
 };
 
 export default function AboutSection() {
+  const { trackClick } = useTracer();
   return (
     <section id="about" className="py-16 sm:py-24 relative">
       {/* Subtle top divider */}
@@ -167,7 +169,8 @@ export default function AboutSection() {
                     <motion.div
                       key={service.name}
                       variants={staggerItem}
-                      className="flex items-start gap-3 p-3 rounded-xl bg-amber-50/50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/20 hover:border-amber-300 dark:hover:border-amber-700 transition-colors duration-300"
+                      onClick={() => trackClick('about', `Service: ${service.name}`)}
+                      className="flex items-start gap-3 p-3 rounded-xl bg-amber-50/50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/20 hover:border-amber-300 dark:hover:border-amber-700 transition-colors duration-300 cursor-pointer"
                     >
                       <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-800/30 flex items-center justify-center shrink-0 mt-0.5">
                         <Icon className="w-4 h-4 text-amber-600 dark:text-amber-400" />

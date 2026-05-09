@@ -3,11 +3,14 @@
 import { Star, MessageCircle, Quote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import testimonialsContent from '@content/testimonials.json';
+import { useTracer } from '@/hooks/use-tracer';
 
 const testimonials = testimonialsContent.testimonials;
 
 export default function TestimonialsSection() {
+  const { trackClick, trackCTA } = useTracer();
   const scrollToContact = () => {
+    trackCTA('testimonials', 'Share Your Experience');
     document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
   };
 

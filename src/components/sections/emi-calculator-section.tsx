@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Calculator,
   IndianRupee,
@@ -11,6 +11,7 @@ import {
   PiggyBank,
   Landmark,
 } from 'lucide-react';
+import { useTracer } from '@/hooks/use-tracer';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -91,10 +92,19 @@ export default function EMICalculatorSection() {
   const [interestRate, setInterestRate] = useState(8.5);
   const [tenure, setTenure] = useState(20);
   const [showFullSchedule, setShowFullSchedule] = useState(false);
+  const { trackToolUse } = useTracer();
 
   const emi = useMemo(() => calculateEMI(loanAmount, interestRate, tenure), [loanAmount, interestRate, tenure]);
   const totalAmount = emi * tenure * 12;
   const totalInterest = totalAmount - loanAmount;
+
+  // Debounced EMI tool usage tracking
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      trackToolUse('emi-calculator', { loanAmount, interestRate, tenure }, { emi, totalAmount, totalInterest });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [loanAmount, interestRate, tenure, emi, totalAmount, totalInterest]);
   const principalPercent = (loanAmount / totalAmount) * 100;
   const interestPercent = (totalInterest / totalAmount) * 100;
 

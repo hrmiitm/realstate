@@ -13,6 +13,7 @@ import { useTheme } from 'next-themes';
 import navContent from '@content/navigation.json';
 import siteConfig from '@content/site.json';
 import { getWhatsAppUrl } from '@/lib/content-helpers';
+import { useTracer } from '@/hooks/use-tracer';
 
 // Icon map for tools menu
 const TOOL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -34,6 +35,7 @@ const TOOL_TAB_MAP: Record<string, string> = {
 // ─── Mobile Bottom Tab Bar ────────────────────────────────────────────────────
 
 function MobileTabBar({ activeSection }: { activeSection: string }) {
+  const { trackClick } = useTracer();
   const tabs = [
     { id: 'home', label: 'Home', icon: Home, href: '#home' },
     { id: 'properties', label: 'Properties', icon: Building2, href: '#properties' },
@@ -42,6 +44,8 @@ function MobileTabBar({ activeSection }: { activeSection: string }) {
   ];
 
   const handleTabClick = (href: string) => {
+    const sectionId = href.replace('#', '');
+    trackClick('navigation', `Mobile tab: ${sectionId}`);
     const el = document.querySelector(href);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
@@ -90,6 +94,7 @@ export default function Navbar() {
   const [mobileToolsOpen, setMobileToolsOpen] = useState(true);
   const toolsRef = useRef<HTMLDivElement>(null);
   const { theme, setTheme } = useTheme();
+  const { trackClick, trackCTA, trackNavigation, trackThemeChange, trackWhatsAppOpen, trackTabChange } = useTracer();
 
   // Hydration guard for theme toggle
   useEffect(() => {
@@ -150,25 +155,30 @@ export default function Navbar() {
   const scrollTo = useCallback((href: string) => {
     setIsMobileOpen(false);
     setToolsOpen(false);
+    const sectionId = href.replace('#', '');
+    trackNavigation(activeSection, sectionId, 'nav');
     const el = document.querySelector(href);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+  }, [activeSection, trackNavigation]);
 
   const scrollToTool = useCallback((tool: { label: string; href: string }) => {
     setIsMobileOpen(false);
     setToolsOpen(false);
+    const tab = TOOL_TAB_MAP[tool.label];
+    if (tab) {
+      trackTabChange('navbar-tools', tab);
+    }
     const el = document.querySelector(tool.href);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
       if (tool.href === '#emi-calculator') return;
-      const tab = TOOL_TAB_MAP[tool.label];
       if (tab) {
         setTimeout(() => {
           window.dispatchEvent(new CustomEvent('selectToolTab', { detail: tab }));
         }, 600);
       }
     }
-  }, []);
+  }, [trackTabChange]);
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -303,7 +313,7 @@ export default function Navbar() {
               {/* Theme toggle */}
               {mounted && (
                 <button
-                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                  onClick={() => { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); trackThemeChange(next); }}
                   className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors focus-ring"
                   aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                 >
@@ -320,6 +330,7 @@ export default function Navbar() {
                 href={getWhatsAppUrl("Hi Abhijeet, I'm interested in your properties", siteConfig.whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppOpen('Navbar desktop link')}
                 className="flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors focus-ring rounded-full px-2 py-1"
               >
                 <MessageCircle className="w-4 h-4" />
@@ -328,7 +339,7 @@ export default function Navbar() {
 
               {/* Get Connected CTA */}
               <Button
-                onClick={() => scrollTo('#contact')}
+                onClick={() => { trackCTA('navigation', 'Get Connected'); scrollTo('#contact'); }}
                 className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-md shadow-amber-500/20 rounded-full px-5 h-9"
                 size="sm"
               >
@@ -340,7 +351,7 @@ export default function Navbar() {
             <div className="flex lg:hidden items-center gap-1">
               {mounted && (
                 <button
-                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                  onClick={() => { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); trackThemeChange(next); }}
                   className="p-2 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
                   aria-label="Toggle theme"
                 >
@@ -355,13 +366,14 @@ export default function Navbar() {
                 href={getWhatsAppUrl('Hi Abhijeet!', siteConfig.whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppOpen('Navbar mobile icon')}
                 className="p-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
                 aria-label="WhatsApp"
               >
                 <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               </a>
               <button
-                onClick={() => setIsMobileOpen((v) => !v)}
+                onClick={() => { setIsMobileOpen((v) => !v); trackClick('navigation', isMobileOpen ? 'Close menu' : 'Open menu'); }}
                 className="p-2 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
                 aria-label={isMobileOpen ? 'Close menu' : 'Open menu'}
               >

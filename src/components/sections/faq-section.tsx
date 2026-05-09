@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import faqContent from '@content/faq.json';
 import siteConfig from '@content/site.json';
 import { getWhatsAppUrl } from '@/lib/content-helpers';
+import { useTracer } from '@/hooks/use-tracer';
 
 const faqs = faqContent.faqs;
 
@@ -25,6 +26,7 @@ const categoryColors: Record<string, string> = {
 };
 
 export default function FAQSection() {
+  const { trackClick, trackWhatsAppOpen } = useTracer();
   return (
     <section id="faq" className="py-16 sm:py-24 relative">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,7 +47,7 @@ export default function FAQSection() {
 
         {/* FAQ Accordion */}
         <div className="reveal">
-          <Accordion type="single" collapsible className="space-y-2">
+          <Accordion type="single" collapsible className="space-y-2" onValueChange={(val) => { if (val) trackClick('faq', `FAQ item: ${val}`); }}>
             {faqs.map((faq, index) => (
               <AccordionItem
                 key={index}
@@ -80,6 +82,7 @@ export default function FAQSection() {
               href={getWhatsAppUrl("Hi Abhijeet, I have a question about properties", siteConfig.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsAppOpen('FAQ section CTA')}
             >
               <Button className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-6 h-10">
                 <MessageCircle className="w-4 h-4 mr-2" />

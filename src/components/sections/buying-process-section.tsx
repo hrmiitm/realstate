@@ -6,6 +6,7 @@ import buyingProcess from '@content/buying-process.json';
 import siteConfig from '@content/site.json';
 import { getIcon } from '@/lib/icon-map';
 import { getWhatsAppUrl } from '@/lib/content-helpers';
+import { useTracer } from '@/hooks/use-tracer';
 
 const steps = buyingProcess.steps.map((s) => ({
   ...s,
@@ -13,6 +14,7 @@ const steps = buyingProcess.steps.map((s) => ({
 }));
 
 export default function BuyingProcessSection() {
+  const { trackClick, trackWhatsAppOpen, trackCTA } = useTracer();
   return (
     <section id="buying-process" className="py-16 sm:py-24 relative">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -92,6 +94,7 @@ export default function BuyingProcessSection() {
               href={getWhatsAppUrl(buyingProcess.whatsappMessage, siteConfig.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsAppOpen('Buying process CTA')}
             >
               <Button className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-6 h-11">
                 <MessageCircle className="w-4 h-4 mr-2" />
@@ -99,7 +102,7 @@ export default function BuyingProcessSection() {
               </Button>
             </a>
             <Button
-              onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => { trackCTA('buying-process', 'Free Consultation'); document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' }); }}
               variant="outline"
               className="rounded-full px-6 h-11"
             >

@@ -18,6 +18,7 @@ import {
   Building2,
 } from 'lucide-react';
 import toolsContent from '@content/tools.json';
+import { useTracer } from '@/hooks/use-tracer';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -76,6 +77,7 @@ function StampDutyCalculator() {
   const [propertyValue, setPropertyValue] = useState('5000000');
   const [state, setState] = useState('Uttar Pradesh');
   const [category, setCategory] = useState('Male');
+  const { trackToolUse } = useTracer();
 
   const results = useMemo(() => {
     const value = parseFloat(propertyValue) || 0;
@@ -85,6 +87,14 @@ function StampDutyCalculator() {
     const totalCost = value + stampDuty + registrationFee;
     return { stampDuty, registrationFee, totalCost, stampRate, propertyValue: value };
   }, [propertyValue, state, category]);
+
+  // Debounced tool usage tracking
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      trackToolUse('stamp-duty', { propertyValue, state, category }, { stampDuty: results.stampDuty, totalCost: results.totalCost, stampRate: results.stampRate });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [propertyValue, state, category, results]);
 
   const chartData = [
     { name: 'Property Value', value: results.propertyValue, color: '#10b981' },
@@ -192,6 +202,7 @@ function ROICalculator() {
   const [currentValue, setCurrentValue] = useState('7000000');
   const [rentalIncome, setRentalIncome] = useState('20000');
   const [holdingPeriod, setHoldingPeriod] = useState('5');
+  const { trackToolUse } = useTracer();
 
   const results = useMemo(() => {
     const purchase = parseFloat(purchasePrice) || 0;
@@ -206,6 +217,13 @@ function ROICalculator() {
     const rentalYield = purchase > 0 ? (rent * 12 / purchase) * 100 : 0;
     return { appreciation, totalRental, totalReturn, roi, annualizedReturn, rentalYield, purchase, current };
   }, [purchasePrice, currentValue, rentalIncome, holdingPeriod]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      trackToolUse('roi', { purchasePrice, currentValue, rentalIncome, holdingPeriod }, { roi: results.roi, annualizedReturn: results.annualizedReturn, rentalYield: results.rentalYield });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [purchasePrice, currentValue, rentalIncome, holdingPeriod, results]);
 
   const barData = [
     { name: 'Rental Yield', value: parseFloat(results.rentalYield.toFixed(1)), fill: '#f59e0b' },
@@ -310,6 +328,7 @@ function AffordabilityCalculator() {
   const [existingEMI, setExistingEMI] = useState('15000');
   const [interestRate, setInterestRate] = useState('8.5');
   const [loanTenure, setLoanTenure] = useState('20');
+  const { trackToolUse } = useTracer();
 
   const results = useMemo(() => {
     const income = parseFloat(monthlyIncome) || 0;
@@ -331,6 +350,13 @@ function AffordabilityCalculator() {
     const surplusRatio = Math.max(100 - emiRatio - newEmiRatio, 0);
     return { maxLoan, maxPropertyValue, downPayment, monthlyEMI, availableIncome, emiRatio, newEmiRatio, surplusRatio };
   }, [monthlyIncome, existingEMI, interestRate, loanTenure]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      trackToolUse('affordability', { monthlyIncome, existingEMI, interestRate, loanTenure }, { maxLoan: results.maxLoan, maxPropertyValue: results.maxPropertyValue });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [monthlyIncome, existingEMI, interestRate, loanTenure, results]);
 
   const gaugeData = [
     { name: 'Existing EMI', value: results.emiRatio, color: '#f43f5e' },
@@ -431,12 +457,20 @@ function AreaConverter() {
   const [fromValue, setFromValue] = useState('1');
   const [fromUnit, setFromUnit] = useState('bigha');
   const [toUnit, setToUnit] = useState('sqft');
+  const { trackToolUse } = useTracer();
 
   const convertedValue = useMemo(() => {
     const val = parseFloat(fromValue) || 0;
     const sqFt = val * (AREA_UNITS[fromUnit]?.toSqFt || 1);
     return sqFt / (AREA_UNITS[toUnit]?.toSqFt || 1);
   }, [fromValue, fromUnit, toUnit]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      trackToolUse('area-converter', { fromValue, fromUnit, toUnit }, { result: convertedValue });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [fromValue, fromUnit, toUnit, convertedValue]);
 
   const swapUnits = () => {
     setFromUnit(toUnit);
@@ -518,6 +552,7 @@ function PropertyTaxCalculator() {
   const [propertyValue, setPropertyValue] = useState('5000000');
   const [city, setCity] = useState('Noida');
   const [propertyType, setPropertyType] = useState('Residential');
+  const { trackToolUse } = useTracer();
 
   const results = useMemo(() => {
     const value = parseFloat(propertyValue) || 0;
@@ -526,6 +561,13 @@ function PropertyTaxCalculator() {
     const monthlyTax = annualTax / 12;
     return { annualTax, monthlyTax, rate, value };
   }, [propertyValue, city, propertyType]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      trackToolUse('property-tax', { propertyValue, city, propertyType }, { annualTax: results.annualTax, monthlyTax: results.monthlyTax });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [propertyValue, city, propertyType, results]);
 
   const comparisonData = useMemo(() => {
     return Object.entries(PROPERTY_TAX_RATES).map(([cityName, types]) => ({
@@ -628,6 +670,7 @@ function HomeLoanEligibilityCalculator() {
   const [coApplicantIncome, setCoApplicantIncome] = useState('40000');
   const [interestRate, setInterestRate] = useState('8.5');
   const [tenure, setTenure] = useState('20');
+  const { trackToolUse } = useTracer();
 
   const results = useMemo(() => {
     const income = parseFloat(monthlyIncome) || 0;
@@ -649,6 +692,13 @@ function HomeLoanEligibilityCalculator() {
     const calculatedEMI = maxEMI;
     return { totalIncome, maxEMI, eligibleLoan, downPayment, maxPropertyValue, calculatedEMI, foir: foir * 100 };
   }, [monthlyIncome, existingEMI, coApplicantIncome, interestRate, tenure]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      trackToolUse('loan-eligibility', { monthlyIncome, existingEMI, coApplicantIncome, interestRate, tenure }, { eligibleLoan: results.eligibleLoan, maxPropertyValue: results.maxPropertyValue });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [monthlyIncome, existingEMI, coApplicantIncome, interestRate, tenure, results]);
 
   const breakdownData = [
     { name: 'Existing EMI', value: parseFloat(existingEMI) || 0, color: '#f43f5e' },
@@ -761,6 +811,7 @@ function RentalYieldCalculator() {
   const [monthlyRent, setMonthlyRent] = useState('20000');
   const [annualMaintenance, setAnnualMaintenance] = useState('24000');
   const [appreciation, setAppreciation] = useState('5');
+  const { trackToolUse } = useTracer();
 
   const results = useMemo(() => {
     const price = parseFloat(purchasePrice) || 0;
@@ -774,6 +825,13 @@ function RentalYieldCalculator() {
     const totalROI = netYield + apprec;
     return { annualRent, netAnnualIncome, grossYield, netYield, totalROI, apprec };
   }, [purchasePrice, monthlyRent, annualMaintenance, appreciation]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      trackToolUse('rental-yield', { purchasePrice, monthlyRent, annualMaintenance, appreciation }, { grossYield: results.grossYield, netYield: results.netYield, totalROI: results.totalROI });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [purchasePrice, monthlyRent, annualMaintenance, appreciation, results]);
 
   const yieldData = [
     { name: 'Gross Yield', value: parseFloat(results.grossYield.toFixed(2)), fill: '#f59e0b' },
@@ -914,15 +972,19 @@ function EMIShortcut() {
 
 export default function RealEstateToolsSection() {
   const [activeTab, setActiveTab] = useState('stamp-duty');
+  const { trackTabChange, trackToolUse } = useTracer();
 
   useEffect(() => {
     const handleSelectTool = (e: Event) => {
       const tab = (e as CustomEvent).detail;
-      if (tab) setActiveTab(tab);
+      if (tab) {
+        setActiveTab(tab);
+        trackTabChange('tools', tab);
+      }
     };
     window.addEventListener('selectToolTab', handleSelectTool);
     return () => window.removeEventListener('selectToolTab', handleSelectTool);
-  }, []);
+  }, [trackTabChange]);
 
   return (
     <section id="real-estate-tools" className="py-16 sm:py-24">
@@ -944,7 +1006,7 @@ export default function RealEstateToolsSection() {
 
         {/* Tabs */}
         <div className="reveal">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <Tabs value={activeTab} onValueChange={(val) => { setActiveTab(val); trackTabChange('tools', val); }} className="w-full">
             <TabsList className="w-full sm:w-auto mb-6 flex-wrap h-auto gap-1 p-1">
               <TabsTrigger value="stamp-duty" className="text-xs sm:text-sm gap-1.5">
                 <Landmark className="w-3.5 h-3.5" /> Stamp Duty

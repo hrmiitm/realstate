@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { useTracer } from '@/hooks/use-tracer';
 
 export default function BackToTop() {
   const [visible, setVisible] = useState(false);
+  const { trackBackToTop } = useTracer();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -14,7 +16,10 @@ export default function BackToTop() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollToTop = () => {
+    trackBackToTop(Math.round(window.scrollY));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <button

@@ -490,3 +490,117 @@ Task: Final QA, cleanup, and project summary
 4. Add scroll-based section transitions
 5. Improve property data with real images
 6. Add Google Maps integration for property locations
+
+---
+Task ID: 2
+Agent: Tracer Implementation Agent
+Task: Implement comprehensive user interaction tracing system
+
+## What Was Created
+
+### Tracer Library (`src/lib/tracer/`)
+
+1. **`types.ts`** - All type definitions:
+   - `EventCategory`: 13 categories matching site sections (navigation, hero, properties, tools, emi-calculator, about, testimonials, buying-process, faq, contact, footer, whatsapp, general)
+   - `EventName`: 22 event types (page_view, section_view, section_exit, click, cta_click, tool_use, tool_result, property_view, property_filter, property_search, form_start, form_submit, form_field_focus, scroll, theme_change, menu_toggle, download, external_link, whatsapp_open, email_open, back_to_top, tab_change)
+   - `TraceEvent`: Full event structure with id, timestamp, sessionId, userId, event, category, label, data, metadata
+   - `EventMetadata`: userAgent, viewport, url, referrer, scrollY, timeOnPage, deviceType
+   - `Transport`: Interface for pluggable transport layer
+
+2. **`transports/console.ts`** - ConsoleTransport (ACTIVE NOW):
+   - Color-coded console output per category
+   - CSS-styled %c format for browser devtools
+   - console.group for tool_use events showing inputs/outputs
+   - Prominent logging for cta_click events
+   - Zero-config, works out of the box
+
+3. **`transports/cloudflare-d1.ts`** - CloudflareD1Transport (FUTURE STUB):
+   - Detailed comments explaining what Cloudflare D1 is
+   - Step-by-step setup instructions (wrangler CLI, SQL schema, Workers API)
+   - Environment variables needed (NEXT_PUBLIC_CF_D1_API_URL)
+   - Full commented-out implementation ready to uncomment
+   - Current: warns in console when used
+
+4. **`transports/base.ts`** - Documentation-only file explaining Transport interface
+
+5. **`config.ts`** - Configuration singleton:
+   - `TracerConfig` interface with enabled, batchSize, flushInterval, transport, tracking toggles, sampleRate
+   - Default: console transport, batchSize=10, flushInterval=5000ms, scroll tracking off
+   - **TO SWITCH**: Change `transport: 'console'` → `transport: 'cloudflare-d1'` (one line change)
+
+6. **`index.ts`** - Main Tracer singleton:
+   - Session ID management via sessionStorage
+   - Buffered event batching (flush on batch size or interval)
+   - beforeunload + visibilitychange handlers for reliable flush
+   - Transport factory based on config
+   - 20+ typed convenience methods
+   - All methods wrapped in try/catch (never throws)
+   - Sample rate control for future load management
+
+### Auth Library (`src/lib/auth/`)
+
+1. **`types.ts`** - AuthProvider interface + AuthUser type
+2. **`providers/anonymous.ts`** - Default: no auth, always returns null user
+3. **`providers/google-oauth.ts`** - Future stub with:
+   - Setup instructions for Google OAuth2 with static sites
+   - 3 implementation options (Cloudflare Worker, client-side gapi, Auth0)
+   - Full commented-out implementation for client-side Google Sign-In
+4. **`decorator.ts`** - `withAuth()` gate decorator + `requiresAuth()` metadata marker
+5. **`index.ts`** - Singleton provider factory (swap one line to enable Google OAuth)
+
+### DB Library (`src/lib/db/`)
+
+1. **`types.ts`** - DBProvider interface
+2. **`providers/console.ts`** - ConsoleDBProvider (logs SQL to console)
+3. **`providers/cloudflare-d1.ts`** - Future stub with setup instructions
+4. **`index.ts`** - Singleton provider factory
+
+### Hooks
+
+1. **`use-tracer.ts`** - Main tracing API hook (20+ bound methods)
+2. **`use-section-tracker.ts`** - IntersectionObserver-based section visibility tracking
+3. **`use-page-tracker.ts`** - Page view + time-on-page tracking
+4. **`use-auth.ts`** - Auth state hook
+
+### Provider Component
+
+- **`tracer-provider.tsx`** - TracerProvider context wrapper
+  - Initializes tracer, page tracking, section tracking
+  - Wraps children, cleanup on unmount
+
+## Component Integration
+
+Tracer was integrated into ALL interactive components:
+
+1. **navbar.tsx** - Nav clicks, mobile menu toggle, theme changes, WhatsApp links, Get Connected CTA, tool tab navigation, mobile tab bar clicks
+2. **hero-section.tsx** - CTA button clicks, featured property WhatsApp enquiry
+3. **properties-section.tsx** - Search (debounced 500ms), filter changes, property card clicks (with ID/price/city), WhatsApp clicks, brochure/floorplan downloads
+4. **real-estate-tools-section.tsx** - Tab changes, debounced tool usage tracking (500ms) for ALL 7 calculators (stamp duty, ROI, affordability, area converter, property tax, loan eligibility, rental yield)
+5. **emi-calculator-section.tsx** - Debounced EMI calculation tracking
+6. **contact-section.tsx** - Form field focus, form submit, WhatsApp/email CTA clicks
+7. **faq-section.tsx** - FAQ item expand, WhatsApp CTA
+8. **buying-process-section.tsx** - WhatsApp CTA, Free Consultation CTA
+9. **about-section.tsx** - Service card clicks
+10. **testimonials-section.tsx** - Share Your Experience CTA
+11. **footer.tsx** - Phone/email/WhatsApp links, quick links, property type links, back to top
+12. **whatsapp-button.tsx** - Floating button click
+13. **back-to-top.tsx** - Back to top with scroll position
+14. **cookie-consent.tsx** - Accept/Decline actions
+15. **marquee-section.tsx** - No tracking (passive component, per requirements)
+
+## Key Design Decisions
+
+1. **One-line transport switch**: Change `transport: 'console'` → `transport: 'cloudflare-d1'` in config.ts
+2. **One-line auth switch**: Change `new AnonymousProvider()` → `new GoogleOAuthProvider()` in auth/index.ts
+3. **Never throws**: All tracer methods wrapped in try/catch
+4. **Non-blocking**: All transport.send calls are fire-and-forget
+5. **Debounced tracking**: Tool usage and search tracking use 500ms debounce to avoid noise
+6. **Static site compatible**: No server-side dependencies, all client-side
+7. **Session management**: Session ID stored in sessionStorage, survives page reloads
+
+## Verification
+
+- `bun run lint` passes with 0 errors
+- All 20 new files created
+- All 14 existing components modified with tracer integration
+- Site compiles and serves HTTP 200

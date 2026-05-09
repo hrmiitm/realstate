@@ -5,6 +5,7 @@ import footerContent from '@content/footer.json';
 import siteConfig from '@content/site.json';
 import { getIcon } from '@/lib/icon-map';
 import { getWhatsAppUrl } from '@/lib/content-helpers';
+import { useTracer } from '@/hooks/use-tracer';
 
 const quickLinks = footerContent.quickLinks;
 
@@ -14,6 +15,7 @@ const propertyTypes = footerContent.propertyTypes.map((t) => ({
 }));
 
 export default function Footer() {
+  const { trackClick, trackWhatsAppOpen, trackEmailOpen, trackBackToTop } = useTracer();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -52,6 +54,7 @@ export default function Footer() {
             <div className="flex items-center gap-2">
               <a
                 href={`tel:${siteConfig.phone}`}
+                onClick={() => trackClick('footer', 'Phone call')}
                 className="w-9 h-9 rounded-lg bg-background border border-border/50 flex items-center justify-center hover:border-amber-400 dark:hover:border-amber-600 hover:shadow-sm transition-all group"
                 aria-label="Call"
               >
@@ -59,6 +62,7 @@ export default function Footer() {
               </a>
               <a
                 href={`mailto:${siteConfig.email}`}
+                onClick={() => trackEmailOpen('Footer email link')}
                 className="w-9 h-9 rounded-lg bg-background border border-border/50 flex items-center justify-center hover:border-amber-400 dark:hover:border-amber-600 hover:shadow-sm transition-all group"
                 aria-label="Email"
               >
@@ -68,6 +72,7 @@ export default function Footer() {
                 href={getWhatsAppUrl('Hi Abhijeet!', siteConfig.whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppOpen('Footer WhatsApp link')}
                 className="w-9 h-9 rounded-lg bg-background border border-border/50 flex items-center justify-center hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-sm transition-all group"
                 aria-label="WhatsApp"
               >
@@ -86,7 +91,7 @@ export default function Footer() {
               {quickLinks.map((link) => (
                 <li key={link.href}>
                   <button
-                    onClick={() => scrollToSection(link.href)}
+                    onClick={() => { trackClick('footer', `Quick link: ${link.label}`); scrollToSection(link.href); }}
                     className="text-sm text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
                   >
                     {link.label}
@@ -108,7 +113,7 @@ export default function Footer() {
                 return (
                   <li key={type.label}>
                     <button
-                      onClick={() => scrollToSection(type.href)}
+                      onClick={() => { trackClick('footer', `Property type: ${type.label}`); scrollToSection(type.href); }}
                       className="text-sm text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 transition-colors inline-flex items-center gap-1.5"
                     >
                       <Icon className="w-3.5 h-3.5 text-amber-500/60" />
@@ -183,7 +188,7 @@ export default function Footer() {
             </button>
           </div>
           <button
-            onClick={scrollToTop}
+            onClick={() => { trackBackToTop(Math.round(window.scrollY)); scrollToTop(); }}
             className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20 px-3 py-1.5 rounded-full transition-all"
           >
             Back to Top

@@ -3,11 +3,13 @@
 import { useState, useEffect } from 'react';
 import { Cookie, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTracer } from '@/hooks/use-tracer';
 
 const CONSENT_KEY = 'cookie-consent';
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
+  const { trackClick } = useTracer();
 
   useEffect(() => {
     const consent = localStorage.getItem(CONSENT_KEY);
@@ -19,11 +21,13 @@ export default function CookieConsent() {
 
   const handleAccept = () => {
     localStorage.setItem(CONSENT_KEY, 'accepted');
+    trackClick('general', 'Cookie consent: Accept');
     setVisible(false);
   };
 
   const handleDecline = () => {
     localStorage.setItem(CONSENT_KEY, 'declined');
+    trackClick('general', 'Cookie consent: Decline');
     setVisible(false);
   };
 

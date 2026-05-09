@@ -11,6 +11,7 @@ import heroContent from '@content/hero.json';
 import siteConfig from '@content/site.json';
 import { getIcon } from '@/lib/icon-map';
 import { getWhatsAppUrl } from '@/lib/content-helpers';
+import { useTracer } from '@/hooks/use-tracer';
 
 // Resolve icons from JSON
 const stats = heroContent.stats.map((s) => ({
@@ -71,11 +72,15 @@ const fadeInUp = {
 };
 
 export default function HeroSection() {
+  const { trackCTA, trackWhatsAppOpen } = useTracer();
+
   const scrollToProperties = () => {
+    trackCTA('hero', heroContent.cta.primary.text);
     document.querySelector(heroContent.cta.primary.section)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const scrollToContact = () => {
+    trackCTA('hero', heroContent.cta.secondary.text);
     document.querySelector(heroContent.cta.secondary.section)?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -253,7 +258,7 @@ export default function HeroSection() {
                   <Button
                     size="sm"
                     className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-full text-xs"
-                    onClick={() => window.open(getWhatsAppUrl(`Hi, I'm interested in ${heroContent.featuredProperty.title} - ${heroContent.featuredProperty.subtitle}`), '_blank')}
+                    onClick={() => { trackWhatsAppOpen(`Featured: ${heroContent.featuredProperty.title}`); window.open(getWhatsAppUrl(`Hi, I'm interested in ${heroContent.featuredProperty.title} - ${heroContent.featuredProperty.subtitle}`), '_blank'); }}
                   >
                     Enquire Now
                   </Button>

@@ -20,9 +20,11 @@ import { useToast } from '@/hooks/use-toast';
 import contactContent from '@content/contact.json';
 import siteConfig from '@content/site.json';
 import { getWhatsAppUrl, getEmailUrl } from '@/lib/content-helpers';
+import { useTracer } from '@/hooks/use-tracer';
 
 export default function ContactSection() {
   const { toast } = useToast();
+  const { trackFormStart, trackFormSubmit, trackFormFocus, trackWhatsAppOpen, trackEmailOpen } = useTracer();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -36,6 +38,8 @@ export default function ContactSection() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+
+    trackFormSubmit('contact', { name: form.name, email: form.email, phone: form.phone, propertyInterest: form.propertyInterest });
 
     const message = `New Inquiry from ${form.name}
 Email: ${form.email}
@@ -196,6 +200,7 @@ Message: ${form.message}`;
                 href={getWhatsAppUrl("Hi Abhijeet, I'm interested in your properties", siteConfig.whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppOpen('Contact section CTA')}
                 className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-lg shadow-emerald-500/20 transition-colors text-sm"
               >
                 <MessageCircle className="w-4 h-4" />
@@ -203,6 +208,7 @@ Message: ${form.message}`;
               </a>
               <a
                 href={getEmailUrl('Property Inquiry', "Hi Abhijeet,\n\nI'm interested in your properties. Could you please share more details?\n\nThank you", siteConfig.email)}
+                onClick={() => trackEmailOpen('Contact section CTA')}
                 className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium shadow-lg shadow-amber-500/20 transition-colors text-sm"
               >
                 <Mail className="w-4 h-4" />
@@ -233,6 +239,7 @@ Message: ${form.message}`;
                     placeholder="Your name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    onFocus={() => trackFormFocus('contact', 'name')}
                     className="h-11"
                   />
                 </div>
@@ -244,6 +251,7 @@ Message: ${form.message}`;
                     placeholder="your@email.com"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    onFocus={() => trackFormFocus('contact', 'email')}
                     className="h-11"
                   />
                 </div>
@@ -258,6 +266,7 @@ Message: ${form.message}`;
                     placeholder="+91 81828 38799"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    onFocus={() => trackFormFocus('contact', 'phone')}
                     className="h-11"
                   />
                 </div>
@@ -267,6 +276,7 @@ Message: ${form.message}`;
                     placeholder="e.g., 3BHK Apartment, Plot"
                     value={form.propertyInterest}
                     onChange={(e) => setForm({ ...form, propertyInterest: e.target.value })}
+                    onFocus={() => trackFormFocus('contact', 'propertyInterest')}
                     className="h-11"
                   />
                 </div>
@@ -279,6 +289,7 @@ Message: ${form.message}`;
                   placeholder="Tell me about your property requirements..."
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  onFocus={() => trackFormFocus('contact', 'message')}
                   rows={4}
                   className="resize-none"
                 />

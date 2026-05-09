@@ -15,6 +15,7 @@ import WhatsAppButton from '@/components/sections/whatsapp-button';
 import BackToTop from '@/components/sections/back-to-top';
 import Footer from '@/components/sections/footer';
 import ScrollProgress from '@/components/sections/scroll-progress';
+import { TracerProvider } from '@/components/tracer-provider';
 
 // CSS-only scroll reveal observer
 function ScrollRevealInit() {
@@ -39,45 +40,47 @@ function ScrollRevealInit() {
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <ScrollRevealInit />
-      <ScrollProgress />
-      <Navbar />
+    <TracerProvider>
+      <div className="min-h-screen flex flex-col">
+        <ScrollRevealInit />
+        <ScrollProgress />
+        <Navbar />
 
-      <main className="flex-1">
-        {/* Above the fold - hero is eagerly loaded */}
-        <HeroSection />
+        <main className="flex-1">
+          {/* Above the fold - hero is eagerly loaded */}
+          <HeroSection />
 
-        {/* Below the fold - using section-lazy for content-visibility */}
-        <div className="section-lazy">
-          <AboutSection />
-        </div>
-        <div className="section-lazy">
-          <PropertiesSection />
-        </div>
-        <div className="section-lazy">
-          <BuyingProcessSection />
-        </div>
-        <div className="section-lazy">
-          <TestimonialsSection />
-        </div>
-        <div className="section-lazy">
-          <RealEstateToolsSection />
-        </div>
-        <div className="section-lazy">
-          <EMICalculatorSection />
-        </div>
-        <div className="section-lazy">
-          <FAQSection />
-        </div>
-        <div className="section-lazy">
-          <ContactSection />
-        </div>
-      </main>
+          {/* Below the fold - using section-lazy for content-visibility */}
+          <div className="section-lazy">
+            <AboutSection />
+          </div>
+          <div className="section-lazy">
+            <PropertiesSection />
+          </div>
+          <div className="section-lazy">
+            <BuyingProcessSection />
+          </div>
+          <div className="section-lazy">
+            <TestimonialsSection />
+          </div>
+          <div className="section-lazy">
+            <RealEstateToolsSection />
+          </div>
+          <div className="section-lazy">
+            <EMICalculatorSection />
+          </div>
+          <div className="section-lazy">
+            <FAQSection />
+          </div>
+          <div className="section-lazy">
+            <ContactSection />
+          </div>
+        </main>
 
-      <Footer />
-      <WhatsAppButton />
-      <BackToTop />
-    </div>
+        <Footer />
+        <WhatsAppButton />
+        <BackToTop />
+      </div>
+    </TracerProvider>
   );
 }

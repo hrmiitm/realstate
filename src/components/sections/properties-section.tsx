@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   MapPin,
@@ -42,6 +42,7 @@ import {
 import propertiesContent from '@content/properties.json';
 import siteConfig from '@content/site.json';
 import { formatPrice, formatArea, getWhatsAppUrl, getGoogleMapsUrl } from '@/lib/content-helpers';
+import { useTracer } from '@/hooks/use-tracer';
 
 interface Property {
   id: string;
@@ -114,6 +115,7 @@ export default function PropertiesSection() {
   const [city, setCity] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
+  const { trackPropertySearch, trackPropertyFilter, trackPropertyView, trackWhatsAppOpen, trackDownload, trackClick } = useTracer();
 
   const properties = useMemo(() => {
     return allProperties.filter((p) => {
@@ -126,6 +128,15 @@ export default function PropertiesSection() {
       return matchesSearch && matchesType && matchesCity;
     });
   }, [search, type, city]);
+
+  // Debounced search tracking
+  useEffect(() => {
+    if (!search) return;
+    const timer = setTimeout(() => {
+      trackPropertySearch(search, properties.length);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [search, properties.length, trackPropertySearch]);
 
   return (
     <section id="properties" className="py-16 sm:py-24 relative">
@@ -156,13 +167,15 @@ export default function PropertiesSection() {
               <Input
                 placeholder="Search by name, location, or city..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                }}
                 className="pl-10 h-11 bg-card border-border/50"
               />
             </div>
             <Button
               variant="outline"
-              onClick={() => setShowFilters(!showFilters)}
+              onClick={() => { setShowFilters(!showFilters); trackClick('properties', showFilters ? 'Hide filters' : 'Show filters'); }}
               className="h-11 border-amber-200 dark:border-amber-800 gap-2"
             >
               <SlidersHorizontal className="w-4 h-4" />
@@ -174,7 +187,7 @@ export default function PropertiesSection() {
           {showFilters && (
             <div className="flex flex-wrap gap-3 p-3 sm:p-4 rounded-xl bg-card border border-border/50 mb-4">
               <div className="w-full sm:w-auto">
-                <Select value={type} onValueChange={setType}>
+                <Select value={type} onValueChange={(val) => { setType(val); trackPropertyFilter('type', val); }}>
                   <SelectTrigger className="w-full sm:w-[160px] h-9">
                     <SelectValue placeholder="Property Type" />
                   </SelectTrigger>
@@ -188,7 +201,7 @@ export default function PropertiesSection() {
                 </Select>
               </div>
               <div className="w-full sm:w-auto">
-                <Select value={city} onValueChange={setCity}>
+                <Select value={city} onValueChange={(val) => { setCity(val); trackPropertyFilter('city', val); }}>
                   <SelectTrigger className="w-full sm:w-[160px] h-9">
                     <SelectValue placeholder="City" />
                   </SelectTrigger>
@@ -205,11 +218,7 @@ export default function PropertiesSection() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => {
-                  setSearch('');
-                  setType('all');
-                  setCity('all');
-                }}
+                onClick={() => { setSearch(''); setType('all'); setCity('all'); trackClick('properties', 'Clear filters'); }}
                 className="h-9 gap-1 text-muted-foreground"
               >
                 <X className="w-3 h-3" />
@@ -223,7 +232,7 @@ export default function PropertiesSection() {
             {propertyTypes.map((pt) => (
               <button
                 key={pt.value}
-                onClick={() => setType(pt.value)}
+                onClick={() => { setType(pt.value); trackPropertyFilter('type', pt.value); }}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                   type === pt.value
                     ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25'
@@ -250,7 +259,7 @@ export default function PropertiesSection() {
               <div
                 key={property.id}
                 className="group rounded-2xl overflow-hidden bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 shadow-sm card-hover cursor-pointer"
-                onClick={() => setSelectedProperty(property)}
+                onClick={() => { setSelectedProperty(property); trackPropertyView(property.id, property.title, { type: property.type, price: property.price, city: property.city }); }}
               >
                 {/* Image */}
                 <div className="relative h-48 overflow-hidden">
@@ -337,7 +346,7 @@ export default function PropertiesSection() {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
+                      onClick={(e) => { e.stopPropagation(); trackWhatsAppOpen(`Property card: ${property.title}`); }}
                     >
                       <Button
                         variant="ghost"
@@ -477,14 +486,14 @@ export default function PropertiesSection() {
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedProperty.brochureUrl && (
-                        <a href={selectedProperty.brochureUrl} target="_blank" rel="noopener noreferrer" download>
+                        <a href={selectedProperty.brochureUrl} target="_blank" rel="noopener noreferrer" download onClick={() => trackDownload('brochure', selectedProperty.title)}>
                           <Badge className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-0 cursor-pointer hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-colors text-xs gap-1">
                             <Download className="w-3 h-3" /> Brochure PDF
                           </Badge>
                         </a>
                       )}
                       {selectedProperty.floorPlanUrl && (
-                        <a href={selectedProperty.floorPlanUrl} target="_blank" rel="noopener noreferrer" download>
+                        <a href={selectedProperty.floorPlanUrl} target="_blank" rel="noopener noreferrer" download onClick={() => trackDownload('floorplan', selectedProperty.title)}>
                           <Badge className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-0 cursor-pointer hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-colors text-xs gap-1">
                             <Download className="w-3 h-3" /> Floor Plan
                           </Badge>
@@ -517,6 +526,7 @@ export default function PropertiesSection() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppOpen(`Detail dialog: ${selectedProperty.title}`)}
                   className="block"
                 >
                   <Button className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg shadow-emerald-500/25 h-12">
