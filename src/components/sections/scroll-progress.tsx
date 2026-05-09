@@ -1,20 +1,24 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
 
 export default function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001,
-  });
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
-    <motion.div
-      className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-500 origin-left"
-      style={{ scaleX }}
+    <div
+      className="fixed top-0 left-0 right-0 h-[2px] z-[60] bg-gradient-to-r from-amber-400 to-emerald-500 origin-left"
+      style={{ transform: `scaleX(${progress / 100})` }}
     />
   );
 }

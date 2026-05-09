@@ -1,8 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Send, Phone, Mail, MapPin, Clock, CheckCircle2, Loader2, MessageCircle, Shield, Star } from 'lucide-react';
+import {
+  Send,
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+  CheckCircle2,
+  Loader2,
+  MessageCircle,
+  Shield,
+  Star,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -27,25 +37,22 @@ export default function ContactSection() {
     e.preventDefault();
     setLoading(true);
 
-    // Build message for WhatsApp/email
     const message = `New Inquiry from ${form.name}
 Email: ${form.email}
 Phone: ${form.phone}
 ${form.propertyInterest ? `Interested In: ${form.propertyInterest}` : ''}
 Message: ${form.message}`;
 
-    // Open WhatsApp with the form data
     const whatsappUrl = getWhatsAppUrl(message, siteConfig.whatsapp);
-    
+
     setTimeout(() => {
       setLoading(false);
       setSubmitted(true);
-      
-      // Open WhatsApp in new tab
+
       window.open(whatsappUrl, '_blank');
-      
+
       toast({
-        title: 'Redirecting to WhatsApp!',
+        title: 'Opening WhatsApp!',
         description: 'Your message has been prepared. Send it on WhatsApp to reach Abhijeet directly.',
       });
 
@@ -56,22 +63,49 @@ Message: ${form.message}`;
     }, 500);
   };
 
+  const contactCards = [
+    {
+      icon: Phone,
+      label: 'Phone',
+      value: contactContent.info.phoneDisplay,
+      href: `tel:${contactContent.info.phone}`,
+      color: 'text-amber-600 dark:text-amber-400',
+      bg: 'bg-amber-50 dark:bg-amber-900/30',
+    },
+    {
+      icon: Mail,
+      label: 'Email',
+      value: contactContent.info.email,
+      href: `mailto:${contactContent.info.email}`,
+      color: 'text-amber-600 dark:text-amber-400',
+      bg: 'bg-amber-50 dark:bg-amber-900/30',
+    },
+    {
+      icon: MapPin,
+      label: 'Location',
+      value: contactContent.info.location,
+      href: undefined,
+      color: 'text-amber-600 dark:text-amber-400',
+      bg: 'bg-amber-50 dark:bg-amber-900/30',
+    },
+    {
+      icon: Clock,
+      label: 'Availability',
+      value: contactContent.info.availability,
+      href: undefined,
+      color: 'text-emerald-600 dark:text-emerald-400',
+      bg: 'bg-emerald-50 dark:bg-emerald-900/30',
+    },
+  ];
+
   return (
-    <section id="contact" className="py-20 sm:py-28 relative">
+    <section id="contact" className="py-16 sm:py-24 relative">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-emerald-50/30 to-transparent dark:via-emerald-950/10" />
       <div className="absolute top-0 left-0 right-0 section-divider" />
-      <div className="absolute top-20 left-1/4 w-64 h-64 bg-emerald-200/15 rounded-full blur-3xl animate-blob" />
-      <div className="absolute bottom-10 right-1/4 w-80 h-80 bg-amber-200/10 rounded-full blur-3xl animate-blob animation-delay-4000" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
+        <div className="text-center mb-12 reveal">
           <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-sm font-medium mb-4">
             {contactContent.sectionTitle}
           </span>
@@ -82,87 +116,59 @@ Message: ${form.message}`;
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
             {contactContent.subtitle}
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-10">
           {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.7 }}
-            className="lg:col-span-2 space-y-6"
-          >
+          <div className="lg:col-span-2 space-y-5 reveal">
             <div>
-              <h3 className="text-2xl font-bold mb-2">{contactContent.info.name}</h3>
+              <h3 className="text-2xl font-bold mb-1">{contactContent.info.name}</h3>
               <p className="text-muted-foreground">{contactContent.info.title}</p>
             </div>
 
+            {/* Contact Cards */}
             <div className="space-y-3">
-              <motion.a
-                href={`tel:${contactContent.info.phone}`}
-                whileHover={{ x: 4 }}
-                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 transition-all group shadow-sm hover:shadow-md"
-              >
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-800/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
-                  <Phone className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Phone</p>
-                  <p className="font-medium">{contactContent.info.phoneDisplay}</p>
-                </div>
-              </motion.a>
-
-              <motion.a
-                href={`mailto:${contactContent.info.email}`}
-                whileHover={{ x: 4 }}
-                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 transition-all group shadow-sm hover:shadow-md"
-              >
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-800/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
-                  <Mail className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Email</p>
-                  <p className="font-medium">{contactContent.info.email}</p>
-                </div>
-              </motion.a>
-
-              <motion.div
-                whileHover={{ x: 4 }}
-                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 shadow-sm"
-              >
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-800/30 flex items-center justify-center shadow-sm">
-                  <MapPin className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Location</p>
-                  <p className="font-medium">{contactContent.info.location}</p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                whileHover={{ x: 4 }}
-                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 shadow-sm"
-              >
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/30 dark:to-emerald-800/30 flex items-center justify-center shadow-sm">
-                  <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Availability</p>
-                  <p className="font-medium">{contactContent.info.availability}</p>
-                </div>
-              </motion.div>
+              {contactCards.map((card) => {
+                const Wrapper = card.href ? 'a' : 'div';
+                return (
+                  <Wrapper
+                    key={card.label}
+                    {...(card.href ? { href: card.href } : {})}
+                    className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border/50 hover:border-amber-300 dark:hover:border-amber-700 transition-all group shadow-sm hover:shadow-md block"
+                  >
+                    <div className={`w-11 h-11 rounded-xl ${card.bg} flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm shrink-0`}>
+                      <card.icon className={`w-5 h-5 ${card.color}`} />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">{card.label}</p>
+                      <p className="font-medium text-sm">{card.value}</p>
+                    </div>
+                  </Wrapper>
+                );
+              })}
             </div>
 
-            {/* Social proof card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4, duration: 0.5 }}
-              className="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-emerald-50 dark:from-amber-900/20 dark:to-emerald-900/20 border border-amber-200/50 dark:border-amber-800/30"
-            >
+            {/* Trust & RERA Badge */}
+            <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-amber-50 dark:from-emerald-900/20 dark:to-amber-900/20 border border-emerald-200/50 dark:border-emerald-800/30">
               <div className="flex items-center gap-3 mb-3">
+                <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-sm font-semibold">RERA Certified Consultant</span>
+              </div>
+              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                  Verified Properties
+                </span>
+                <span className="flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                  Transparent Deals
+                </span>
+              </div>
+            </div>
+
+            {/* Social Proof */}
+            <div className="p-4 rounded-xl bg-card border border-border/50">
+              <div className="flex items-center gap-3 mb-2">
                 <div className="flex -space-x-1.5">
                   {['R', 'P', 'M', 'A'].map((letter, i) => (
                     <div key={i} className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-white text-[10px] font-bold border-2 border-background">
@@ -179,42 +185,34 @@ Message: ${form.message}`;
               <p className="text-xs text-muted-foreground leading-relaxed">
                 &ldquo;{contactContent.socialProof.quote}&rdquo;
               </p>
-              <p className="text-xs font-medium mt-2 text-amber-700 dark:text-amber-300">— {contactContent.socialProof.author}</p>
-            </motion.div>
+              <p className="text-xs font-medium mt-2 text-amber-700 dark:text-amber-300">
+                &mdash; {contactContent.socialProof.author}
+              </p>
+            </div>
 
-            {/* Quick WhatsApp CTA */}
-            <motion.a
-              href={getWhatsAppUrl("Hi Abhijeet, I'm interested in your properties", siteConfig.whatsapp)}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="flex items-center justify-center gap-2 p-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-lg shadow-emerald-500/20 transition-colors"
-            >
-              <MessageCircle className="w-5 h-5" />
-              Quick Chat on WhatsApp
-            </motion.a>
-
-            {/* Quick Email CTA */}
-            <motion.a
-              href={getEmailUrl('Property Inquiry', "Hi Abhijeet,\n\nI'm interested in your properties. Could you please share more details?\n\nThank you", siteConfig.email)}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="flex items-center justify-center gap-2 p-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium shadow-lg shadow-amber-500/20 transition-colors"
-            >
-              <Mail className="w-5 h-5" />
-              Send Email Inquiry
-            </motion.a>
-          </motion.div>
+            {/* Quick CTA Buttons */}
+            <div className="grid grid-cols-2 gap-3">
+              <a
+                href={getWhatsAppUrl("Hi Abhijeet, I'm interested in your properties", siteConfig.whatsapp)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-lg shadow-emerald-500/20 transition-colors text-sm"
+              >
+                <MessageCircle className="w-4 h-4" />
+                WhatsApp
+              </a>
+              <a
+                href={getEmailUrl('Property Inquiry', "Hi Abhijeet,\n\nI'm interested in your properties. Could you please share more details?\n\nThank you", siteConfig.email)}
+                className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium shadow-lg shadow-amber-500/20 transition-colors text-sm"
+              >
+                <Mail className="w-4 h-4" />
+                Email
+              </a>
+            </div>
+          </div>
 
           {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="lg:col-span-3"
-          >
+          <div className="lg:col-span-3 reveal">
             <form
               onSubmit={handleSubmit}
               className="p-4 sm:p-6 md:p-8 rounded-2xl bg-card border border-border/50 shadow-xl shadow-amber-500/5 relative overflow-hidden"
@@ -222,8 +220,10 @@ Message: ${form.message}`;
               {/* Form top gradient accent */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-emerald-500 to-amber-500" />
 
-              <h3 className="text-xl font-semibold mb-2">Send a Message</h3>
-              <p className="text-sm text-muted-foreground mb-6">Fill in the details and I&apos;ll get back to you within 24 hours.</p>
+              <h3 className="text-xl font-semibold mb-1">Send a Message</h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                Fill in the details and your message will open in WhatsApp for a quick response.
+              </p>
 
               <div className="grid sm:grid-cols-2 gap-4 mb-4">
                 <div>
@@ -233,7 +233,7 @@ Message: ${form.message}`;
                     placeholder="Your name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="h-11 focus:ring-2 focus:ring-amber-500/20 transition-shadow"
+                    className="h-11"
                   />
                 </div>
                 <div>
@@ -244,7 +244,7 @@ Message: ${form.message}`;
                     placeholder="your@email.com"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="h-11 focus:ring-2 focus:ring-amber-500/20 transition-shadow"
+                    className="h-11"
                   />
                 </div>
               </div>
@@ -258,7 +258,7 @@ Message: ${form.message}`;
                     placeholder="+91 81828 38799"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="h-11 focus:ring-2 focus:ring-amber-500/20 transition-shadow"
+                    className="h-11"
                   />
                 </div>
                 <div>
@@ -267,7 +267,7 @@ Message: ${form.message}`;
                     placeholder="e.g., 3BHK Apartment, Plot"
                     value={form.propertyInterest}
                     onChange={(e) => setForm({ ...form, propertyInterest: e.target.value })}
-                    className="h-11 focus:ring-2 focus:ring-amber-500/20 transition-shadow"
+                    className="h-11"
                   />
                 </div>
               </div>
@@ -280,19 +280,19 @@ Message: ${form.message}`;
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   rows={4}
-                  className="resize-none focus:ring-2 focus:ring-amber-500/20 transition-shadow"
+                  className="resize-none"
                 />
               </div>
 
               <Button
                 type="submit"
                 disabled={loading || submitted}
-                className="w-full h-12 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-500/25 rounded-xl magnetic-hover"
+                className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg shadow-emerald-500/25 rounded-xl"
               >
                 {submitted ? (
                   <>
                     <CheckCircle2 className="w-5 h-5 mr-2" />
-                    Redirecting to WhatsApp!
+                    Opening WhatsApp!
                   </>
                 ) : loading ? (
                   <>
@@ -307,11 +307,11 @@ Message: ${form.message}`;
                 )}
               </Button>
 
-              {/* Trust indicators below form */}
+              {/* Trust indicators */}
               <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Shield className="w-3 h-3 text-emerald-500" />
-                  Your info is secure
+                  RERA Verified
                 </span>
                 <span className="flex items-center gap-1">
                   <Clock className="w-3 h-3 text-amber-500" />
@@ -323,7 +323,7 @@ Message: ${form.message}`;
                 </span>
               </div>
             </form>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
