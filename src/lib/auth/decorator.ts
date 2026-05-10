@@ -46,7 +46,7 @@ export function requiresAuth(description?: string): ClassDecorator & PropertyDec
       : (target as { name?: string }).name || 'unknown';
 
     if (typeof window !== 'undefined') {
-      const w = window as Record<string, unknown>;
+      const w = window as unknown as Record<string, unknown>;
       const features = (w.__authRequiredFeatures || {}) as Record<string, { description?: string; requireAuth: boolean }>;
       features[key] = { description, requireAuth: true };
       w.__authRequiredFeatures = features;
